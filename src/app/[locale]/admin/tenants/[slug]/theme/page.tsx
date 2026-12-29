@@ -109,9 +109,12 @@ export default async function PulsarTenantThemePage({ params }: PageProps) {
               whatsapp: account.shareWhatsapp,
               address: account.shareAddress,
               instagram: account.shareInstagram,
+              facebook: account.shareFacebook,
+              youtube: account.shareYoutube,
+              tiktok: account.shareTiktok,
               save: account.contactSave,
               saved: account.saved,
-              invalid: account.contactInvalid,
+              errors: account.contactErrors,
             }}
           />
           <GenericSiteColors

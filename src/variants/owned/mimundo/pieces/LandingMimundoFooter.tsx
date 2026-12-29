@@ -7,6 +7,8 @@ import type { Dictionary } from "@/types/i18n";
 import { PUBLIC_MARKETING_CHROME_CLASS } from "@/lib/theme/publicExperienceNav";
 import { marketingLandingCopy } from "@/lib/landing/mzLandingCopy";
 import { LanguageSwitcher } from "@/components/molecules/LanguageSwitcher";
+import { BrandSocialIconRow } from "@/components/molecules/BrandSocialIconRow";
+import { landingSocialAria } from "@/lib/brand/landingSocialAria";
 
 interface LandingMimundoFooterProps {
   dict: Dictionary;
@@ -101,23 +103,23 @@ export function LandingMimundoFooter({
           <div>
             <p className="font-bold uppercase tracking-wide text-neutral-100">{t("footer.siguenos")}</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              {brand.socialFacebook?.trim() ? (
-                <a href={brand.socialFacebook} className="mm-social-icon" target="_blank" rel="noopener noreferrer" aria-label={t("chrome.facebookAria")}>
-                  <span className="text-xs font-bold" aria-hidden>f</span>
-                </a>
-              ) : null}
-              {brand.socialInstagram?.trim() ? (
-                <a href={brand.socialInstagram} className="mm-social-icon" target="_blank" rel="noopener noreferrer" aria-label={t("chrome.instagramAria")}>
-                  <span className="text-[10px] font-bold" aria-hidden>IG</span>
-                </a>
-              ) : null}
+              <BrandSocialIconRow
+                brand={brand}
+                labels={landingSocialAria(dict, {
+                  facebook: t("chrome.facebookAria"),
+                  instagram: t("chrome.instagramAria"),
+                })}
+                linkClassName="mm-social-icon"
+              />
             </div>
             <div className="mt-5 text-sm text-white/75">
-              <p>{t("contact.direccion")}</p>
-              <p className="mt-1">{t("contact.telefono")}</p>
-              <a href={`mailto:${t("contact.email")}`} className="mm-link-bounce mt-1 block text-white/80 hover:text-white">
-                {t("contact.email")}
-              </a>
+              {brand.contactAddress.trim() ? <p>{brand.contactAddress.trim()}</p> : null}
+              {brand.contactPhone.trim() ? <p className="mt-1">{brand.contactPhone.trim()}</p> : null}
+              {brand.contactEmail.trim() ? (
+                <a href={`mailto:${brand.contactEmail.trim()}`} className="mm-link-bounce mt-1 block text-white/80 hover:text-white">
+                  {brand.contactEmail.trim()}
+                </a>
+              ) : null}
             </div>
           </div>
         </div>

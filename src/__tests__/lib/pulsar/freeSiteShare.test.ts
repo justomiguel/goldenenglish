@@ -5,7 +5,9 @@ import {
   freeSiteShareProperties,
   googleMapEmbedUrl,
   instagramUrl,
+  tiktokUrl,
   whatsappUrl,
+  youtubeUrl,
 } from "@/lib/pulsar/freeSiteShare";
 
 describe("freeSiteShare", () => {
@@ -26,6 +28,19 @@ describe("freeSiteShare", () => {
     expect(facebookUrl("club.sur")).toBe("https://facebook.com/club.sur");
     expect(facebookUrl("https://facebook.com/club.sur")).toBe("https://facebook.com/club.sur");
     expect(facebookUrl("javascript:alert(1)")).toBeNull();
+  });
+
+  it("accepts a YouTube handle or URL", () => {
+    expect(youtubeUrl("@club.sur")).toBe("https://youtube.com/@club.sur");
+    expect(youtubeUrl("https://www.youtube.com/@club.sur")).toBe("https://www.youtube.com/@club.sur");
+    expect(youtubeUrl("https://youtu.be/dQw4w9WgXcQ")).toBe("https://youtu.be/dQw4w9WgXcQ");
+    expect(youtubeUrl("javascript:alert(1)")).toBeNull();
+  });
+
+  it("accepts a TikTok handle or URL", () => {
+    expect(tiktokUrl("@club.sur")).toBe("https://tiktok.com/@club.sur");
+    expect(tiktokUrl("https://www.tiktok.com/@club.sur")).toBe("https://www.tiktok.com/@club.sur");
+    expect(tiktokUrl("javascript:alert(1)")).toBeNull();
   });
 
   it("builds a map URL only when the address has text", () => {

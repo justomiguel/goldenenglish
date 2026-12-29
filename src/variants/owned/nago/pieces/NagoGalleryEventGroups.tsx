@@ -14,8 +14,8 @@ export interface NagoGalleryEventGroupsProps {
   eventName: (eventId: NagoGalleryEventId) => string;
   videosLabel: string;
   playLabel: string;
-  photoLabel: (index: number) => string;
-  videoLabel: (index: number) => string;
+  photoLabel: (eventId: NagoGalleryEventId, index: number) => string;
+  videoLabel: (eventId: NagoGalleryEventId, index: number) => string;
   onOpenPhoto: (eventId: NagoGalleryEventId, index: number) => void;
   onOpenVideo: (eventId: NagoGalleryEventId, index: number) => void;
 }
@@ -46,7 +46,7 @@ export function NagoGalleryEventGroups({
                   type="button"
                   className="group block min-h-[44px] overflow-hidden border-0 bg-transparent p-0 text-left"
                   onClick={() => onOpenPhoto(eventId, i)}
-                  aria-label={photoLabel(i)}
+                  aria-label={photoLabel(eventId, i)}
                 >
                   <Image
                     src={item.src}
@@ -62,7 +62,7 @@ export function NagoGalleryEventGroups({
             <NagoGalleryVideoBand
               title={videosLabel}
               items={clips}
-              tileLabel={(_item, i) => videoLabel(i)}
+              tileLabel={(_item, i) => videoLabel(eventId, i)}
               playLabel={playLabel}
               onOpen={(i) => onOpenVideo(eventId, i)}
             />

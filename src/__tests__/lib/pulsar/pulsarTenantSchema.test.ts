@@ -378,6 +378,54 @@ describe("validatePulsarTenantInput", () => {
     }
   });
 
+  it("keeps a valid GA4 measurement id and clears a blank one", () => {
+    const kept = validatePulsarTenantInput(
+      {
+        slug: "liora",
+        displayName: "Liora Studio",
+        hosts: ["liorastudio.cl"],
+        supabaseUrl: "https://liora.supabase.co",
+        supabaseAnonKey: "anon-liora",
+        supabaseServiceRoleKey: "srv-liora",
+        gaMeasurementId: "  G-Q4S7X79P7H  ",
+      },
+      EXISTING,
+    );
+    expect(kept.ok).toBe(true);
+    if (kept.ok) expect(kept.value.gaMeasurementId).toBe("G-Q4S7X79P7H");
+
+    const cleared = validatePulsarTenantInput(
+      {
+        slug: "liora",
+        displayName: "Liora Studio",
+        hosts: ["liorastudio.cl"],
+        supabaseUrl: "https://liora.supabase.co",
+        supabaseAnonKey: "anon-liora",
+        supabaseServiceRoleKey: "srv-liora",
+        gaMeasurementId: "   ",
+      },
+      EXISTING,
+    );
+    expect(cleared.ok).toBe(true);
+    if (cleared.ok) expect(cleared.value.gaMeasurementId).toBeNull();
+  });
+
+  it("rejects a measurement id that is not a GA4 id", () => {
+    const res = validatePulsarTenantInput(
+      {
+        slug: "liora",
+        displayName: "Liora Studio",
+        hosts: ["liorastudio.cl"],
+        supabaseUrl: "https://liora.supabase.co",
+        supabaseAnonKey: "anon-liora",
+        supabaseServiceRoleKey: "srv-liora",
+        gaMeasurementId: "UA-123",
+      },
+      EXISTING,
+    );
+    expect(res).toEqual({ ok: false, errorCode: "invalid_ga_measurement_id" });
+  });
+
   it("rejects a Daily domain that includes a scheme", () => {
     const res = validatePulsarTenantInput(
       {

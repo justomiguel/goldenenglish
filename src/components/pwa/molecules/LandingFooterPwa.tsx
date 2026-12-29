@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { CircleHelp, LogIn, Mail, MessageSquare, Phone } from "lucide-react";
-import { BrandFacebookIcon, BrandInstagramIcon } from "@/components/atoms/BrandSocialIcons";
+import { BrandSocialGlyph } from "@/components/atoms/BrandSocialGlyph";
+import { brandSocialLinks } from "@/lib/brand/brandSocialLinks";
 import type { Dictionary } from "@/types/i18n";
 import type { BrandPublic } from "@/lib/brand/server";
 import type { MarketingLandingBrand } from "@/lib/landing/mzLandingCopy";
@@ -115,28 +116,19 @@ export function LandingFooterPwa({
             <CircleHelp className="h-4 w-4 opacity-95" aria-hidden strokeWidth={stroke} />
             {dict.publicAnswers.footerLink}
           </Link>
-          {brand.socialInstagram ? (
+          {brandSocialLinks(brand).map(({ network, href }) => (
             <a
-              href={brand.socialInstagram}
+              key={network}
+              href={href}
               target="_blank"
               rel="noopener noreferrer"
               className={secondaryBtnClass}
+              aria-label={dict.landing.social[`${network}Aria`]}
             >
-              <BrandInstagramIcon className="h-4 w-4 shrink-0 opacity-95" />
-              Instagram
+              <BrandSocialGlyph network={network} className="h-4 w-4 shrink-0 opacity-95" />
+              {dict.landing.social[network]}
             </a>
-          ) : null}
-          {brand.socialFacebook ? (
-            <a
-              href={brand.socialFacebook}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={secondaryBtnClass}
-            >
-              <BrandFacebookIcon className="h-4 w-4 shrink-0 opacity-95" />
-              Facebook
-            </a>
-          ) : null}
+          ))}
           {brand.contactEmail ? (
             <a href={`mailto:${brand.contactEmail}`} className={secondaryBtnClass}>
               <Mail

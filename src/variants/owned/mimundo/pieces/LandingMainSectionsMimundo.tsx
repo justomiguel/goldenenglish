@@ -36,6 +36,7 @@ export function LandingMainSectionsMimundo({
           logoAlt={brand.logoAlt}
           dict={dict}
           sessionEmail={sessionEmail ?? null}
+          brand={brand}
           socialFacebook={brand.socialFacebook}
           socialInstagram={brand.socialInstagram}
           labels={{

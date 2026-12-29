@@ -16,4 +16,6 @@ export const mockBrandPublic: BrandPublic = {
   socialFacebook: "",
   socialInstagram: "",
   socialWhatsapp: "",
+  socialYoutube: "",
+  socialTiktok: "",
 };

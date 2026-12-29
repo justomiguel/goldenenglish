@@ -68,8 +68,11 @@ export function NagoLandingGallery({ dict }: NagoLandingGalleryProps) {
   const positionLabel = t("mediaPosition")
     .replace("{current}", String(index + 1))
     .replace("{total}", String(total));
-  const photoLabel = (i: number) => t("previewOpenAria").replace("{n}", String(i + 1));
-  const videoLabel = (i: number) => t("previewOpenVideoAria").replace("{n}", String(i + 1));
+  const eventName = (id: NagoGalleryEventId) => t(NAGO_GALLERY_EVENT_COPY[id]);
+  const photoLabel = (id: NagoGalleryEventId, i: number) =>
+    t("previewOpenAria").replace("{n}", String(i + 1)).replace("{event}", eventName(id));
+  const videoLabel = (id: NagoGalleryEventId, i: number) =>
+    t("previewOpenVideoAria").replace("{n}", String(i + 1)).replace("{event}", eventName(id));
 
   return (
     <section
@@ -82,7 +85,7 @@ export function NagoLandingGallery({ dict }: NagoLandingGalleryProps) {
         </h2>
       </NagoReveal>
       <NagoGalleryEventGroups
-        eventName={(id) => t(NAGO_GALLERY_EVENT_COPY[id])}
+        eventName={eventName}
         videosLabel={t("videosHeading")}
         playLabel={t("playVideo")}
         photoLabel={photoLabel}

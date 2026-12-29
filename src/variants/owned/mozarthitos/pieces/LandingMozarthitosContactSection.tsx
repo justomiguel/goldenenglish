@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { Images, MessageCircle } from "lucide-react";
+import type { BrandPublic } from "@/lib/brand/server";
 import type { Dictionary } from "@/types/i18n";
 import type { MarketingLandingBrand } from "@/lib/landing/mzLandingCopy";
+import { BrandSocialIconRow } from "@/components/molecules/BrandSocialIconRow";
+import { landingSocialAria } from "@/lib/brand/landingSocialAria";
 import { MozarthitosReveal } from "@/variants/owned/mozarthitos/pieces/MozarthitosReveal";
 import { MozarthitosFaqAccordion } from "@/variants/owned/mozarthitos/pieces/MozarthitosFaqAccordion";
 import { MOZARTHITOS_ADMISSION_WHATSAPP_URL } from "@/variants/owned/mozarthitos/pieces/mozarthitosAdmissionWhatsApp";
@@ -11,25 +14,35 @@ import { marketingLandingCopy } from "@/lib/landing/mzLandingCopy";
 export interface LandingMozarthitosContactSectionProps {
   dict: Dictionary;
   locale: string;
-  igUrl: string;
+  brand?: BrandPublic;
+  igUrl?: string;
   marketingBrand?: MarketingLandingBrand;
 }
 
 export function LandingMozarthitosContactSection({
   dict,
   locale,
-  igUrl,
+  brand,
+  igUrl = "",
   marketingBrand = "mz",
 }: LandingMozarthitosContactSectionProps) {
-  const phoneDisplay = marketingLandingCopy(
-    dict,
-    marketingBrand,
-    "contact.phoneDisplay",
-  );
+  const phoneDisplay = brand?.contactPhone?.trim() ?? "";
+  const brandWhatsapp = brand?.socialWhatsapp?.trim() ?? "";
+  const instagram = brand
+    ? (brand.socialInstagram?.trim() ?? "")
+    : igUrl.trim();
   const phoneHref =
     marketingBrand === "mz"
-      ? MOZARTHITOS_ADMISSION_WHATSAPP_URL
+      ? brandWhatsapp || MOZARTHITOS_ADMISSION_WHATSAPP_URL
       : `tel:${phoneDisplay.replace(/[^\d+]/gu, "").trim() || "#"}`;
+  const socialBrand = brand ?? {
+    socialInstagram: instagram,
+    socialFacebook: "",
+    socialYoutube: "",
+    socialTiktok: "",
+    socialWhatsapp: brandWhatsapp,
+  };
+
   return (
     <section
       id="contacto"
@@ -62,21 +75,23 @@ export function LandingMozarthitosContactSection({
               {marketingLandingCopy(dict, marketingBrand, "contact.subtitle")}
             </p>
           </div>
-          <Link
-            href={phoneHref}
-            className="inline-flex min-h-[48px] flex-wrap items-center gap-2 break-all text-base font-semibold text-white underline-offset-4 hover:underline sm:break-normal sm:text-lg"
-            rel="noopener noreferrer"
-          >
-            <MessageCircle className="h-5 w-5 shrink-0 text-white" aria-hidden />
-            {phoneDisplay}
-          </Link>
+          {phoneDisplay ? (
+            <Link
+              href={phoneHref}
+              className="inline-flex min-h-[48px] flex-wrap items-center gap-2 break-all text-base font-semibold text-white underline-offset-4 hover:underline sm:break-normal sm:text-lg"
+              rel="noopener noreferrer"
+            >
+              <MessageCircle className="h-5 w-5 shrink-0 text-white" aria-hidden />
+              {phoneDisplay}
+            </Link>
+          ) : null}
           <div className="space-y-3">
             <p className="text-base font-semibold text-white/95">
               {marketingLandingCopy(dict, marketingBrand, "contact.instagramTitle")}
             </p>
-            {igUrl ? (
+            {instagram ? (
               <Link
-                href={igUrl}
+                href={instagram}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[48px] w-full max-w-md items-center justify-center gap-2 rounded-full bg-[var(--mz-white)] px-6 py-3 text-sm font-bold text-[var(--mz-pink)] shadow-[0_10px_26px_rgb(0_0_0_/18%)] transition-colors hover:bg-white/95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--mz-yellow)] sm:w-auto"
@@ -85,6 +100,13 @@ export function LandingMozarthitosContactSection({
                 {marketingLandingCopy(dict, marketingBrand, "contact.instagramCta")}
               </Link>
             ) : null}
+            <div className="flex flex-wrap gap-2">
+              <BrandSocialIconRow
+                brand={{ ...socialBrand, socialInstagram: "" }}
+                labels={landingSocialAria(dict)}
+                linkClassName="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/15 text-white"
+              />
+            </div>
           </div>
         </MozarthitosReveal>
         <MozarthitosReveal preset="contactColRight">

@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { LayoutDashboard, LogIn, Menu, MessageCircle, X } from "lucide-react";
+import { LayoutDashboard, LogIn, Menu, X } from "lucide-react";
+import type { BrandPublic } from "@/lib/brand/server";
 import type { Dictionary } from "@/types/i18n";
 import { marketingLandingCopy } from "@/lib/landing/mzLandingCopy";
 import { PublicHeaderAccountCta } from "@/components/molecules/PublicHeaderAccountCta";
 import { SignOutButton } from "@/components/molecules/SignOutButton";
 import { PUBLIC_MARKETING_CHROME_CLASS } from "@/lib/theme/publicExperienceNav";
-import { BrandInstagramIcon } from "@/components/atoms/BrandSocialIcons";
+import { BrandSocialIconRow } from "@/components/molecules/BrandSocialIconRow";
+import { landingSocialAria } from "@/lib/brand/landingSocialAria";
 import { LioraLockup } from "@/variants/owned/liora/pieces/LioraLockup";
 import { useScrolledPast } from "@/hooks/useScrolledPast";
 
@@ -26,7 +28,7 @@ export interface LioraSiteHeaderProps {
   shopLabel?: string;
   showEventsLink?: boolean;
   eventsLabel?: string;
-  /** Site setup URLs (`social.*`); fall back to the dictionary when empty. */
+  brand?: BrandPublic;
   instagramUrl?: string;
   whatsappUrl?: string;
   labels: {
@@ -57,6 +59,7 @@ export function LioraSiteHeader({
   shopLabel,
   showEventsLink = true,
   eventsLabel,
+  brand,
   instagramUrl,
   whatsappUrl,
   labels,
@@ -65,14 +68,13 @@ export function LioraSiteHeader({
   const { sentinelRef, scrolledPast } = useScrolledPast();
   const motto = marketingLandingCopy(dict, "liora", "chrome.motto").trim();
   const prefix = `/${locale}`;
-  const ig =
-    instagramUrl?.trim() ||
-    marketingLandingCopy(dict, "liora", "contact.instagramUrl").trim();
-  const wa =
-    whatsappUrl?.trim() ||
-    marketingLandingCopy(dict, "liora", "contact.whatsappUrl").trim();
-  const igAria = marketingLandingCopy(dict, "liora", "chrome.instagramAria").trim();
-  const waAria = marketingLandingCopy(dict, "liora", "chrome.whatsappAria").trim();
+  const socialBrand = brand ?? {
+    socialInstagram: instagramUrl?.trim() ?? "",
+    socialFacebook: "",
+    socialYoutube: "",
+    socialTiktok: "",
+    socialWhatsapp: whatsappUrl?.trim() ?? "",
+  };
   const links = [
     { href: `${prefix}#top`, label: labels.inicio },
     { href: `${prefix}#sobre`, label: labels.sobreNosotros },
@@ -116,28 +118,17 @@ export function LioraSiteHeader({
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          {ig ? (
-            <a
-              href={ig}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden h-11 w-11 items-center justify-center rounded-full text-[var(--liora-rose-deep)] transition-colors hover:bg-[color-mix(in_srgb,var(--liora-rose)_18%,transparent)] 2xl:inline-flex"
-              aria-label={igAria}
-            >
-              <BrandInstagramIcon className="h-5 w-5" />
-            </a>
-          ) : null}
-          {wa ? (
-            <a
-              href={wa}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden h-11 w-11 items-center justify-center rounded-full text-[var(--liora-rose-deep)] transition-colors hover:bg-[color-mix(in_srgb,var(--liora-rose)_18%,transparent)] 2xl:inline-flex"
-              aria-label={waAria}
-            >
-              <MessageCircle className="h-5 w-5" aria-hidden strokeWidth={stroke} />
-            </a>
-          ) : null}
+          <div className="hidden 2xl:flex">
+            <BrandSocialIconRow
+              brand={socialBrand}
+              labels={landingSocialAria(dict, {
+                instagram: marketingLandingCopy(dict, "liora", "chrome.instagramAria"),
+                whatsapp: marketingLandingCopy(dict, "liora", "chrome.whatsappAria"),
+              })}
+              linkClassName="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--liora-rose-deep)] transition-colors hover:bg-[color-mix(in_srgb,var(--liora-rose)_18%,transparent)]"
+              iconClassName="h-5 w-5"
+            />
+          </div>
           {/* Below md the tab bar owns the account entry. */}
           <nav
             aria-label={dict.nav.accountAria}

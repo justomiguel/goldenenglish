@@ -423,6 +423,23 @@
       "whatsapp": "WhatsApp",
       "instagram": "Instagram",
       "facebook": "Facebook",
+      "youtube": "YouTube",
+      "tiktok": "TikTok",
+      "errors": {
+        "email": "This email is not valid. Enter an address such as name@institute.com. Code: email",
+        "phone": "This phone is not valid. Use digits, spaces, and an optional plus sign. Code: phone",
+        "whatsapp": "This WhatsApp value is not valid. Enter a phone number or a wa.me link. Code: whatsapp",
+        "instagram": "This Instagram value is not valid. Enter a handle or an instagram.com link. Code: instagram",
+        "facebook": "This Facebook value is not valid. Enter a handle or a facebook.com link. Code: facebook",
+        "youtube": "This YouTube value is not valid. Enter a handle or a youtube.com link. Code: youtube",
+        "tiktok": "This TikTok value is not valid. Enter a handle or a tiktok.com link. Code: tiktok",
+        "name": "The public name is empty. Enter the name that the landing shows. Code: name",
+        "unauthorized": "You are not signed in. Sign in as an admin and try again. Code: unauthorized",
+        "forbidden": "This account cannot edit site data. Ask an admin to change these values. Code: forbidden",
+        "not_found": "The active site theme was not found. Open Initial setup, then try again. Code: not_found",
+        "save_failed": "The site data was not saved. Try again. If it fails again, send the code to support. Code: save_failed",
+        "unknown": "The save failed. Send this code to support."
+      },
       "mapTitle": "Map of the site",
       "mailSubject": "Message from your page",
       "formName": "Name",
@@ -435,6 +452,18 @@
       "formInvalid": "Check the name, email, and message.",
       "formPersist": "The message was not sent. Try again.",
       "formUnavailable": "The message cannot be sent now."
+    },
+    "social": {
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "youtube": "YouTube",
+      "tiktok": "TikTok",
+      "whatsapp": "WhatsApp",
+      "instagramAria": "Instagram",
+      "facebookAria": "Facebook",
+      "youtubeAria": "YouTube",
+      "tiktokAria": "TikTok",
+      "whatsappAria": "WhatsApp"
     },
     "templateNav": {
       "inicio": "Start",
@@ -3840,8 +3869,8 @@
         "carouselNext": "Next",
         "carouselPosition": "Photo {current} of {total}",
         "carouselLoading": "Loading photo",
-        "previewOpenAria": "Open photo {n} larger",
-        "previewOpenVideoAria": "Play video {n}",
+        "previewOpenAria": "Open photo {n} from {event}",
+        "previewOpenVideoAria": "Play video {n} from {event}",
         "lightboxClose": "Close",
         "all": "All",
         "filterLabel": "Gallery events",
@@ -3854,6 +3883,7 @@
         "pauseVideo": "Pause",
         "seekVideo": "Video position",
         "events": {
+          "capoeiraMeChama2026": "Capoeira Me Chama 2026",
           "conexionInternacional2025": "Conexión Internacional 2025",
           "capoeiraMeChama2022": "Capoeira me chama 2022"
         }
@@ -9936,6 +9966,8 @@
       "tipBadges": "Manage the catalog of student achievements: titles, images, criteria and pause status.",
       "siteSetup": "Initial setup",
       "tipSiteSetup": "Re-run the setup wizard to update branding, contact details, and operational defaults.",
+      "siteData": "Site data",
+      "tipSiteData": "Change the public name, logo, WhatsApp, and social links in one place.",
       "instituteHub": {
         "academic": "Academic",
         "growth": "Growth",
@@ -9943,6 +9975,40 @@
         "dataHelp": "Data and help"
       },
       "profileMenuAria": "Your account menu"
+    },
+    "siteData": {
+      "pageTitle": "Site data",
+      "pageLead": "Change the public name, logo, contact, and social links. A blank contact or social field hides that value on the landing.",
+      "name": "Public name",
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "whatsapp": "WhatsApp",
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "youtube": "YouTube",
+      "tiktok": "TikTok",
+      "save": "Save site data",
+      "saved": "Site data saved.",
+      "logoTitle": "Logo",
+      "logoLead": "This image replaces the mark on the public page.",
+      "logoSave": "Save logo",
+      "logoFailed": "The logo could not be saved. Use a JPG, PNG, or WebP image.",
+      "errors": {
+        "email": "This email is not valid. Enter an address such as name@institute.com. Code: email",
+        "phone": "This phone is not valid. Use digits, spaces, and an optional plus sign. Code: phone",
+        "whatsapp": "This WhatsApp value is not valid. Enter a phone number or a wa.me link. Code: whatsapp",
+        "instagram": "This Instagram value is not valid. Enter a handle or an instagram.com link. Code: instagram",
+        "facebook": "This Facebook value is not valid. Enter a handle or a facebook.com link. Code: facebook",
+        "youtube": "This YouTube value is not valid. Enter a handle or a youtube.com link. Code: youtube",
+        "tiktok": "This TikTok value is not valid. Enter a handle or a tiktok.com link. Code: tiktok",
+        "name": "The public name is empty. Enter the name that the landing shows. Code: name",
+        "unauthorized": "You are not signed in. Sign in as an admin and try again. Code: unauthorized",
+        "forbidden": "This account cannot edit site data. Ask an admin to change these values. Code: forbidden",
+        "not_found": "The active site theme was not found. Open Initial setup, then try again. Code: not_found",
+        "save_failed": "The site data was not saved. Try again. If it fails again, send the code to support. Code: save_failed",
+        "unknown": "The save failed. Send this code to support."
+      }
     },
     "siteSetup": {
       "metaTitle": "Initial institute setup",
@@ -12109,6 +12175,25 @@
             "title": "✅ Pick a destination",
             "description": "Use Initial setup for wizard-style brand onboarding; use CMS templates for advanced edits."
           }
+        }
+      },
+      "adminSiteData": {
+        "meta": {
+          "title": "Site data",
+          "description": "Edit the public name, logo, contact, and social links."
+        },
+        "doneBtn": "Done",
+        "nextBtn": "Next",
+        "prevBtn": "Back",
+        "closeBtn": "Close",
+        "progressText": "{{current}} of {{total}}",
+        "steps": {
+          "intro": { "title": "Site data", "description": "This screen is the one place to change WhatsApp and social links." },
+          "titleBlock": { "title": "Title", "description": "The heading names this screen." },
+          "logo": { "title": "Logo", "description": "Upload a new logo. The progress bar shows the read and the save." },
+          "form": { "title": "Contact and networks", "description": "Fill a social field to show that icon on the landing. Leave it blank to hide the icon." },
+          "save": { "title": "Save", "description": "Save writes the active theme. The landing reads those values." },
+          "closing": { "title": "Done", "description": "Open the public landing and check the icons that have a URL." }
         }
       },
       "adminSiteSetup": {
@@ -17790,6 +17875,8 @@
       "shareWhatsapp": "WhatsApp",
       "shareInstagram": "Instagram",
       "shareFacebook": "Facebook",
+      "shareYoutube": "YouTube",
+      "shareTiktok": "TikTok",
       "shareAddress": "Address",
       "shareHint": "Optional. These appear on your page. An address shows the map.",
       "templateColorPrimary": "Main color",
@@ -17825,6 +17912,21 @@
       "contactEmail": "Email for this institute",
       "contactSave": "Save contact",
       "contactInvalid": "Check the phone, WhatsApp, or Instagram.",
+      "contactErrors": {
+        "email": "This email is not valid. Enter an address such as name@institute.com. Code: email",
+        "phone": "This phone is not valid. Use digits, spaces, and an optional plus sign. Code: phone",
+        "whatsapp": "This WhatsApp value is not valid. Enter a phone number or a wa.me link. Code: whatsapp",
+        "instagram": "This Instagram value is not valid. Enter a handle or an instagram.com link. Code: instagram",
+        "facebook": "This Facebook value is not valid. Enter a handle or a facebook.com link. Code: facebook",
+        "youtube": "This YouTube value is not valid. Enter a handle or a youtube.com link. Code: youtube",
+        "tiktok": "This TikTok value is not valid. Enter a handle or a tiktok.com link. Code: tiktok",
+        "name": "The public name is empty. Enter the name that the landing shows. Code: name",
+        "unauthorized": "You are not signed in. Sign in as an admin and try again. Code: unauthorized",
+        "forbidden": "This account cannot edit site data. Ask an admin to change these values. Code: forbidden",
+        "not_found": "The active site theme was not found. Open Initial setup, then try again. Code: not_found",
+        "save_failed": "The site data was not saved. Try again. If it fails again, send the code to support. Code: save_failed",
+        "unknown": "The save failed. Send this code to support."
+      },
       "logoTitle": "Logo",
       "logoLead": "This image replaces the mark in the page bar.",
       "logoSave": "Save logo",
@@ -18150,6 +18252,8 @@
         "requiredMark": "Required",
         "laterTitle": "You can add this later",
         "laterLead": "These fields do not block the new institute. Fill them when the institute needs them.",
+        "gaMeasurementIdLead": "Leave this empty and this site stops sending visits to Google. A saved ID loads on the next visit, without a deploy.",
+        "gaMeasurementIdPlaceholder": "G-XXXXXXXX",
         "previewHostLabel": "Domain",
         "previewHostEmpty": "It comes from the id.",
         "pulsarMailQuotaLead": "With no Resend key, mail goes out through Pulsar until this number. The starting value is 50.",
@@ -18194,6 +18298,7 @@
           "paymentGatewaySecretEncryptionKey": "32-byte base64 AES key (payments)",
           "kvRestApiUrl": "Upstash KV REST API URL",
           "kvRestApiToken": "Upstash KV REST API Token",
+          "gaMeasurementId": "Google Analytics measurement ID",
           "googleMapsApiKey": "Google Maps API Key",
           "googleMapsMapId": "Google Maps Map ID",
           "vapidPublicKey": "VAPID Public Key",
@@ -18228,7 +18333,8 @@
           "schema_provision_failed": "The institute schema was not created. Check the server log and try again.",
           "operator_admin_failed": "The operator admin account was not created. Save the operator password in CentroListo and try again. Code: operator_admin_failed",
           "invalid_mail_quota": "The mail cap must be a whole number from 0 to 100000.",
-          "invalid_daily_domain": "Enter a Daily host without a scheme or path."
+          "invalid_daily_domain": "Enter a Daily host without a scheme or path.",
+          "invalid_ga_measurement_id": "The measurement ID must start with G- and use only letters and numbers. Code: invalid_ga_measurement_id"
         },
         "backup": {
           "exportCta": "Export backup",

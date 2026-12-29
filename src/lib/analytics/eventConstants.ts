@@ -55,6 +55,8 @@ export const AnalyticsEntity = {
   enrollmentFeeReceiptSubmittedTutor: "enrollment_fee_receipt_submitted_tutor",
   /** Admin one-time greenfield onboarding wizard */
   initialSiteSetup: "section:initial_site_setup",
+  /** Staff screen for public name, logo, contact, and social links */
+  adminSiteData: "section:admin_site_data",
   /** Staff: monthly fee marked paid without going through receipt review */
   adminRecordedMonthlyPayment: "admin_recorded_monthly_payment",
   /** Staff: monthly fee approval undone back to pending (mistake correction) */
@@ -98,6 +100,7 @@ export function pathnameToEntity(pathname: string): string {
   }
   if (pathname.includes("/dashboard/admin/calendar/special")) return AnalyticsEntity.portalCalendar;
   if (pathname.includes("/dashboard/admin/calendar")) return AnalyticsEntity.portalCalendar;
+  if (pathname.includes("/dashboard/admin/site-data")) return AnalyticsEntity.adminSiteData;
   if (pathname.includes("/dashboard/admin/cms/design")) return "admin:theme-document";
   if (pathname.includes("/blog")) return AnalyticsEntity.blog;
   if (pathname.includes("/events")) return AnalyticsEntity.events;

@@ -35,6 +35,7 @@ const FAMILY_BY_ICON: Record<AdminSurfaceIconId, AdminPageHeaderArtFamily> = {
   blog: "institute",
   merch: "institute",
   cms: "institute",
+  siteData: "institute",
   siteSetup: "institute",
   settings: "institute",
   questionnaires: "institute",

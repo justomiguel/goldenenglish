@@ -80,4 +80,20 @@ describe("pulsarTenantMapper", () => {
     expect(payload.daily_api_key).toBe("k");
     expect(payload.daily_domain).toBe("a.daily.co");
   });
+
+  it("maps a GA4 measurement id to camelCase and back", () => {
+    const row = mapDbRowToPulsarTenantRecord({
+      slug: "nago",
+      hosts: ["capoeiranago.cl"],
+      supabase_url: "https://nago.supabase.co",
+      supabase_anon_key: "anon",
+      supabase_service_role_key: "srv",
+      ga_measurement_id: "G-Q4S7X79P7H",
+    });
+    expect(row?.gaMeasurementId).toBe("G-Q4S7X79P7H");
+    const payload = mapPulsarTenantToDbPayload({
+      ...row!,
+    });
+    expect(payload.ga_measurement_id).toBe("G-Q4S7X79P7H");
+  });
 });

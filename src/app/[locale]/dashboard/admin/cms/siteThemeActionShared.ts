@@ -51,6 +51,7 @@ export function revalidateSiteThemeSurfaces(locale: string, tenantSlug?: string 
   revalidatePath(`/${locale}/dashboard/admin/cms`);
   revalidatePath(`/${locale}/dashboard/admin/cms/templates`);
   revalidatePath(`/${locale}/dashboard/admin/site-setup`);
+  revalidatePath(`/${locale}/dashboard/admin/site-data`);
   revalidatePath(`/${locale}`);
 }
 

@@ -27,6 +27,8 @@ describe("JsonLdOrganization", () => {
     socialFacebook: "",
     socialInstagram: "",
     socialWhatsapp: "",
+    socialYoutube: "",
+    socialTiktok: "",
   };
 
   beforeEach(() => {
@@ -63,6 +65,25 @@ describe("JsonLdOrganization", () => {
       streetAddress: "Street 1",
     });
     expect(json.sameAs).toEqual(["https://fb.example"]);
+  });
+
+  it("includes YouTube and TikTok in sameAs and omits WhatsApp", () => {
+    mockBase.mockReturnValue("https://example.org");
+    const brand: BrandPublic = {
+      ...brandBase,
+      socialYoutube: "https://youtube.com/@org",
+      socialTiktok: "https://tiktok.com/@org",
+      socialWhatsapp: "https://wa.me/56911112222",
+    };
+    const { container } = render(
+      <JsonLdOrganization locale="es" brand={brand} />,
+    );
+    const script = container.querySelector("script[type='application/ld+json']");
+    const json = JSON.parse(script!.textContent!);
+    expect(json.sameAs).toEqual([
+      "https://youtube.com/@org",
+      "https://tiktok.com/@org",
+    ]);
   });
 
   it("omits placeholder phone, email, and address from JSON-LD", () => {

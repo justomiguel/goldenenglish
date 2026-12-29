@@ -1,3 +1,4 @@
+import { readGaMeasurementId } from "@/lib/analytics/gaMeasurementId";
 import { parseCommercialPlan } from "@/lib/pulsar/commercialPlan";
 import { parseDailyDomain } from "@/lib/pulsar/dailyDomain";
 import { parsePulsarMailQuota } from "@/lib/pulsar/instituteMailAccount";
@@ -10,6 +11,8 @@ import {
   normalizeHost,
   PULSAR_SLUG,
 } from "@/lib/tenant/tenantRegistry";
+
+export { validatePulsarPlatformHostsInput } from "@/lib/pulsar/pulsarPlatformHostsSchema";
 
 export type ValidatedPulsarTenantInput = Omit<PulsarTenantRecord, "updatedAt">;
 
@@ -167,6 +170,12 @@ export function validatePulsarTenantInput(
     return { ok: false, errorCode: "invalid_daily_domain" };
   }
 
+  const rawGa = typeof raw.gaMeasurementId === "string" ? raw.gaMeasurementId.trim() : "";
+  const gaMeasurementId = rawGa === "" ? null : readGaMeasurementId(rawGa);
+  if (rawGa !== "" && !gaMeasurementId) {
+    return { ok: false, errorCode: "invalid_ga_measurement_id" };
+  }
+
   return {
     ok: true,
     value: {
@@ -202,41 +211,7 @@ export function validatePulsarTenantInput(
       commercialPlan: parseCommercialPlan(raw.commercialPlan),
       dailyApiKey,
       dailyDomain,
+      gaMeasurementId,
     },
   };
-}
-
-export function validatePulsarPlatformHostsInput(
-  rawHostsInput: unknown,
-  existingTenants: readonly PulsarTenantRecord[],
-): { ok: true; hosts: string[] } | { ok: false; errorCode: string } {
-  const rawHosts = Array.isArray(rawHostsInput)
-    ? rawHostsInput
-    : typeof rawHostsInput === "string"
-      ? rawHostsInput.split(/[\n,]+/)
-      : [];
-
-  const hosts = Array.from(
-    new Set(
-      rawHosts
-        .filter((h): h is string => typeof h === "string")
-        .map((h) => normalizeHost(h))
-        .filter((h) => h.length > 0),
-    ),
-  );
-
-  if (hosts.length === 0) {
-    return { ok: false, errorCode: "missing_hosts" };
-  }
-
-  for (const host of hosts) {
-    const owner = existingTenants.find((t) =>
-      t.hosts.some((candidate) => normalizeHost(candidate) === host),
-    );
-    if (owner) {
-      return { ok: false, errorCode: "duplicate_host" };
-    }
-  }
-
-  return { ok: true, hosts };
 }

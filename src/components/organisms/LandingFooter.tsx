@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CircleHelp, ExternalLink, LogIn, Mail, MessageSquare } from "lucide-react";
+import { CircleHelp, LogIn, Mail, MessageSquare } from "lucide-react";
 import type { Dictionary } from "@/types/i18n";
 import type { BrandPublic } from "@/lib/brand/server";
 import type { MarketingLandingBrand } from "@/lib/landing/mzLandingCopy";
@@ -7,6 +7,8 @@ import { marketingLandingCopy } from "@/lib/landing/mzLandingCopy";
 import { LanguageSwitcher } from "@/components/molecules/LanguageSwitcher";
 import { SignOutButton } from "@/components/molecules/SignOutButton";
 import { PUBLIC_MARKETING_CHROME_CLASS } from "@/lib/theme/publicExperienceNav";
+import { BrandSocialGlyph } from "@/components/atoms/BrandSocialGlyph";
+import { brandSocialLinks } from "@/lib/brand/brandSocialLinks";
 
 interface LandingFooterProps {
   dict: Dictionary;
@@ -83,28 +85,19 @@ export function LandingFooter({
             <CircleHelp className="h-3.5 w-3.5 opacity-90" aria-hidden strokeWidth={stroke} />
             {dict.publicAnswers.footerLink}
           </Link>
-          {brand.socialInstagram ? (
+          {brandSocialLinks(brand).map(({ network, href }) => (
             <a
-              href={brand.socialInstagram}
+              key={network}
+              href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className={linkClass}
+              className={`${linkClass} min-h-[44px]`}
+              aria-label={dict.landing.social[`${network}Aria`]}
             >
-              <ExternalLink className="h-3.5 w-3.5 opacity-90" aria-hidden strokeWidth={stroke} />
-              Instagram
+              <BrandSocialGlyph network={network} className="h-3.5 w-3.5 opacity-90" />
+              {dict.landing.social[network]}
             </a>
-          ) : null}
-          {brand.socialFacebook ? (
-            <a
-              href={brand.socialFacebook}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={linkClass}
-            >
-              <ExternalLink className="h-3.5 w-3.5 opacity-90" aria-hidden strokeWidth={stroke} />
-              Facebook
-            </a>
-          ) : null}
+          ))}
           {brand.contactEmail ? (
             <a href={`mailto:${brand.contactEmail}`} className={linkClass}>
               <Mail className="h-3.5 w-3.5 opacity-90" aria-hidden strokeWidth={stroke} />

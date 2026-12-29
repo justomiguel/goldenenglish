@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { BrandPublic } from "@/lib/brand/server";
 import type { Dictionary } from "@/types/i18n";
 import { marketingLandingCopy } from "@/lib/landing/mzLandingCopy";
 import { NAGO_TEMPLATE } from "@/variants/owned/nago/pieces/nagoTemplateImages";
@@ -9,15 +10,17 @@ import type { PublicRegisterCtaItem } from "@/lib/settings/publicRegisterCtaItem
 
 export function LandingNagoConvert({
   dict,
+  brand,
   locale,
   registerCtas = [],
 }: {
   dict: Dictionary;
+  brand: BrandPublic;
   locale: string;
   registerCtas?: PublicRegisterCtaItem[];
 }) {
   const t = (path: string) => marketingLandingCopy(dict, "nago", path);
-  const wa = t("contact.whatsappUrl").trim();
+  const wa = brand.socialWhatsapp.trim();
 
   return (
     <section

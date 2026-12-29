@@ -1,3 +1,4 @@
+import type { BrandPublic } from "@/lib/brand/server";
 import type { Dictionary } from "@/types/i18n";
 import type { MarketingLandingBrand } from "@/lib/landing/mzLandingCopy";
 import { LandingMozarthitosContactSection } from "@/variants/owned/mozarthitos/pieces/LandingMozarthitosContactSection";
@@ -9,7 +10,8 @@ export interface LandingMozarthitosLowerSectionsProps {
   locale: string;
   imgOferta: (filename: string) => string;
   mapSrc: string;
-  igUrl: string;
+  igUrl?: string;
+  brand?: BrandPublic;
   marketingBrand?: MarketingLandingBrand;
 }
 
@@ -19,6 +21,7 @@ export function LandingMozarthitosLowerSections({
   imgOferta,
   mapSrc,
   igUrl,
+  brand,
   marketingBrand = "mz",
 }: LandingMozarthitosLowerSectionsProps) {
   return (
@@ -37,6 +40,7 @@ export function LandingMozarthitosLowerSections({
       <LandingMozarthitosContactSection
         dict={dict}
         locale={locale}
+        brand={brand}
         igUrl={igUrl}
         marketingBrand={marketingBrand}
       />

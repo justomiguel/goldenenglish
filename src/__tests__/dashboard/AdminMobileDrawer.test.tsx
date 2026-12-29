@@ -22,6 +22,8 @@ const hiddenBrand = {
   socialFacebook: "",
   socialInstagram: "",
   socialWhatsapp: "",
+  socialYoutube: "",
+  socialTiktok: "",
 } as BrandPublic;
 
 describe("AdminMobileDrawer", () => {

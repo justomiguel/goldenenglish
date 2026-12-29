@@ -37,7 +37,7 @@ export function LandingMozarthitosExperience({
         eventsLabel={eventsLabel}
         labels={labels}
       />
-      <LandingMozarthitosSections dict={dict} locale={locale} mediaMap={mediaMap} />
+      <LandingMozarthitosSections dict={dict} locale={locale} mediaMap={mediaMap} siteBrand={brand} />
     </main>
   );
 }

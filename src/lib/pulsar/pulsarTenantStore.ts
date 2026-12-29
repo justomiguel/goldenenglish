@@ -4,6 +4,7 @@ import {
   mapTenantConfigToPulsarRecord,
   PLATFORM_TENANTS_SELECT_COLUMNS,
   PLATFORM_TENANTS_SELECT_WITH_DATA_PLANE,
+  PLATFORM_TENANTS_SELECT_WITH_GA,
   PLATFORM_TENANTS_SELECT_WITH_MAIL,
   type PulsarTenantRecord,
 } from "@/lib/pulsar/pulsarTenantMapper";
@@ -72,10 +73,18 @@ async function fetchPlatformTenantsFromPulsarDb(): Promise<PulsarTenantRecord[] 
     const admin = createPulsarAdminClient();
     const first = await admin
       .from("platform_tenants")
-      .select(PLATFORM_TENANTS_SELECT_WITH_MAIL)
+      .select(PLATFORM_TENANTS_SELECT_WITH_GA)
       .order("slug", { ascending: true });
     let rows: unknown[] | null = first.data;
     let error = first.error;
+    if (error && /ga_measurement_id/i.test(error.message)) {
+      const withoutGa = await admin
+        .from("platform_tenants")
+        .select(PLATFORM_TENANTS_SELECT_WITH_MAIL)
+        .order("slug", { ascending: true });
+      rows = withoutGa.data;
+      error = withoutGa.error;
+    }
     if (error && /pulsar_mail_quota|pulsar_mail_sent/i.test(error.message)) {
       const withoutMail = await admin
         .from("platform_tenants")

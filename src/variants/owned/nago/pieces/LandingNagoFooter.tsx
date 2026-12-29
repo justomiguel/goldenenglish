@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { BrandPublic } from "@/lib/brand/server";
 import type { Dictionary } from "@/types/i18n";
 import { LanguageSwitcher } from "@/components/molecules/LanguageSwitcher";
-import { BrandFacebookIcon, BrandInstagramIcon } from "@/components/atoms/BrandSocialIcons";
+import { BrandSocialIconRow } from "@/components/molecules/BrandSocialIconRow";
+import { landingSocialAria } from "@/lib/brand/landingSocialAria";
 import { resolveNagoLogo } from "@/variants/owned/nago/pieces/nagoLogo";
 import { NagoReveal } from "@/variants/owned/nago/pieces/NagoReveal";
 import { PUBLIC_MARKETING_CHROME_CLASS } from "@/lib/theme/publicExperienceNav";
@@ -13,17 +14,6 @@ interface LandingNagoFooterProps {
   locale: string;
   t: (path: string) => string;
   sessionEmail?: string | null;
-}
-
-function YoutubeGlyph({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" aria-hidden>
-      <path
-        fill="currentColor"
-        d="M23.5 6.2a3 3 0 0 0-2.1-2.2C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.2c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.2A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.8 15.5v-7L16 12l-6.2 3.5Z"
-      />
-    </svg>
-  );
 }
 
 export function LandingNagoFooter({
@@ -122,52 +112,20 @@ export function LandingNagoFooter({
               {t("footer.siguenos")}
             </p>
           <div className="mt-4 flex flex-wrap gap-2">
-            {t("contact.instagramUrl").trim() ? (
-              <a
-                href={t("contact.instagramUrl")}
-                className="nago-social-icon"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={t("chrome.instagramAria")}
-              >
-                <BrandInstagramIcon className="h-4 w-4" />
-              </a>
-            ) : null}
-            {t("contact.youtubeUrl").trim() ? (
-              <a
-                href={t("contact.youtubeUrl")}
-                className="nago-social-icon"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={t("chrome.youtubeAria")}
-              >
-                <YoutubeGlyph className="h-4 w-4" />
-              </a>
-            ) : null}
-            {t("contact.facebookUrl").trim() ? (
-              <a
-                href={t("contact.facebookUrl")}
-                className="nago-social-icon"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={t("chrome.facebookAria")}
-              >
-                <BrandFacebookIcon className="h-4 w-4" />
-              </a>
-            ) : null}
-            {t("contact.whatsappUrl").trim() ? (
-              <a
-                href={t("contact.whatsappUrl")}
-                className="nago-social-icon"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={t("chrome.whatsappAria")}
-              >
-                <span className="text-[10px] font-bold">WA</span>
-              </a>
-            ) : null}
+            <BrandSocialIconRow
+              brand={brand}
+              labels={landingSocialAria(dict, {
+                instagram: t("chrome.instagramAria"),
+                facebook: t("chrome.facebookAria"),
+                youtube: t("chrome.youtubeAria"),
+                whatsapp: t("chrome.whatsappAria"),
+              })}
+              linkClassName="nago-social-icon"
+            />
           </div>
-          <p className="mt-5 text-sm text-[var(--nago-ink-muted)]">{t("contact.phoneDisplay")}</p>
+          {brand.contactPhone.trim() ? (
+            <p className="mt-5 text-sm text-[var(--nago-ink-muted)]">{brand.contactPhone.trim()}</p>
+          ) : null}
           </div>
         </NagoReveal>
       </div>

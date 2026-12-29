@@ -16,6 +16,8 @@ vi.mock("@/lib/brand/server", () => ({
       socialFacebook: "",
       socialInstagram: "",
       socialWhatsapp: "",
+      socialYoutube: "",
+      socialTiktok: "",
       tagline: "",
       taglineEn: "",
       legalRegistry: "",

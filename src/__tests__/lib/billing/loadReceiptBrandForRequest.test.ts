@@ -36,6 +36,8 @@ function brandFixture(overrides: Partial<BrandPublic> = {}): BrandPublic {
     socialFacebook: "",
     socialInstagram: "",
     socialWhatsapp: "",
+    socialYoutube: "",
+    socialTiktok: "",
     ...overrides,
   };
 }

@@ -46,6 +46,7 @@ export function PublicBlogScreenLiora({
           eventsLabel={eventsLabel}
           showShopLink={merchEnabled}
           shopLabel={merchEnabled ? dict.shop.catalog.title : undefined}
+          brand={brand}
           instagramUrl={brand.socialInstagram}
           whatsappUrl={brand.socialWhatsapp}
           labels={{

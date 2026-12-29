@@ -11,6 +11,8 @@ import { taglineForLocale } from "@/lib/brand/taglineForLocale";
 import { resolvePublicBrandWithSetup } from "@/lib/brand/resolvePublicBrand";
 import { JsonLdOrganization } from "@/components/molecules/JsonLdOrganization";
 import { AnalyticsRoot } from "@/components/analytics/AnalyticsRoot";
+import { InstituteGoogleAnalytics } from "@/components/analytics/InstituteGoogleAnalytics";
+import { readGaMeasurementId } from "@/lib/analytics/gaMeasurementId";
 import { PwaInstallPromptHost } from "@/components/molecules/PwaInstallPromptHost";
 import { sharePreviewBundleKeyFromTemplateKind } from "@/lib/landing/sharePreviewBundleKey";
 import { isGenericInstituteKind } from "@/lib/theme/genericInstituteTemplates";
@@ -24,7 +26,7 @@ import { centrolistoShareMetadata } from "@/lib/pulsar/centrolistoShareMetadata"
 import { CentroListoJsonLd } from "@/components/organisms/pulsar/CentroListoJsonLd";
 import { CentroListoGoogleAnalytics } from "@/components/organisms/pulsar/CentroListoGoogleAnalytics";
 import { loadCentrolistoGaMeasurementId } from "@/lib/pulsar/centrolistoGaSettings";
-import { isPulsarPlatformRequest } from "@/lib/tenant/tenantRequestContext";
+import { isPulsarPlatformRequest, resolveRequestTenant } from "@/lib/tenant/tenantRequestContext";
 
 interface LocaleLayoutProps {
   children: React.ReactNode;
@@ -147,6 +149,8 @@ export default async function LocaleLayout({
   }
   const { brand, needsInitialSiteSetup, dict } =
     await resolvePublicBrandWithSetup(loc);
+  const tenant = await resolveRequestTenant();
+  const instituteGaId = readGaMeasurementId(tenant?.gaMeasurementId);
   const siteOrigin = (await getRequestPublicSiteUrl())?.origin ?? null;
   const activeTheme = needsInitialSiteSetup ? null : await loadActiveTheme();
   const places = placesForOrganization({
@@ -165,6 +169,7 @@ export default async function LocaleLayout({
           places={places}
         />
       )}
+      {instituteGaId ? <InstituteGoogleAnalytics measurementId={instituteGaId} /> : null}
       <AnalyticsRoot>{children}</AnalyticsRoot>
       {needsInitialSiteSetup ? null : (
         <PwaInstallPromptHost copy={dict.pwa.install} />

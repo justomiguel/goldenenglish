@@ -37,14 +37,16 @@ export interface LandingMainSectionHostProps {
 
 type LandingMainSectionComponent = ComponentType<LandingMainSectionHostProps>;
 
-function contactFromOverrides(properties: Readonly<Record<string, string>> | undefined) {
+function contactFromBrand(brand: BrandPublic) {
   return {
-    email: properties?.["contact.email"]?.trim() ?? "",
-    phone: properties?.["contact.phone"]?.trim() ?? "",
-    address: properties?.["contact.address"]?.trim() ?? "",
-    whatsapp: properties?.["social.whatsapp"]?.trim() ?? "",
-    instagram: properties?.["social.instagram"]?.trim() ?? "",
-    facebook: properties?.["social.facebook"]?.trim() ?? "",
+    email: brand.contactEmail.trim(),
+    phone: brand.contactPhone.trim(),
+    address: brand.contactAddress.trim(),
+    whatsapp: brand.socialWhatsapp.trim(),
+    instagram: brand.socialInstagram.trim(),
+    facebook: brand.socialFacebook.trim(),
+    youtube: brand.socialYoutube.trim(),
+    tiktok: brand.socialTiktok.trim(),
   };
 }
 
@@ -61,7 +63,7 @@ function bindGenericLanding(kind: GenericInstituteKind): LandingMainSectionCompo
       heroSrc: props.mediaMap?.get("inicio::1") ?? genericSectionStockPath(kind, "inicio"),
       sectionLabels: props.dict.landing.genericSectionLabels,
       hiddenSections: new Set<string>(),
-      contact: contactFromOverrides(props.themeProperties),
+      contact: contactFromBrand(props.brand),
       contactLabels: props.dict.landing.genericContact,
       siteName: props.brand.name,
       logoSrc: props.brand.logoPath,

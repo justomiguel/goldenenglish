@@ -96,3 +96,4 @@ supabase/pulsar-migrations/*.local.txt
 /playwright-report/
 /blob-report/
 /e2e/.auth/
+.env*

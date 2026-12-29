@@ -423,6 +423,23 @@
       "whatsapp": "WhatsApp",
       "instagram": "Instagram",
       "facebook": "Facebook",
+      "youtube": "YouTube",
+      "tiktok": "TikTok",
+      "errors": {
+        "email": "Este correo no es válido. Escribe una dirección como nombre@instituto.com. Código: email",
+        "phone": "Este teléfono no es válido. Usa dígitos, espacios y un signo más opcional. Código: phone",
+        "whatsapp": "Este WhatsApp no es válido. Escribe un número o un enlace wa.me. Código: whatsapp",
+        "instagram": "Este Instagram no es válido. Escribe un usuario o un enlace de instagram.com. Código: instagram",
+        "facebook": "Este Facebook no es válido. Escribe un usuario o un enlace de facebook.com. Código: facebook",
+        "youtube": "Este YouTube no es válido. Escribe un usuario o un enlace de youtube.com. Código: youtube",
+        "tiktok": "Este TikTok no es válido. Escribe un usuario o un enlace de tiktok.com. Código: tiktok",
+        "name": "El nombre público está vacío. Escribe el nombre que muestra la landing. Código: name",
+        "unauthorized": "No iniciaste sesión. Entra como admin e inténtalo de nuevo. Código: unauthorized",
+        "forbidden": "Esta cuenta no puede editar los datos del sitio. Pide a un admin que cambie estos valores. Código: forbidden",
+        "not_found": "No se encontró el tema activo del sitio. Abre Puesta en marcha e inténtalo de nuevo. Código: not_found",
+        "save_failed": "No se guardaron los datos del sitio. Inténtalo de nuevo. Si vuelve a fallar, envía el código a soporte. Código: save_failed",
+        "unknown": "El guardado falló. Envía este código a soporte."
+      },
       "mapTitle": "Mapa de la sede",
       "mailSubject": "Mensaje desde tu página",
       "formName": "Nombre",
@@ -435,6 +452,18 @@
       "formInvalid": "Revisa el nombre, el correo y el mensaje.",
       "formPersist": "No pudimos enviar el mensaje. Intenta de nuevo.",
       "formUnavailable": "No pudimos enviar el mensaje ahora."
+    },
+    "social": {
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "youtube": "YouTube",
+      "tiktok": "TikTok",
+      "whatsapp": "WhatsApp",
+      "instagramAria": "Instagram",
+      "facebookAria": "Facebook",
+      "youtubeAria": "YouTube",
+      "tiktokAria": "TikTok",
+      "whatsappAria": "WhatsApp"
     },
     "templateNav": {
       "inicio": "Inicio",
@@ -3840,8 +3869,8 @@
         "carouselNext": "Siguiente",
         "carouselPosition": "Foto {current} de {total}",
         "carouselLoading": "Cargando foto",
-        "previewOpenAria": "Ampliar foto {n}",
-        "previewOpenVideoAria": "Reproducir video {n}",
+        "previewOpenAria": "Ampliar foto {n} de {event}",
+        "previewOpenVideoAria": "Reproducir video {n} de {event}",
         "lightboxClose": "Cerrar",
         "all": "Todas",
         "filterLabel": "Eventos de la galería",
@@ -3854,6 +3883,7 @@
         "pauseVideo": "Pausar",
         "seekVideo": "Posición del video",
         "events": {
+          "capoeiraMeChama2026": "Capoeira Me Chama 2026",
           "conexionInternacional2025": "Conexión Internacional 2025",
           "capoeiraMeChama2022": "Capoeira me chama 2022"
         }
@@ -9936,6 +9966,8 @@
       "tipBadges": "Gestiona el catálogo de logros del alumno: títulos, imagen, criterios y pausa.",
       "siteSetup": "Puesta en marcha",
       "tipSiteSetup": "Vuelve a abrir el asistente para actualizar marca, contacto y parámetros operativos.",
+      "siteData": "Datos del sitio",
+      "tipSiteData": "Cambia el nombre público, el logo, WhatsApp y las redes en un solo lugar.",
       "instituteHub": {
         "academic": "Académico",
         "growth": "Crecimiento",
@@ -9943,6 +9975,40 @@
         "dataHelp": "Datos y ayuda"
       },
       "profileMenuAria": "Menú de tu cuenta"
+    },
+    "siteData": {
+      "pageTitle": "Datos del sitio",
+      "pageLead": "Cambia el nombre público, el logo, el contacto y las redes. Un campo de contacto o red en blanco oculta ese valor en la landing.",
+      "name": "Nombre público",
+      "email": "Correo",
+      "phone": "Teléfono",
+      "address": "Dirección",
+      "whatsapp": "WhatsApp",
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "youtube": "YouTube",
+      "tiktok": "TikTok",
+      "save": "Guardar datos del sitio",
+      "saved": "Datos del sitio guardados.",
+      "logoTitle": "Logo",
+      "logoLead": "Esta imagen reemplaza la marca en la página pública.",
+      "logoSave": "Guardar logo",
+      "logoFailed": "No se pudo guardar el logo. Usa una imagen JPG, PNG o WebP.",
+      "errors": {
+        "email": "Este correo no es válido. Escribe una dirección como nombre@instituto.com. Código: email",
+        "phone": "Este teléfono no es válido. Usa dígitos, espacios y un signo más opcional. Código: phone",
+        "whatsapp": "Este WhatsApp no es válido. Escribe un número o un enlace wa.me. Código: whatsapp",
+        "instagram": "Este Instagram no es válido. Escribe un usuario o un enlace de instagram.com. Código: instagram",
+        "facebook": "Este Facebook no es válido. Escribe un usuario o un enlace de facebook.com. Código: facebook",
+        "youtube": "Este YouTube no es válido. Escribe un usuario o un enlace de youtube.com. Código: youtube",
+        "tiktok": "Este TikTok no es válido. Escribe un usuario o un enlace de tiktok.com. Código: tiktok",
+        "name": "El nombre público está vacío. Escribe el nombre que muestra la landing. Código: name",
+        "unauthorized": "No iniciaste sesión. Entra como admin e inténtalo de nuevo. Código: unauthorized",
+        "forbidden": "Esta cuenta no puede editar los datos del sitio. Pide a un admin que cambie estos valores. Código: forbidden",
+        "not_found": "No se encontró el tema activo del sitio. Abre Puesta en marcha e inténtalo de nuevo. Código: not_found",
+        "save_failed": "No se guardaron los datos del sitio. Inténtalo de nuevo. Si vuelve a fallar, envía el código a soporte. Código: save_failed",
+        "unknown": "El guardado falló. Envía este código a soporte."
+      }
     },
     "siteSetup": {
       "metaTitle": "Configuración inicial del instituto",
@@ -12109,6 +12175,25 @@
             "title": "✅ Elige un destino",
             "description": "Usa Puesta en marcha para el asistente de marca; CMS templates para ediciones avanzadas."
           }
+        }
+      },
+      "adminSiteData": {
+        "meta": {
+          "title": "Datos del sitio",
+          "description": "Edita el nombre público, el logo, el contacto y las redes."
+        },
+        "doneBtn": "Listo",
+        "nextBtn": "Siguiente",
+        "prevBtn": "Atrás",
+        "closeBtn": "Cerrar",
+        "progressText": "{{current}} de {{total}}",
+        "steps": {
+          "intro": { "title": "Datos del sitio", "description": "Esta pantalla es el lugar para cambiar WhatsApp y las redes." },
+          "titleBlock": { "title": "Título", "description": "El encabezado nombra esta pantalla." },
+          "logo": { "title": "Logo", "description": "Sube un logo nuevo. La barra muestra la lectura y el guardado." },
+          "form": { "title": "Contacto y redes", "description": "Completa una red para mostrar ese ícono en la landing. Déjala en blanco para ocultarlo." },
+          "save": { "title": "Guardar", "description": "Guardar escribe el tema activo. La landing lee esos valores." },
+          "closing": { "title": "Listo", "description": "Abre la landing pública y revisa los íconos que tienen URL." }
         }
       },
       "adminSiteSetup": {
@@ -17790,6 +17875,8 @@
       "shareWhatsapp": "WhatsApp",
       "shareInstagram": "Instagram",
       "shareFacebook": "Facebook",
+      "shareYoutube": "YouTube",
+      "shareTiktok": "TikTok",
       "shareAddress": "Dirección",
       "shareHint": "Opcional. Aparecen en tu página. Si escribes una dirección, el mapa la muestra.",
       "templateColorPrimary": "Color principal",
@@ -17825,6 +17912,21 @@
       "contactEmail": "Correo de este instituto",
       "contactSave": "Guardar contacto",
       "contactInvalid": "Revisa el teléfono, WhatsApp o Instagram.",
+      "contactErrors": {
+        "email": "Este correo no es válido. Escribe una dirección como nombre@instituto.com. Código: email",
+        "phone": "Este teléfono no es válido. Usa dígitos, espacios y un signo más opcional. Código: phone",
+        "whatsapp": "Este WhatsApp no es válido. Escribe un número o un enlace wa.me. Código: whatsapp",
+        "instagram": "Este Instagram no es válido. Escribe un usuario o un enlace de instagram.com. Código: instagram",
+        "facebook": "Este Facebook no es válido. Escribe un usuario o un enlace de facebook.com. Código: facebook",
+        "youtube": "Este YouTube no es válido. Escribe un usuario o un enlace de youtube.com. Código: youtube",
+        "tiktok": "Este TikTok no es válido. Escribe un usuario o un enlace de tiktok.com. Código: tiktok",
+        "name": "El nombre público está vacío. Escribe el nombre que muestra la landing. Código: name",
+        "unauthorized": "No iniciaste sesión. Entra como admin e inténtalo de nuevo. Código: unauthorized",
+        "forbidden": "Esta cuenta no puede editar los datos del sitio. Pide a un admin que cambie estos valores. Código: forbidden",
+        "not_found": "No se encontró el tema activo del sitio. Abre Puesta en marcha e inténtalo de nuevo. Código: not_found",
+        "save_failed": "No se guardaron los datos del sitio. Inténtalo de nuevo. Si vuelve a fallar, envía el código a soporte. Código: save_failed",
+        "unknown": "El guardado falló. Envía este código a soporte."
+      },
       "logoTitle": "Logo",
       "logoLead": "Esta imagen reemplaza la marca en la barra de la página.",
       "logoSave": "Guardar logo",
@@ -18150,6 +18252,8 @@
         "requiredMark": "Obligatorio",
         "laterTitle": "Puedes agregarlo después",
         "laterLead": "Estos datos no bloquean el alta. Los completas cuando el instituto los necesite.",
+        "gaMeasurementIdLead": "Si dejas esto vacío, este sitio deja de enviar visitas a Google. Un ID guardado carga en la siguiente visita, sin un deploy.",
+        "gaMeasurementIdPlaceholder": "G-XXXXXXXX",
         "previewHostLabel": "Dominio",
         "previewHostEmpty": "Sale del identificador.",
         "pulsarMailQuotaLead": "Si no hay clave de Resend, los correos salen por Pulsar hasta este número. El valor inicial es 50.",
@@ -18194,6 +18298,7 @@
           "paymentGatewaySecretEncryptionKey": "Clave AES de 32 bytes en base64 (pagos)",
           "kvRestApiUrl": "Upstash KV REST API URL",
           "kvRestApiToken": "Upstash KV REST API Token",
+          "gaMeasurementId": "ID de medición de Google Analytics",
           "googleMapsApiKey": "Google Maps API Key",
           "googleMapsMapId": "Google Maps Map ID",
           "vapidPublicKey": "VAPID Public Key",
@@ -18228,7 +18333,8 @@
           "schema_provision_failed": "No se creó el schema del instituto. Revisa el log del servidor e inténtalo de nuevo.",
           "operator_admin_failed": "No se creó la cuenta de administrador del operador. Guarda la contraseña del operador en CentroListo e inténtalo de nuevo. Código: operator_admin_failed",
           "invalid_mail_quota": "El tope de correos debe ser un número entero entre 0 y 100000.",
-          "invalid_daily_domain": "Ingresa un host de Daily sin esquema ni ruta."
+          "invalid_daily_domain": "Ingresa un host de Daily sin esquema ni ruta.",
+          "invalid_ga_measurement_id": "El ID de medición debe empezar con G- y usar solo letras y números. Código: invalid_ga_measurement_id"
         },
         "backup": {
           "exportCta": "Exportar respaldo",

@@ -103,6 +103,7 @@ export const NAGO_LANDING_COPY_KEYS_BY_SECTION: Readonly<
     "nago.galeria.playVideo",
     "nago.galeria.pauseVideo",
     "nago.galeria.seekVideo",
+    "nago.galeria.events.capoeiraMeChama2026",
     "nago.galeria.events.conexionInternacional2025",
     "nago.galeria.events.capoeiraMeChama2022",
     "nago.testimonios.sectionTitle",

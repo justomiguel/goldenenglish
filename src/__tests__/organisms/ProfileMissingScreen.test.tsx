@@ -20,6 +20,8 @@ const brand: BrandPublic = {
   socialFacebook: "",
   socialInstagram: "",
   socialWhatsapp: "",
+  socialYoutube: "",
+  socialTiktok: "",
 };
 
 describe("ProfileMissingScreen", () => {

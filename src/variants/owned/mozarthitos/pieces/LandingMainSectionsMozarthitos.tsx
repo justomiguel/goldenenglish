@@ -55,7 +55,7 @@ export function LandingMainSectionsMozarthitos({
             closeMenu: mzLandingCopy(dict, "chrome.closeMenu"),
           }}
         />
-        <LandingMozarthitosSections dict={dict} locale={locale} mediaMap={mediaMap} />
+        <LandingMozarthitosSections dict={dict} locale={locale} mediaMap={mediaMap} siteBrand={brand} />
       </main>
     </MozarthitosFontRoot>
   );

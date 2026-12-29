@@ -8,6 +8,8 @@ const CLEAR_WHEN_BLANK = [
   "social.facebook",
   "social.instagram",
   "social.whatsapp",
+  "social.youtube",
+  "social.tiktok",
   "app.tagline",
   "app.tagline.en",
   "app.legal.registry",

@@ -32,6 +32,8 @@ export function buildBrandForPreview(brand: EmailTemplatesShellBrand): BrandPubl
     socialFacebook: "",
     socialInstagram: "",
     socialWhatsapp: "",
+    socialYoutube: "",
+    socialTiktok: "",
   };
 }
 

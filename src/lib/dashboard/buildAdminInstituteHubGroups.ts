@@ -79,6 +79,7 @@ export function buildAdminInstituteHubGroups(
       id: "site",
       label: dict.instituteHub.site,
       rows: [
+        { href: `${base}/site-data`, label: dict.siteData, tip: dict.tipSiteData, iconId: "siteData" },
         { href: `${base}/cms`, label: dict.cms, tip: dict.tipCms, iconId: "cms" },
         { href: `${base}/site-setup`, label: dict.siteSetup, tip: dict.tipSiteSetup, iconId: "siteSetup" },
         { href: `${base}/settings`, label: dict.settings, tip: dict.tipSettings, iconId: "settings" },

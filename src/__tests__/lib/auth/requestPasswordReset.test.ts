@@ -25,6 +25,8 @@ vi.mock("@/lib/brand/server", () => ({
       socialFacebook: "",
       socialInstagram: "",
       socialWhatsapp: "",
+      socialYoutube: "",
+      socialTiktok: "",
       tagline: "",
       taglineEn: "",
       legalRegistry: "",
@@ -76,6 +78,8 @@ const brand: BrandPublic = {
   socialFacebook: "",
   socialInstagram: "",
   socialWhatsapp: "",
+  socialYoutube: "",
+  socialTiktok: "",
 };
 
 interface AdminMock {

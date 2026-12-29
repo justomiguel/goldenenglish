@@ -81,6 +81,8 @@ export function renderPulsarMailHtml(input: {
     socialFacebook: "",
     socialInstagram: "",
     socialWhatsapp: "",
+    socialYoutube: "",
+    socialTiktok: "",
   };
   return wrapEmailHtml({
     brand,

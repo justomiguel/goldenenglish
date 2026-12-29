@@ -170,6 +170,22 @@ describe("pulsarTenantStore", () => {
     expect(all.some((t) => t.slug === saved.slug)).toBe(true);
   });
 
+  it("loads tenants when the GA column is not on the table yet", async () => {
+    const selectMock = vi.fn((columns: string) => ({
+      order: vi.fn().mockResolvedValue(
+        columns.includes("ga_measurement_id")
+          ? { data: null, error: { message: "column ga_measurement_id does not exist" } }
+          : { data: [DB_ROW], error: null },
+      ),
+    }));
+    fromMock.mockReturnValue({ select: selectMock });
+
+    const all = await loadAllPulsarTenantsForAdmin();
+    expect(all.map((t) => t.slug)).toEqual(["nago"]);
+    expect(all[0]?.gaMeasurementId ?? null).toBeNull();
+    expect(selectMock.mock.calls.map((call) => call[0]).some((columns) => String(columns).includes("ga_measurement_id"))).toBe(true);
+  });
+
   it("loads pulsar_hosts from platform_settings and supports local memory override", async () => {
     const orderMock = vi.fn().mockResolvedValue({
       data: [DB_ROW],

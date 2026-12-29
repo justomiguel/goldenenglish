@@ -3,17 +3,19 @@
  * Supports dynamic rows loaded from Pulsar `platform_tenants` and falls back to
  * `TENANTS_CONFIG_JSON` (or single-tenant env when neither is configured).
  */
-import type { CommercialPlan } from "../pulsar/commercialPlan";
 import { normalizeHost, parseTenantConfigJson } from "./parseTenantConfigJson";
 import {
   isBareLocalDevHost,
   isVercelDeploymentOfKnownHost,
   tenantSlugFromPulsarSubdomain,
 } from "./pulsarSubdomain";
+import type { TenantConfig } from "./tenantRegistryTypes";
 
 export { isBareLocalDevHost, isLocalDevHost } from "./pulsarSubdomain";
 
 export { normalizeHost };
+
+export type { TenantConfig, TenantPublicEnv } from "./tenantRegistryTypes";
 
 export const GE_TENANT_HEADER = "x-ge-tenant";
 export const PULSAR_SLUG = "pulsar";
@@ -24,51 +26,6 @@ export const DEFAULT_PULSAR_HOSTS = [
   "www.pulsarlab.cl",
   "pulsarlab.vercel.app",
 ] as const;
-
-export type TenantConfig = {
-  slug: string;
-  hosts: string[];
-  supabaseUrl: string;
-  supabaseAnonKey: string;
-  supabaseServiceRoleKey: string;
-  databaseUrl: string | null;
-  brandThemeSlug: string | null;
-  mailTenant: string | null;
-  resendFromEmail: string | null;
-  resendApiKey: string | null;
-  publicUrl: string | null;
-  paymentGatewaySecretEncryptionKey: string | null;
-  whatsappAccessToken: string | null;
-  whatsappPhoneNumberId: string | null;
-  whatsappClassReminderTemplateName: string | null;
-  vapidPublicKey: string | null;
-  vapidPrivateKey: string | null;
-  vapidContactEmail: string | null;
-  googleMapsApiKey: string | null;
-  googleMapsMapId: string | null;
-  kvRestApiUrl: string | null;
-  kvRestApiToken: string | null;
-  debugLogin: boolean;
-  skipInitialSiteSetup: boolean;
-  commercialPlan?: CommercialPlan;
-  dailyApiKey?: string | null;
-  dailyDomain?: string | null;
-  pulsarMailQuota?: number;
-  pulsarMailSent?: number;
-  dataMode?: "project" | "shared_schema";
-  postgresSchema?: string | null;
-};
-
-export type TenantPublicEnv = {
-  url: string;
-  anonKey: string;
-  origin: string | null;
-  googleMapsApiKey?: string;
-  googleMapsMapId?: string;
-  vapidPublicKey?: string;
-  debugLogin?: boolean;
-  postgresSchema?: string;
-};
 
 const ENV_KEY = "TENANTS_CONFIG_JSON";
 

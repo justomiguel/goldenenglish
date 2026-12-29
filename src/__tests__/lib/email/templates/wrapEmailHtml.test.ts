@@ -19,6 +19,8 @@ const baseBrand: BrandPublic = {
   socialFacebook: "",
   socialInstagram: "",
   socialWhatsapp: "",
+  socialYoutube: "",
+  socialTiktok: "",
 };
 
 describe("wrapEmailHtml", () => {

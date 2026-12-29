@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { Mail, MessageCircle, Phone } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
 import type { BrandPublic } from "@/lib/brand/server";
 import type { Dictionary } from "@/types/i18n";
 import { LanguageSwitcher } from "@/components/molecules/LanguageSwitcher";
-import { BrandInstagramIcon } from "@/components/atoms/BrandSocialIcons";
+import { BrandSocialIconRow } from "@/components/molecules/BrandSocialIconRow";
+import { landingSocialAria } from "@/lib/brand/landingSocialAria";
 import { LIORA_SEDE_KEYS } from "@/variants/owned/liora/pieces/lioraSchedule";
 import { PUBLIC_MARKETING_CHROME_CLASS } from "@/lib/theme/publicExperienceNav";
 
@@ -38,12 +39,6 @@ export function LandingLioraFooter({
       wideOnly: true,
     },
   ];
-  // Site setup (`social.*`, `contact.*`) manda; el diccionario queda como
-  // respaldo para deploys sin tema cargado.
-  const ig = brand.socialInstagram.trim() || t("contact.instagramUrl").trim();
-  const wa = brand.socialWhatsapp.trim() || t("contact.whatsappUrl").trim();
-  // El teléfono y el email salen solo de site setup: no tienen respaldo en el
-  // diccionario para no publicar un número de ejemplo como enlace `tel:`.
   const phone = brand.contactPhone.trim();
   const email = brand.contactEmail.trim();
 
@@ -140,28 +135,14 @@ export function LandingLioraFooter({
             {t("footer.siguenos")}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
-            {ig ? (
-              <a
-                href={ig}
-                className="liora-social-icon"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={t("chrome.instagramAria")}
-              >
-                <BrandInstagramIcon className="h-4 w-4" />
-              </a>
-            ) : null}
-            {wa ? (
-              <a
-                href={wa}
-                className="liora-social-icon"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={t("chrome.whatsappAria")}
-              >
-                <MessageCircle className="h-4 w-4" aria-hidden strokeWidth={1.5} />
-              </a>
-            ) : null}
+            <BrandSocialIconRow
+              brand={brand}
+              labels={landingSocialAria(dict, {
+                instagram: t("chrome.instagramAria"),
+                whatsapp: t("chrome.whatsappAria"),
+              })}
+              linkClassName="liora-social-icon"
+            />
           </div>
         </div>
       </div>

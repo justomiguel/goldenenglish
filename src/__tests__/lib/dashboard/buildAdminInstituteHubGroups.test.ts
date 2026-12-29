@@ -55,8 +55,9 @@ describe("buildAdminInstituteHubGroups", () => {
     expect(rowsFor("growth", { includeMerchNav: true })).toContain(`${BASE}/merch`);
   });
 
-  it("puts Todas las cuentas on the site group", () => {
+  it("puts Datos del sitio first on the site group", () => {
     expect(rowsFor("site")).toEqual([
+      `${BASE}/site-data`,
       `${BASE}/cms`,
       `${BASE}/site-setup`,
       `${BASE}/settings`,

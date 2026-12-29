@@ -53,6 +53,10 @@ describe("pathnameToEntity", () => {
     );
   });
 
+  it("maps admin site data", () => {
+    expect(pathnameToEntity("/en/dashboard/admin/site-data")).toBe(AnalyticsEntity.adminSiteData);
+  });
+
   it("defaults to route-prefixed entity", () => {
     expect(pathnameToEntity("/en/dashboard/admin/cms/design")).toBe("admin:theme-document");
     expect(pathnameToEntity("/en/other")).toBe(`${AnalyticsEntity.pageViewPrefix}/en/other`);

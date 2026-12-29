@@ -206,6 +206,7 @@ describe("admin-tutorials screenCatalog", () => {
       "admin-analytics",
       "admin-audit",
       "admin-cms",
+      "admin-site-data",
       "admin-site-setup",
       "admin-settings",
     ] as const;

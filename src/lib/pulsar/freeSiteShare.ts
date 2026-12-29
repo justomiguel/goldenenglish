@@ -57,6 +57,37 @@ export function facebookUrl(raw: string): string | null {
   return null;
 }
 
+/** A YouTube handle, a youtube.com link, or a youtu.be link. */
+export function youtubeUrl(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (
+    /^https?:\/\/(www\.)?(m\.)?youtube\.com\/(@?[A-Za-z0-9._\-]{1,80}|channel\/[A-Za-z0-9_\-]{1,80}|c\/[A-Za-z0-9._\-]{1,80}|user\/[A-Za-z0-9._\-]{1,80}|watch\?v=[A-Za-z0-9_\-]{6,20})\/?$/i.test(
+      trimmed,
+    )
+  ) {
+    return trimmed.slice(0, MAX_SOCIAL);
+  }
+  if (/^https?:\/\/youtu\.be\/[A-Za-z0-9_\-]{6,20}\/?$/i.test(trimmed)) {
+    return trimmed.slice(0, MAX_SOCIAL);
+  }
+  const handle = trimmed.replace(/^@/, "");
+  if (/^[A-Za-z0-9._\-]{1,80}$/.test(handle)) return `https://youtube.com/@${handle}`;
+  return null;
+}
+
+/** A TikTok handle or a tiktok.com link. */
+export function tiktokUrl(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (/^https?:\/\/(www\.)?(vm\.)?tiktok\.com\/@?[A-Za-z0-9._]{1,30}\/?$/i.test(trimmed)) {
+    return trimmed.slice(0, MAX_SOCIAL);
+  }
+  const handle = trimmed.replace(/^@/, "");
+  if (/^[A-Za-z0-9._]{1,30}$/.test(handle)) return `https://tiktok.com/@${handle}`;
+  return null;
+}
+
 export function googleMapEmbedUrl(address: string): string | null {
   const query = normalizeAddress(address);
   if (!query) return null;

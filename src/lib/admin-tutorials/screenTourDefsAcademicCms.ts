@@ -134,6 +134,14 @@ export const SCREEN_TOUR_DEFS_ACADEMIC_CMS = {
     { key: "blogCard", anchor: ADMIN_TOUR_ANCHORS.cmsBlogCard, optional: true },
     { key: "closing", anchor: null },
   ],
+  "admin-site-data": [
+    { key: "intro", anchor: null },
+    { key: "titleBlock", anchor: ADMIN_TOUR_ANCHORS.siteDataTitle },
+    { key: "logo", anchor: ADMIN_TOUR_ANCHORS.siteDataLogo },
+    { key: "form", anchor: ADMIN_TOUR_ANCHORS.siteDataForm },
+    { key: "save", anchor: ADMIN_TOUR_ANCHORS.siteDataSave },
+    { key: "closing", anchor: null },
+  ],
   "admin-site-setup": [
     { key: "intro", anchor: null },
     { key: "stepIndicator", anchor: ADMIN_TOUR_ANCHORS.siteSetupStepIndicator },

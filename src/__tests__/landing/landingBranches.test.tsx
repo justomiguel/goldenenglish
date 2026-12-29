@@ -16,6 +16,8 @@ import { RegisterCollage } from "@/components/molecules/RegisterCollage";
 const brandRich = {
   ...mockBrandPublic,
   socialWhatsapp: "https://wa.me/1",
+  socialYoutube: "",
+  socialTiktok: "",
   socialInstagram: "https://ig.example",
   socialFacebook: "https://fb.example",
 };

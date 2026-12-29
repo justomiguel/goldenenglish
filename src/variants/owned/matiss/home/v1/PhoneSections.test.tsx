@@ -20,6 +20,10 @@ const brand = {
   contactPhone: "+56 9 8747 6023",
   contactEmail: "valentinatapiacarrasco@gmail.com",
   socialWhatsapp: "https://wa.me/56987476023",
+  socialInstagram: "",
+  socialFacebook: "",
+  socialYoutube: "",
+  socialTiktok: "",
 } as BrandPublic;
 
 const photos = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `/images/matiss/certificaciones/${n}.jpg`);

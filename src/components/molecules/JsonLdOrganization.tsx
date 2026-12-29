@@ -39,9 +39,12 @@ export function JsonLdOrganization({
   const url = new URL(`/${locale}`, base).toString();
   const logo = new URL(brand.logoPath, base).toString();
 
-  const sameAs = [brand.socialFacebook, brand.socialInstagram].filter(
-    (x): x is string => Boolean(x),
-  );
+  const sameAs = [
+    brand.socialFacebook,
+    brand.socialInstagram,
+    brand.socialYoutube,
+    brand.socialTiktok,
+  ].filter((x): x is string => Boolean(x));
 
   const payload: Record<string, unknown> = {
     "@context": "https://schema.org",

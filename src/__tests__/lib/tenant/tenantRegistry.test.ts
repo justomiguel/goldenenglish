@@ -155,6 +155,13 @@ describe("tenantRegistry", () => {
     expect(serialized).not.toContain("db.nago.supabase.co");
   });
 
+  it("reads a GA4 measurement id from TENANTS_CONFIG_JSON", () => {
+    process.env.TENANTS_CONFIG_JSON = JSON.stringify([
+      { ...nago, gaMeasurementId: "G-Q4S7X79P7H" },
+    ]);
+    expect(resolveTenantByHost("capoeiranago.cl")?.gaMeasurementId).toBe("G-Q4S7X79P7H");
+  });
+
   it("rejects duplicate hosts and invalid JSON", () => {
     process.env.TENANTS_CONFIG_JSON = JSON.stringify([
       nago,

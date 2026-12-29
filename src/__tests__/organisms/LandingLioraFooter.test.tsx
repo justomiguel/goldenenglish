@@ -45,6 +45,8 @@ describe("LandingLioraFooter", () => {
     renderFooter({
       socialInstagram: "https://instagram.com/liora-real",
       socialWhatsapp: "https://wa.me/56911112222",
+      socialYoutube: "",
+      socialTiktok: "",
     });
 
     expect(
@@ -55,12 +57,23 @@ describe("LandingLioraFooter", () => {
     ).toHaveAttribute("href", "https://wa.me/56911112222");
   });
 
-  it("falls back to the dictionary social URLs when site setup is empty", () => {
-    renderFooter({ socialInstagram: "", socialWhatsapp: "" });
+  it("hides social icons when brand URLs are empty", () => {
+    renderFooter({ socialInstagram: "", socialWhatsapp: "", socialTiktok: "" });
 
     expect(
-      screen.getByRole("link", { name: t("chrome.instagramAria") }),
-    ).toHaveAttribute("href", t("contact.instagramUrl"));
+      screen.queryByRole("link", { name: t("chrome.instagramAria") }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: t("chrome.whatsappAria") }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows the TikTok icon when the brand TikTok URL is set", () => {
+    renderFooter({ socialTiktok: "https://tiktok.com/@liora" });
+    expect(screen.getByRole("link", { name: dict.landing.social.tiktokAria })).toHaveAttribute(
+      "href",
+      "https://tiktok.com/@liora",
+    );
   });
 
   it("omits the contact block when neither phone nor email is configured", () => {

@@ -21,6 +21,8 @@ describe("brandPublicFromProperties (pure)", () => {
       "social.facebook": "https://facebook.com/x",
       "social.instagram": "https://instagram.com/x",
       "social.whatsapp": "https://wa.me/0000",
+      "social.youtube": "https://youtube.com/@x",
+      "social.tiktok": "https://tiktok.com/@x",
     });
     expect(brand).toEqual({
       name: "Golden English",
@@ -38,6 +40,8 @@ describe("brandPublicFromProperties (pure)", () => {
       socialFacebook: "https://facebook.com/x",
       socialInstagram: "https://instagram.com/x",
       socialWhatsapp: "https://wa.me/0000",
+      socialYoutube: "https://youtube.com/@x",
+      socialTiktok: "https://tiktok.com/@x",
     });
   });
 

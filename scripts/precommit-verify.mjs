@@ -31,6 +31,8 @@ const BRAND_KEYS = [
   "social.facebook",
   "social.instagram",
   "social.whatsapp",
+  "social.youtube",
+  "social.tiktok",
 ];
 
 /** @type {string[]} */
@@ -70,6 +72,8 @@ const BRAND_DEFAULTS = {
   "social.facebook": "https://www.facebook.com/Lateachergolden",
   "social.instagram": "https://www.instagram.com/goldenenglishok/",
   "social.whatsapp": "https://wa.me/5493718528383",
+  "social.youtube": "",
+  "social.tiktok": "",
 };
 
 function gitTrackedSrcTsx() {

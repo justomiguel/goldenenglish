@@ -24,6 +24,8 @@ const brand: BrandPublic = {
   socialFacebook: "",
   socialInstagram: "",
   socialWhatsapp: "",
+  socialYoutube: "",
+  socialTiktok: "",
 };
 
 const sendBranded = vi.mocked(sendBrandedEmail);

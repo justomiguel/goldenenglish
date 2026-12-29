@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Compass, Music2, Plane } from "lucide-react";
+import type { BrandPublic } from "@/lib/brand/server";
 import type { Dictionary } from "@/types/i18n";
 import type { SiteThemeKind } from "@/types/theming";
 import type { LandingMediaMap } from "@/lib/cms/resolveLandingMedia";
@@ -22,6 +23,7 @@ export interface LandingMozarthitosSectionsProps {
   mediaMap?: LandingMediaMap;
   marketingBrand?: MarketingLandingBrand;
   imageThemeKind?: SiteThemeKind;
+  siteBrand?: BrandPublic;
 }
 
 export function LandingMozarthitosSections({
@@ -30,6 +32,7 @@ export function LandingMozarthitosSections({
   mediaMap,
   marketingBrand = "mz",
   imageThemeKind = "mozarthitos",
+  siteBrand,
 }: LandingMozarthitosSectionsProps) {
   const brand = marketingBrand;
   const img = (section: "inicio" | "historia" | "oferta", file: string) =>
@@ -38,7 +41,7 @@ export function LandingMozarthitosSections({
   const felipeParas = marketingLandingParagraphs(dict, brand, "bio.felipe", 6);
   const janeParas = marketingLandingParagraphs(dict, brand, "bio.jane", 3);
   const mapSrc = marketingLandingCopy(dict, brand, "map.embedSrc").trim();
-  const igUrl = marketingLandingCopy(dict, brand, "contact.instagramUrl").trim();
+  const igUrl = siteBrand?.socialInstagram.trim() ?? "";
 
   return (
     <>
@@ -196,6 +199,7 @@ export function LandingMozarthitosSections({
         imgOferta={(file) => img("oferta", file)}
         mapSrc={mapSrc}
         igUrl={igUrl}
+        brand={siteBrand}
         marketingBrand={brand}
       />
     </>

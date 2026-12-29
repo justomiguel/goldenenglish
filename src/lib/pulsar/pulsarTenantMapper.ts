@@ -1,3 +1,4 @@
+import { readGaMeasurementId } from "@/lib/analytics/gaMeasurementId";
 import { parseCommercialPlan } from "@/lib/pulsar/commercialPlan";
 import { parseDailyDomain } from "@/lib/pulsar/dailyDomain";
 import { DEFAULT_PULSAR_MAIL_QUOTA } from "@/lib/pulsar/instituteMailAccount";
@@ -15,6 +16,8 @@ export const PLATFORM_TENANTS_SELECT_COLUMNS =
 export const PLATFORM_TENANTS_SELECT_WITH_DATA_PLANE = `${PLATFORM_TENANTS_SELECT_COLUMNS}, data_mode, postgres_schema`;
 
 export const PLATFORM_TENANTS_SELECT_WITH_MAIL = `${PLATFORM_TENANTS_SELECT_WITH_DATA_PLANE}, pulsar_mail_quota, pulsar_mail_sent`;
+
+export const PLATFORM_TENANTS_SELECT_WITH_GA = `${PLATFORM_TENANTS_SELECT_WITH_MAIL}, ga_measurement_id`;
 
 function wholeNumber(value: unknown, fallback: number): number {
   if (typeof value === "number" && Number.isInteger(value) && value >= 0) return value;
@@ -82,6 +85,7 @@ export function mapDbRowToPulsarTenantRecord(row: Record<string, unknown>): Puls
       row.data_mode === "shared_schema"
         ? strOrNull(row.postgres_schema) ?? "public"
         : "public",
+    gaMeasurementId: readGaMeasurementId(strOrNull(row.ga_measurement_id)),
   };
 }
 
@@ -120,6 +124,7 @@ export function mapPulsarTenantToDbPayload(record: Omit<PulsarTenantRecord, "upd
     data_mode: record.dataMode === "shared_schema" ? "shared_schema" : "project",
     postgres_schema:
       record.dataMode === "shared_schema" ? record.postgresSchema ?? "public" : "public",
+    ga_measurement_id: readGaMeasurementId(record.gaMeasurementId ?? null),
     updated_at: new Date().toISOString(),
   };
 }

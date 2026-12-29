@@ -1,201 +1,210 @@
 {
-  "version": 1,
   "skills": {
     "api-security-best-practices": {
+      "computedHash": "022d3361a129ac25f78bfea0ec8e67043a1c4fa68f589b809f7d08603ea4e103",
       "source": "sickn33/antigravity-awesome-skills",
-      "sourceType": "github",
-      "computedHash": "ce16d10df486a28a3ba894d646de3243fc2bf9990f563fc7a9b074fd720e24d5"
+      "sourceType": "github"
     },
     "architecture": {
+      "computedHash": "3357c83f4333157275c2516023a1da5ae90f01d982821740a42beeb158ee26b1",
       "source": "sickn33/antigravity-awesome-skills",
-      "sourceType": "github",
-      "computedHash": "7019a47d1a99ba41ad615a2e1cda0c5a981555a433b8c1ac76e6bda1235eb159"
+      "sourceType": "github"
     },
     "better-auth-best-practices": {
+      "computedHash": "",
       "source": "better-auth/skills",
-      "sourceType": "github",
-      "computedHash": "a4c830509e85557b59339d8d93a4e243e9e59c686e7678854d39230e12c2a6dc"
+      "sourceType": "github"
     },
     "clean-code": {
+      "computedHash": "bb3c6ab7f51312f5ca1d92f273ea2732a8aed54222bded9971fc502cc79d3053",
       "source": "sickn33/antigravity-awesome-skills",
-      "sourceType": "github",
-      "computedHash": "14ba8e7d8477723eca6d48a79a1924337f4a1f5f1c7ab9b0a7acc073268ecd5a"
+      "sourceType": "github"
     },
     "deploy-to-vercel": {
+      "computedHash": "",
       "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "computedHash": "03e0eaaa9bf13ba1e7ffa387f5893de6f324c0868c627001f179395a8feaa7c9"
+      "sourceType": "github"
     },
     "docx": {
+      "computedHash": "3f73e8dc6d1beae9cce06a6172a51d797ef883744bf3a710a2db1ac0773706e7",
       "source": "anthropics/skills",
-      "sourceType": "github",
-      "computedHash": "6962db07127ee540a56e4677f65576d0727668a1d67f7da8bc978f10791c2bfe"
+      "sourceType": "github"
     },
     "email-and-password-best-practices": {
+      "computedHash": "",
       "source": "better-auth/skills",
-      "sourceType": "github",
-      "computedHash": "747d7f73bd9e2ec5317b8ef88dc70f97df716d00e3d02de4051feebaa48b062d"
+      "sourceType": "github"
     },
     "frontend-design": {
+      "computedHash": "2bde940e6ad8fc9396cdaac0420bb48e5e4f711b52f631ac01b639fc62aaff3b",
       "source": "anthropics/claude-code",
-      "sourceType": "github",
-      "computedHash": "e8118284a6365753790d44bb2758a6032b3af27fa84696428d9233f2be0f4e78"
+      "sourceType": "github"
     },
     "frontend-dev-guidelines": {
+      "computedHash": "6e688dc83e1dcc59c53573f27c7401808be990ff4d5274165b24ac09fe59cd28",
       "source": "sickn33/antigravity-awesome-skills",
-      "sourceType": "github",
-      "computedHash": "ed10a60911987be128f3a5354f682825d17815a95dc460785707ac823d90490f"
+      "sourceType": "github"
     },
     "gws-gmail": {
+      "computedHash": "aea4c2a07360c1872eb0ab6ede403b4accd4d86983b5be5253b156ea763785b2",
       "source": "googleworkspace/cli",
-      "sourceType": "github",
-      "computedHash": "5e5b5fdb4b4f347310d929657ed773abcaf528b5ac0a68deee12d3d38d307642"
+      "sourceType": "github"
     },
     "i18n-localization": {
+      "computedHash": "60cddf5acf69adaa99ee484c56d3e21126a83c5a81adcf36602fe7554d9cb8e7",
       "source": "sickn33/antigravity-awesome-skills",
-      "sourceType": "github",
-      "computedHash": "7f3f5255cfb91f2d97a870feee48141d9063bc0c02b7227732cf54ae0cd8fc55"
+      "sourceType": "github"
     },
     "impeccable": {
-      "source": "pbakaus/impeccable",
-      "sourceType": "github",
+      "computedHash": "ab8ac1227c8f605e987aebad2224c153132252ae3ef4090fc9a0aaee3e2f51e4",
       "skillPath": "skill/SKILL.md",
-      "computedHash": "34e59a34b9705187e87039faa5d9585aebe0056ef657f761b905afef276a3362"
+      "source": "pbakaus/impeccable",
+      "sourceType": "github"
     },
     "next-best-practices": {
+      "computedHash": "",
       "source": "vercel-labs/next-skills",
-      "sourceType": "github",
-      "computedHash": "db85045827ebeb83ac8dbc992b69188755eeb74dcf01cbf5e694d58aa494a106"
+      "sourceType": "github"
     },
     "next-cache-components": {
+      "computedHash": "",
       "source": "vercel-labs/next-skills",
-      "sourceType": "github",
-      "computedHash": "f835d8226c28abf012cc013928e2627c8a7a046de61127ef229be1711bd1f255"
+      "sourceType": "github"
     },
     "next-upgrade": {
+      "computedHash": "",
       "source": "vercel-labs/next-skills",
-      "sourceType": "github",
-      "computedHash": "e3aeb1f9e8a68d24df0c1c2e3c8ab97ede09a7251a2c76988318d02254346979"
+      "sourceType": "github"
     },
     "nodejs-best-practices": {
+      "computedHash": "f6ee72f6f43c0b0fb831d4aec0ea8704e33da15c7ac5f4874fd26bf3c8ea44ea",
       "source": "sickn33/antigravity-awesome-skills",
-      "sourceType": "github",
-      "computedHash": "64f10ff6795265dc4a97a72af86ee309fe57e6c35507775a4da893985984956b"
+      "sourceType": "github"
     },
     "owasp-security": {
+      "computedHash": "a6dfb0be74ec70623c6296bda1633da4dd62be6b294200d832420b307f6b2d85",
       "source": "hoodini/ai-agents-skills",
-      "sourceType": "github",
-      "computedHash": "96ddeeb1eab361ebb8e18c1770a3baab804526fb94966f644a21ae72cc7841e2"
+      "sourceType": "github"
     },
     "pdf": {
+      "computedHash": "8da60dcc59ddbd4d2057f217416a6cf5c8b1e17ed671548d25ace5846afbab7b",
       "source": "anthropics/skills",
-      "sourceType": "github",
-      "computedHash": "cfbc539377088ca7e44a813b30c306327385bbd973cd7a721e1743f60837dd62"
+      "sourceType": "github"
     },
     "playwright-skill": {
+      "computedHash": "35ca44393b7efc28be1fadd3e0863a7d743fec15f2732401224c45152ec6643f",
       "source": "sickn33/antigravity-awesome-skills",
-      "sourceType": "github",
-      "computedHash": "4aaf60d9c94150a0952ac999fc69747c4022a42fd2d4b1e46ecadd3718335fb5"
+      "sourceType": "github"
     },
     "pptx": {
+      "computedHash": "40bc003914b84ec5b7bb2bf07aad4d06ebe84b47c93d966cdb0ad9f54f05c22e",
       "source": "anthropics/skills",
-      "sourceType": "github",
-      "computedHash": "6b8b859d26f93aa059c9870d1ab76b44ab69e3d6757ce4a03cc94cb760888073"
+      "sourceType": "github"
     },
     "pwa-development": {
+      "computedHash": "dfff1cfb9ced1ba365ac56c65d52eac9aed14783674e76374da3751d6ac8c251",
       "source": "alinaqi/claude-bootstrap",
-      "sourceType": "github",
-      "computedHash": "356d9a26a8435778bb3bb906f5198814c48872ae87485ae97f4da3c10a0cfcc5"
+      "sourceType": "github"
     },
     "pwa-expert": {
+      "computedHash": "92cb47ba7af239365bb5c14a66e39e0e5191fcb91c5df207e0b4660595929519",
       "source": "erichowens/some_claude_skills",
-      "sourceType": "github",
-      "computedHash": "c8603e4378a701df1141e3794b191f28a97ed79089a4639945844ea27506bdb4"
+      "sourceType": "github"
     },
     "react-ui-patterns": {
+      "computedHash": "fd54e080f0671b60f46ce3051c1911e855b886b6da45c010793b7da23ec4bbed",
       "source": "sickn33/antigravity-awesome-skills",
-      "sourceType": "github",
-      "computedHash": "6d4eb6b0bda3479324f508314a737ed7cac0c4ed60538bd7bf892b1977a3e09e"
+      "sourceType": "github"
     },
     "seo-audit": {
+      "computedHash": "bbed5ac800ae794d17e307961957e5fbd42117661957f583b034b92fff779004",
       "source": "coreyhaines31/marketingskills",
-      "sourceType": "github",
-      "computedHash": "1eef04180a5278a6869fab117c75fa2acf512bfda0a4b16569409b88b7bcb343"
+      "sourceType": "github"
     },
     "software-architecture": {
+      "computedHash": "b1abf2ac5e701ccad8004d06b047fe8def67f39942c0cc92315e370c01e38711",
       "source": "sickn33/antigravity-awesome-skills",
-      "sourceType": "github",
-      "computedHash": "de98595ceee4cf6e97dc88a80f8693a614c10e70170562b692531a60e655d57d"
+      "sourceType": "github"
+    },
+    "supabase": {
+      "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "computedHash": "2fbff32fd63b7d31585cacf0ed43e5bf8d05dd20d6c0c751d256cb967a00eec1",
+      "skillPath": "skills/supabase/SKILL.md",
+      "source": "supabase/agent-skills",
+      "sourceType": "github"
     },
     "supabase-postgres-best-practices": {
+      "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "computedHash": "3eb972c2d7c818e544e35cc33ea8d7147d4d78ae08142ef40037b0fbac7a2505",
+      "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
       "source": "supabase/agent-skills",
-      "sourceType": "github",
-      "computedHash": "f4cd7570115d97af6bcb2946eb891a958c8d04a43b479871c9ccadbc670ad058"
+      "sourceType": "github"
     },
     "superpowers": {
+      "computedHash": "c645db7dca44b2f66e190082c408fee0f6a94b916bd459b58cc45aa5f16b2e33",
       "source": "founderjourney/claude-skills",
-      "sourceType": "github",
-      "computedHash": "5732c6239dae04ef5e36d22713f338552df717f1cd1d677a9561ec967e6851eb"
+      "sourceType": "github"
     },
     "tailwind-design-system": {
+      "computedHash": "039353533a86cecbeb9f05fccdf01fc1434bc232b0981831849dd566eaecf663",
       "source": "wshobson/agents",
-      "sourceType": "github",
-      "computedHash": "988d80e52c67c3692d43cc963b6a048a239895e88b272b061de55370d0f8efc3"
+      "sourceType": "github"
     },
     "tailwind-patterns": {
+      "computedHash": "9f743cab02bd4f6439733418a0fe721d1a123714e2697f16c0a2cd3568c23209",
       "source": "sickn33/antigravity-awesome-skills",
-      "sourceType": "github",
-      "computedHash": "794758534e945415f361c8dcb12dc3e1493ef94d42b14b491295b3ac6b637147"
+      "sourceType": "github"
     },
     "tdd": {
+      "computedHash": "3764cf953b1c5fb7160c354b63beff6f549cf10020f250e41375b6b9a8ad3b39",
       "source": "mattpocock/skills",
-      "sourceType": "github",
-      "computedHash": "ad055544599481182d0079c4198e85da26677cb408a677be2da04915375f0427"
+      "sourceType": "github"
     },
     "typescript-expert": {
+      "computedHash": "41da8b110db45e63a68c60e8ea7b10b59f9cde525a13af781688fc0bb38d7455",
       "source": "sickn33/antigravity-awesome-skills",
-      "sourceType": "github",
-      "computedHash": "136deef983dfdd5f312e6fe0850fc4e87400f3ddce7a8ee9082c426e958e83f0"
+      "sourceType": "github"
     },
     "ui-ux-pro-max": {
+      "computedHash": "",
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
-      "sourceType": "github",
-      "computedHash": "0a413bf988d06481f69bb81df2070741c3ba12dd9f1be2706d57f259c905992d"
+      "sourceType": "github"
     },
     "using-superpowers": {
+      "computedHash": "caaf5b55d175a1384575180038f4d6803cdb70609e16e1d48e796476b920c516",
       "source": "obra/superpowers",
-      "sourceType": "github",
-      "computedHash": "e0eced9fbb205c212f420aded0c6f2bf5d5f059254679a8459b4fe72390160be"
+      "sourceType": "github"
     },
     "vercel-composition-patterns": {
+      "computedHash": "",
       "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "computedHash": "575757e3e25761c8c562d6e395d29f0b76c98b1273c0bd72d88e6ab1bc9c7d42"
+      "sourceType": "github"
     },
     "vercel-react-best-practices": {
+      "computedHash": "",
       "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "computedHash": "43ca6c197f8ec13055079da7053232d477068b03ca443f9ac1bc819b95cdd432"
+      "sourceType": "github"
     },
     "vercel-react-native-skills": {
+      "computedHash": "",
       "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "computedHash": "41d24eafa7c3d82e270439808f7cfbc4d51aeb2d14f2809a2267c16275784d06"
+      "sourceType": "github"
     },
     "vercel-react-view-transitions": {
+      "computedHash": "",
       "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "computedHash": "c8952fc9127fa0564d0cb71dccb4215a5608ac933b5831104f09173a97a46f85"
+      "sourceType": "github"
     },
     "web-design-guidelines": {
+      "computedHash": "",
       "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "computedHash": "f3bc47f890f42a44db1007ab390709ec368e4b8c089baee6b0007182236ac474"
+      "sourceType": "github"
     },
     "web-performance-optimization": {
+      "computedHash": "c96ef4289ac5fb1826edbb2b5b973ce77de9eed50bc137bf33477c3abc7f5cf3",
       "source": "sickn33/antigravity-awesome-skills",
-      "sourceType": "github",
-      "computedHash": "8cfc6abf5a7ee700208117ad52b659cf8388a60e84fce18f87de82b39216bf99"
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

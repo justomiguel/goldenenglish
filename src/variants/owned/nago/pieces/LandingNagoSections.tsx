@@ -90,7 +90,7 @@ export function LandingNagoSections({
       <LandingNagoAccion dict={dict} />
       <NagoLandingGallery dict={dict} />
       <LandingNagoTestimonials dict={dict} />
-      <LandingNagoConvert dict={dict} locale={locale} registerCtas={registerCtas} />
+      <LandingNagoConvert dict={dict} brand={brand} locale={locale} registerCtas={registerCtas} />
       <section className="bg-[var(--nago-bg)] px-[max(1.25rem,env(safe-area-inset-left))] py-14 pe-[max(1.25rem,env(safe-area-inset-right))]">
         <NagoReveal>
           <NagoLandingLeadForm dict={dict} locale={locale} />

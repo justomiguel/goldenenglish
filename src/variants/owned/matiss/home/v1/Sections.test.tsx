@@ -16,6 +16,10 @@ const brand = {
   contactPhone: "+56 9 8747 6023",
   contactEmail: "valentinatapiacarrasco@gmail.com",
   socialWhatsapp: "https://wa.me/56987476023",
+  socialInstagram: "",
+  socialFacebook: "",
+  socialYoutube: "",
+  socialTiktok: "",
 } as BrandPublic;
 
 describe("LandingMatissSections", () => {

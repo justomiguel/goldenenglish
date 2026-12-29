@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Save } from "lucide-react";
 import { mergeSiteThemePropertiesAction } from "@/app/[locale]/dashboard/admin/cms/siteThemeBasicsAction";
 import { Button } from "@/components/atoms/Button";
 import { genericSiteContactPatch } from "@/lib/landing/genericSiteContactPatch";
+import { revealFailureCode } from "@/lib/errors/revealFailureCode";
 
 const fieldClass =
   "mt-1 min-h-11 w-full rounded-[var(--layout-border-radius)] border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-base text-[var(--color-foreground)]";
@@ -27,9 +28,26 @@ export function GenericSiteContactForm({
     whatsapp: string;
     address: string;
     instagram: string;
+    facebook: string;
+    youtube: string;
+    tiktok: string;
     save: string;
     saved: string;
-    invalid: string;
+    errors: {
+      email: string;
+      phone: string;
+      whatsapp: string;
+      instagram: string;
+      facebook: string;
+      youtube: string;
+      tiktok: string;
+      name: string;
+      unauthorized: string;
+      forbidden: string;
+      not_found: string;
+      save_failed: string;
+      unknown: string;
+    };
   };
 }) {
   const router = useRouter();
@@ -37,7 +55,12 @@ export function GenericSiteContactForm({
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function fail(code: string) {
+    const sentence = labels.errors[code as keyof typeof labels.errors] ?? "";
+    setError(revealFailureCode(sentence === labels.errors.unknown ? "" : sentence, code));
+  }
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPending(true);
     setSaved(false);
@@ -49,10 +72,13 @@ export function GenericSiteContactForm({
       address: String(data.get("address") ?? ""),
       whatsapp: String(data.get("whatsapp") ?? ""),
       instagram: String(data.get("instagram") ?? ""),
+      facebook: String(data.get("facebook") ?? ""),
+      youtube: String(data.get("youtube") ?? ""),
+      tiktok: String(data.get("tiktok") ?? ""),
     });
     if (!patch.ok) {
       setPending(false);
-      setError(labels.invalid);
+      fail(patch.errorCode);
       return;
     }
     const result = await mergeSiteThemePropertiesAction({
@@ -62,7 +88,7 @@ export function GenericSiteContactForm({
     });
     setPending(false);
     if (!result.ok) {
-      setError(labels.invalid);
+      fail(result.code === "persist_failed" ? "save_failed" : result.code);
       return;
     }
     setSaved(true);
@@ -73,26 +99,14 @@ export function GenericSiteContactForm({
     <form onSubmit={onSubmit} className="space-y-4 rounded-[var(--layout-border-radius)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
       <h2 className="text-lg font-medium">{labels.title}</h2>
       <p className="text-sm text-[var(--color-muted-foreground)]">{labels.lead}</p>
-      <label className="block text-sm font-semibold" htmlFor="site-email">
-        {labels.email}
-        <input id="site-email" name="email" type="email" maxLength={200} defaultValue={properties["contact.email"] ?? ""} className={fieldClass} />
-      </label>
-      <label className="block text-sm font-semibold" htmlFor="site-phone">
-        {labels.phone}
-        <input id="site-phone" name="phone" type="tel" maxLength={40} defaultValue={properties["contact.phone"] ?? ""} className={fieldClass} />
-      </label>
-      <label className="block text-sm font-semibold" htmlFor="site-whatsapp">
-        {labels.whatsapp}
-        <input id="site-whatsapp" name="whatsapp" maxLength={200} defaultValue={properties["social.whatsapp"] ?? ""} className={fieldClass} />
-      </label>
-      <label className="block text-sm font-semibold" htmlFor="site-instagram">
-        {labels.instagram}
-        <input id="site-instagram" name="instagram" maxLength={200} defaultValue={properties["social.instagram"] ?? ""} className={fieldClass} />
-      </label>
-      <label className="block text-sm font-semibold" htmlFor="site-address">
-        {labels.address}
-        <input id="site-address" name="address" maxLength={180} defaultValue={properties["contact.address"] ?? ""} className={fieldClass} />
-      </label>
+      <Field id="site-email" name="email" label={labels.email} type="email" maxLength={200} defaultValue={properties["contact.email"] ?? ""} />
+      <Field id="site-phone" name="phone" label={labels.phone} type="tel" maxLength={40} defaultValue={properties["contact.phone"] ?? ""} />
+      <Field id="site-whatsapp" name="whatsapp" label={labels.whatsapp} maxLength={200} defaultValue={properties["social.whatsapp"] ?? ""} />
+      <Field id="site-instagram" name="instagram" label={labels.instagram} maxLength={200} defaultValue={properties["social.instagram"] ?? ""} />
+      <Field id="site-facebook" name="facebook" label={labels.facebook} maxLength={200} defaultValue={properties["social.facebook"] ?? ""} />
+      <Field id="site-youtube" name="youtube" label={labels.youtube} maxLength={200} defaultValue={properties["social.youtube"] ?? ""} />
+      <Field id="site-tiktok" name="tiktok" label={labels.tiktok} maxLength={200} defaultValue={properties["social.tiktok"] ?? ""} />
+      <Field id="site-address" name="address" label={labels.address} maxLength={180} defaultValue={properties["contact.address"] ?? ""} />
       {saved ? <p className="text-sm text-[var(--color-foreground)]">{labels.saved}</p> : null}
       {error ? <p className="text-sm text-[var(--color-error)]">{error}</p> : null}
       <Button type="submit" isLoading={pending}>
@@ -100,5 +114,28 @@ export function GenericSiteContactForm({
         {labels.save}
       </Button>
     </form>
+  );
+}
+
+function Field({
+  id,
+  name,
+  label,
+  defaultValue,
+  type = "text",
+  maxLength,
+}: {
+  id: string;
+  name: string;
+  label: string;
+  defaultValue: string;
+  type?: string;
+  maxLength: number;
+}) {
+  return (
+    <label className="block text-sm font-semibold" htmlFor={id}>
+      {label}
+      <input id={id} name={name} type={type} maxLength={maxLength} defaultValue={defaultValue} className={fieldClass} />
+    </label>
   );
 }

@@ -72,6 +72,8 @@ export default async function GenericTemplatePreviewPage({
     socialFacebook: "",
     socialInstagram: "",
     socialWhatsapp: "",
+    socialYoutube: "",
+    socialTiktok: "",
   };
 
   return (

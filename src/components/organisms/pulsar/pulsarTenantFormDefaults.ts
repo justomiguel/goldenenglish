@@ -48,6 +48,7 @@ export function toPulsarTenantFormValues(
     commercialPlan: tenant?.commercialPlan ?? "gestion",
     dailyApiKey: tenant?.dailyApiKey ?? "",
     dailyDomain: tenant?.dailyDomain ?? "",
+    gaMeasurementId: tenant?.gaMeasurementId ?? "",
     dataMode: !tenant
       ? "shared_schema"
       : tenant.dataMode === "shared_schema"

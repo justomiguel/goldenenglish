@@ -129,6 +129,8 @@ const SOCIAL = {
   "social.facebook": "https://www.facebook.com/Lateachergolden",
   "social.instagram": "https://www.instagram.com/goldenenglishok/",
   "social.whatsapp": "https://wa.me/5493718528383",
+  "social.youtube": "",
+  "social.tiktok": "",
 } as const;
 
 /* ---------- Operativos (legal / facturación / académicos / analytics) ---------- */
@@ -190,4 +192,6 @@ export const BRAND_LITERAL_KEYS = [
   "social.facebook",
   "social.instagram",
   "social.whatsapp",
+  "social.youtube",
+  "social.tiktok",
 ] as const;

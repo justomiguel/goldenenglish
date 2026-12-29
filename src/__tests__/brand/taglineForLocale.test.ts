@@ -17,6 +17,8 @@ const brand = {
   socialFacebook: "",
   socialInstagram: "",
   socialWhatsapp: "",
+  socialYoutube: "",
+  socialTiktok: "",
 } satisfies BrandPublic;
 
 describe("taglineForLocale", () => {

@@ -27,5 +27,7 @@ export function neutralBrandForGreenfield(dict: Dictionary): BrandPublic {
     socialFacebook: "",
     socialInstagram: "",
     socialWhatsapp: "",
+    socialYoutube: "",
+    socialTiktok: "",
   };
 }

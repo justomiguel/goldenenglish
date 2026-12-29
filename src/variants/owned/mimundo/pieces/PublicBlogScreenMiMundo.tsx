@@ -36,6 +36,7 @@ export function PublicBlogScreenMiMundo({
         logoAlt={brand.logoAlt}
         dict={dict}
         sessionEmail={sessionEmail}
+        brand={brand}
         socialFacebook={brand.socialFacebook}
         socialInstagram={brand.socialInstagram}
         labels={{

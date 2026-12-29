@@ -45,6 +45,7 @@ const ID_TO_META: Record<Exclude<AdminScreenTourId, "admin-home">, AdminScreenTo
   "admin-analytics": "adminAnalytics",
   "admin-audit": "adminAudit",
   "admin-cms": "adminCms",
+  "admin-site-data": "adminSiteData",
   "admin-site-setup": "adminSiteSetup",
   "admin-settings": "adminSettings",
   "admin-settings-integrations": "adminSettingsIntegrations",

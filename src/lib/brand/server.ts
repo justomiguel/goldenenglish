@@ -32,6 +32,8 @@ export interface BrandPublic {
   socialFacebook: string;
   socialInstagram: string;
   socialWhatsapp: string;
+  socialYoutube: string;
+  socialTiktok: string;
 }
 
 /**
@@ -76,6 +78,8 @@ export function brandPublicFromProperties(
     socialFacebook: getProperty(p, "social.facebook"),
     socialInstagram: getProperty(p, "social.instagram"),
     socialWhatsapp: getProperty(p, "social.whatsapp"),
+    socialYoutube: getProperty(p, "social.youtube"),
+    socialTiktok: getProperty(p, "social.tiktok"),
   };
 }
 

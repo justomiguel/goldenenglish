@@ -34,6 +34,7 @@ export function LandingLioraExperience({
         shopLabel={shopLabel}
         showEventsLink
         eventsLabel={eventsLabel}
+        brand={brand}
         instagramUrl={brand.socialInstagram}
         whatsappUrl={brand.socialWhatsapp}
         labels={labels}

@@ -5,6 +5,7 @@ import type { Dictionary } from "@/types/i18n";
 import { LandingMozarthitosContactSection } from "@/variants/owned/mozarthitos/pieces/LandingMozarthitosContactSection";
 import { MozarthitosFaqAccordion } from "@/variants/owned/mozarthitos/pieces/MozarthitosFaqAccordion";
 import { MOZARTHITOS_ADMISSION_WHATSAPP_URL } from "@/variants/owned/mozarthitos/pieces/mozarthitosAdmissionWhatsApp";
+import { mockBrandPublic } from "@/test/fixtures/mockBrandPublic";
 
 vi.mock("next/image", () => ({
   default: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
@@ -54,7 +55,12 @@ describe("LandingMozarthitosContactSection", () => {
       <LandingMozarthitosContactSection
         dict={dict}
         locale="es"
-        igUrl="https://www.instagram.com/mozarthitos/"
+        brand={{
+          ...mockBrandPublic,
+          contactPhone: "+56 9 5991 6314",
+          socialInstagram: "https://www.instagram.com/mozarthitos/",
+          socialWhatsapp: "",
+        }}
       />,
     );
     expect(screen.getByRole("link", { name: "+56 9 5991 6314" })).toHaveAttribute(

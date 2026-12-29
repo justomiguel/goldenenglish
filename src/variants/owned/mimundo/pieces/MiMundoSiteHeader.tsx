@@ -3,29 +3,12 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { LayoutDashboard, LogIn, Menu, Sparkles, X } from "lucide-react";
+import type { BrandPublic } from "@/lib/brand/server";
 import type { Dictionary } from "@/types/i18n";
-import { marketingLandingCopy } from "@/lib/landing/mzLandingCopy";
 import { SignOutButton } from "@/components/molecules/SignOutButton";
 import { PublicHeaderAccountCta } from "@/components/molecules/PublicHeaderAccountCta";
 import { PUBLIC_MARKETING_CHROME_CLASS } from "@/lib/theme/publicExperienceNav";
-
-function FbIcon({ className }: { className?: string }) {
-  return (
-    <svg aria-hidden viewBox="0 0 24 24" fill="currentColor" className={className}>
-      <path d="M17 2h-3a5 5 0 0 0-5 5v3H6v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-    </svg>
-  );
-}
-
-function IgIcon({ className }: { className?: string }) {
-  return (
-    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-    </svg>
-  );
-}
+import { MiMundoHeaderSocial } from "@/variants/owned/mimundo/pieces/MiMundoHeaderSocial";
 
 export interface MiMundoSiteHeaderProps {
   locale: string;
@@ -33,6 +16,7 @@ export interface MiMundoSiteHeaderProps {
   logoAlt: string;
   dict: Dictionary;
   sessionEmail: string | null;
+  brand?: BrandPublic;
   socialFacebook?: string;
   socialInstagram?: string;
   labels: {
@@ -57,6 +41,7 @@ export function MiMundoSiteHeader({
   logoAlt,
   dict,
   sessionEmail,
+  brand,
   socialFacebook,
   socialInstagram,
   labels,
@@ -65,11 +50,13 @@ export function MiMundoSiteHeader({
   const [scrolled, setScrolled] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const prefix = `/${locale}`;
-
-  const fb = (socialFacebook ?? "").trim();
-  const ig = (socialInstagram ?? "").trim();
-  const fbAria = marketingLandingCopy(dict, "mm", "chrome.facebookAria").trim();
-  const igAria = marketingLandingCopy(dict, "mm", "chrome.instagramAria").trim();
+  const socialBrand = brand ?? {
+    socialFacebook: socialFacebook ?? "",
+    socialInstagram: socialInstagram ?? "",
+    socialYoutube: "",
+    socialTiktok: "",
+    socialWhatsapp: "",
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -122,20 +109,7 @@ export function MiMundoSiteHeader({
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          {fb ? (
-            <a href={fb} target="_blank" rel="noopener noreferrer"
-              className="hidden h-11 w-11 items-center justify-center rounded-full text-[var(--mm-green)] transition-colors hover:bg-[var(--mm-green)]/10 md:inline-flex"
-              aria-label={fbAria}>
-              <FbIcon className="h-5 w-5" />
-            </a>
-          ) : null}
-          {ig ? (
-            <a href={ig} target="_blank" rel="noopener noreferrer"
-              className="hidden h-11 w-11 items-center justify-center rounded-full text-[var(--mm-green)] transition-colors hover:bg-[var(--mm-green)]/10 md:inline-flex"
-              aria-label={igAria}>
-              <IgIcon className="h-5 w-5" />
-            </a>
-          ) : null}
+          <MiMundoHeaderSocial brand={socialBrand} dict={dict} />
           <nav aria-label={dict.nav.accountAria} className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <PublicHeaderAccountCta
               locale={locale}

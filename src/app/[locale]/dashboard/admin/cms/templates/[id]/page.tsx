@@ -111,9 +111,12 @@ export default async function AdminCmsTemplateEditorPage({ params }: PageProps) 
               whatsapp: dict.pulsar.account.shareWhatsapp,
               address: dict.pulsar.account.shareAddress,
               instagram: dict.pulsar.account.shareInstagram,
+              facebook: dict.pulsar.account.shareFacebook,
+              youtube: dict.pulsar.account.shareYoutube,
+              tiktok: dict.pulsar.account.shareTiktok,
               save: dict.pulsar.account.contactSave,
               saved: dict.pulsar.account.saved,
-              invalid: dict.pulsar.account.contactInvalid,
+              errors: dict.pulsar.account.contactErrors,
             }}
           />
           <GenericSiteColors

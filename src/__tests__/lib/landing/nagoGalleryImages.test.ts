@@ -11,4 +11,10 @@ describe("nagoGalleryPublicUrl", () => {
       "/images/nago/galeria/conexion-internacional-2025/01.jpg",
     );
   });
+
+  it("keeps the 2026 event folder in the public path", () => {
+    expect(nagoGalleryPublicUrl("capoeira-me-chama-2026/01.jpg")).toBe(
+      "/images/nago/galeria/capoeira-me-chama-2026/01.jpg",
+    );
+  });
 });

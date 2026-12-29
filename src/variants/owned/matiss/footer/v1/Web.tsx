@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { BrandPublic } from "@/lib/brand/server";
 import { marketingLandingCopy } from "@/lib/landing/mzLandingCopy";
 import type { Dictionary } from "@/types/i18n";
+import { BrandSocialIconRow } from "@/components/molecules/BrandSocialIconRow";
+import { landingSocialAria } from "@/lib/brand/landingSocialAria";
 
 export interface LandingMatissFooterProps {
   dict: Dictionary;
@@ -20,11 +22,13 @@ export function LandingMatissFooter({ dict, brand, locale, links }: LandingMatis
         <div>
           <p className="matiss-display text-2xl">{brand.name}</p>
           <p className="mt-2 text-sm text-white/80">{t("footer.siguenos")}</p>
-          {brand.socialInstagram ? (
-            <a href={brand.socialInstagram} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-[44px] items-center text-sm underline">
-              matiss.studio
-            </a>
-          ) : null}
+          <div className="mt-2 flex flex-wrap gap-2">
+            <BrandSocialIconRow
+              brand={brand}
+              labels={landingSocialAria(dict)}
+              linkClassName="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-white"
+            />
+          </div>
         </div>
         <div>
           <p className="text-sm font-semibold">{t("footer.enlacesTitle")}</p>

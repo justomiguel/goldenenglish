@@ -16,6 +16,12 @@ describe("locale layout places", () => {
     expect(layoutSource.toLowerCase()).not.toContain("liora");
   });
 
+  it("mounts institute Google Analytics from the tenant measurement id", () => {
+    expect(layoutSource).toContain("InstituteGoogleAnalytics");
+    expect(layoutSource).toContain("resolveRequestTenant");
+    expect(layoutSource).toContain("gaMeasurementId");
+  });
+
   it("builds a place from the contact address", () => {
     const places = placesForOrganization({
       name: "Liora",

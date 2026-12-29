@@ -233,6 +233,7 @@ describe("Pulsar admin screens", () => {
     );
     expect(screen.getByLabelText(dict.pulsar.admin.form.dataModeShared)).toBeChecked();
     expect(screen.getByLabelText(dict.pulsar.admin.form.fields.pulsarMailQuota)).toHaveValue(50);
+    expect(screen.getByLabelText(dict.pulsar.admin.form.fields.gaMeasurementId)).toHaveValue("");
     expect(screen.getAllByText(dict.pulsar.admin.form.requiredMark).length).toBeGreaterThan(0);
     expect(screen.getByText(dict.pulsar.admin.form.previewHostEmpty)).toBeInTheDocument();
     await user.type(screen.getByLabelText(dict.pulsar.admin.form.fields.slug), "nago");

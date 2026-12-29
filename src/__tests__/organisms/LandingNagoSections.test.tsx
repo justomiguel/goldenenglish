@@ -45,13 +45,32 @@ describe("LandingNagoSections", () => {
     expect(container.querySelector('img[src*="conexion-internacional-2025/01.jpg"]')).toBeTruthy();
   });
 
-  it("points public WhatsApp contact to the Ñuñoa number", () => {
-    render(<LandingNagoSections dict={dictEn} brand={mockBrandPublic} locale="es" />);
+  it("points public WhatsApp contact to the brand URL", () => {
+    render(
+      <LandingNagoSections
+        dict={dictEn}
+        brand={{ ...mockBrandPublic, socialWhatsapp: "https://wa.me/56911112222" }}
+        locale="es"
+      />,
+    );
     const wa = screen.getAllByRole("link", { name: dictEn.landing.nago.chrome.whatsappAria });
     expect(wa.length).toBeGreaterThan(0);
     for (const link of wa) {
-      expect(link).toHaveAttribute("href", "https://wa.me/56990639071");
+      expect(link).toHaveAttribute("href", "https://wa.me/56911112222");
     }
+    expect(
+      screen.getByRole("link", { name: dictEn.landing.nago.cta.whatsapp }),
+    ).toHaveAttribute("href", "https://wa.me/56911112222");
+  });
+
+  it("hides WhatsApp links when the brand URL is empty", () => {
+    render(<LandingNagoSections dict={dictEn} brand={mockBrandPublic} locale="es" />);
+    expect(
+      screen.queryByRole("link", { name: dictEn.landing.nago.chrome.whatsappAria }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: dictEn.landing.nago.cta.whatsapp }),
+    ).not.toBeInTheDocument();
   });
 
   it("shows reserve and trial class buttons when both CTAs are provided", () => {

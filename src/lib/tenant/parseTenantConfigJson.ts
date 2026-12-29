@@ -1,4 +1,5 @@
 // Relative path: next.config loads this file and does not resolve the @/ alias.
+import { readGaMeasurementId } from "../analytics/gaMeasurementId";
 import { parseCommercialPlan } from "../pulsar/commercialPlan";
 import { parseDailyDomain } from "../pulsar/dailyDomain";
 import type { TenantConfig } from "./tenantRegistry";
@@ -84,6 +85,7 @@ export function parseTenantRow(row: unknown): TenantConfig | null {
     commercialPlan: parseCommercialPlan(record.commercialPlan),
     dailyApiKey: stringField(record.dailyApiKey),
     dailyDomain: parseDailyDomain(record.dailyDomain),
+    gaMeasurementId: readGaMeasurementId(stringField(record.gaMeasurementId)),
   };
 }
 

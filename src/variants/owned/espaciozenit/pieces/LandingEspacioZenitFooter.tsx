@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Camera, LayoutDashboard, Mail, Phone } from "lucide-react";
+import { LayoutDashboard, Mail, Phone } from "lucide-react";
 import type { Dictionary } from "@/types/i18n";
 import type { BrandPublic } from "@/lib/brand/server";
 import { marketingLandingCopy } from "@/lib/landing/mzLandingCopy";
@@ -9,6 +9,8 @@ import { LanguageSwitcher } from "@/components/molecules/LanguageSwitcher";
 import { PublicContactForm } from "@/components/molecules/PublicContactForm";
 import { SignOutButton } from "@/components/molecules/SignOutButton";
 import { PUBLIC_MARKETING_CHROME_CLASS } from "@/lib/theme/publicExperienceNav";
+import { BrandSocialIconRow } from "@/components/molecules/BrandSocialIconRow";
+import { landingSocialAria } from "@/lib/brand/landingSocialAria";
 
 export interface LandingEspacioZenitFooterProps {
   dict: Dictionary;
@@ -32,8 +34,8 @@ export function LandingEspacioZenitFooter({
   const ez = dict.landing.ez;
   const phone = brand.contactPhone.trim();
   const phoneHref = phone ? `tel:${phone.replace(/\s+/g, "")}` : "";
-  const ig = brand.socialInstagram.trim();
   const footerCta = marketingLandingCopy(dict, "ez", "footerCta").trim();
+  const email = brand.contactEmail.trim();
 
   return (
     <footer
@@ -47,17 +49,12 @@ export function LandingEspacioZenitFooter({
           </p>
           <p className="text-sm font-semibold text-white/88">{ez.footer.socialHandle}</p>
           <div className="flex flex-wrap gap-3">
-            {ig ? (
-              <Link
-                href={ig}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-white/25 bg-white/8 text-white transition hover:border-[var(--ez-cyan)] hover:text-[var(--ez-cyan)]"
-                aria-label={ez.contact.instagramTitle}
-              >
-                <Camera className="h-5 w-5" aria-hidden strokeWidth={ICON} />
-              </Link>
-            ) : null}
+            <BrandSocialIconRow
+              brand={brand}
+              labels={landingSocialAria(dict)}
+              linkClassName="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-white/25 bg-white/8 text-white transition hover:border-[var(--ez-cyan)] hover:text-[var(--ez-cyan)]"
+              iconClassName="h-5 w-5"
+            />
           </div>
         </div>
 
@@ -96,19 +93,17 @@ export function LandingEspacioZenitFooter({
                 </Link>
               </li>
             ) : null}
-            <li className="flex items-start gap-3">
-              <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[var(--ez-cyan)]" aria-hidden strokeWidth={ICON} />
-              {brand.contactEmail.trim() ? (
+            {email ? (
+              <li className="flex items-start gap-3">
+                <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[var(--ez-cyan)]" aria-hidden strokeWidth={ICON} />
                 <Link
-                  href={`mailto:${brand.contactEmail.trim()}`}
+                  href={`mailto:${email}`}
                   className="break-all text-[var(--ez-cyan-soft)] underline-offset-4 hover:underline"
                 >
-                  {brand.contactEmail.trim()}
+                  {email}
                 </Link>
-              ) : (
-                <span className="break-all text-white/62">{ez.contact.emailPlaceholder}</span>
-              )}
-            </li>
+              </li>
+            ) : null}
           </ul>
           {sessionEmail ? (
             <div

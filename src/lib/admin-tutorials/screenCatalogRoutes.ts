@@ -64,6 +64,7 @@ export const ADMIN_CONTENT_ROUTES: readonly ContentRoute[] = [
   { adminSuffix: "/analytics", id: "admin-analytics", metaKey: "adminAnalytics" },
   { adminSuffix: "/audit", id: "admin-audit", metaKey: "adminAudit" },
   { adminSuffix: "/cms", id: "admin-cms", metaKey: "adminCms" },
+  { adminSuffix: "/site-data", id: "admin-site-data", metaKey: "adminSiteData" },
   { adminSuffix: "/site-setup", id: "admin-site-setup", metaKey: "adminSiteSetup" },
   {
     adminSuffix: "/settings/integrations",
