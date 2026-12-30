@@ -23,6 +23,8 @@ npm run sql:apply-migration:all-tenants:pg -- supabase/migrations/<file>.sql
 
 The apply command handles that. When the direct host has no IPv4 address, it opens `postgres.<ref>` on the session pooler (`*.pooler.supabase.com`, port 5432, `sslmode=no-verify`). It tries the cached host in `scripts/.institute-pooler-hosts.json` first, then the host list in `src/lib/tenant/institutePoolerUrl.ts`. A URL that already resolves over IPv4 stays as stored. Do not rewrite `platform_tenants.database_url` for this. Do not pass `--skip-dns-check` to hide the failure.
 
+Runtime Node `pg` under `src/lib/pulsar/` uses `connectInstitutePg` in `src/lib/tenant/connectInstitutePg.ts`. That helper follows the same rewrite. If a direct connect fails with `ENETUNREACH` or `ENOTFOUND`, it retries the session pooler. Runtime cache stays in process memory. Do not open `pg.Client` with a stored direct URL in those modules.
+
 ## What the command does
 
 Targets come from Pulsar `platform_tenants` when `PULSAR_DATABASE_URL` is set. Otherwise they come from `TENANTS_CONFIG_JSON`.

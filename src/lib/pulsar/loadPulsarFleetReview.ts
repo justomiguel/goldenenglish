@@ -2,7 +2,7 @@ import "server-only";
 
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import pg from "pg";
+import { connectInstitutePg, type InstitutePgClient } from "@/lib/tenant/connectInstitutePg";
 import { listVercelProjectDomainNames } from "@/lib/pulsar/attachVercelDomain";
 import {
   buildFleetSiteReview,
@@ -56,12 +56,9 @@ function migrationFirstLines(names: readonly string[]): Record<string, string> {
 }
 
 async function ledgerVersions(databaseUrl: string, schemaName: string): Promise<string[]> {
-  const client = new pg.Client({
-    connectionString: databaseUrl,
-    connectionTimeoutMillis: 4_000,
-  });
+  let client: InstitutePgClient | undefined;
   try {
-    await withTimeout(client.connect(), 4_000);
+    client = await withTimeout(connectInstitutePg(databaseUrl, 4_000), 4_000);
     const found = await withTimeout(
       client.query<{ version: string }>(
         "select version from institute_migration_ledger.applied where schema_name = $1",
@@ -76,7 +73,7 @@ async function ledgerVersions(databaseUrl: string, schemaName: string): Promise<
     if (code !== "42P01") logServerWarn("loadPulsarFleetReview:ledger", { schemaName, code });
     return [];
   } finally {
-    await client.end().catch(() => undefined);
+    await client?.end().catch(() => undefined);
   }
 }
 

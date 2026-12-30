@@ -25,7 +25,7 @@ vi.mock("@/lib/pulsar/pulsarTenantStore", () => ({
   loadAllPulsarTenantsForAdmin: async () => [],
   invalidateTenantRegistryCache: vi.fn(),
 }));
-vi.mock("@/lib/pulsar/provisionSharedInstituteSchema", () => ({
+vi.mock("@/lib/pulsar/prepareInstituteDataPlane", () => ({
   prepareInstituteDataPlane: async () => ({ ok: true, pulsarDatabaseUrl: null }),
 }));
 vi.mock("@/lib/pulsar/finishStaffTenantSave", () => ({

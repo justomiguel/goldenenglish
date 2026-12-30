@@ -11,7 +11,7 @@ import { freeSiteCreateError } from "@/lib/pulsar/freeSitePlan";
 import { ownerMayCreateFreeSite } from "@/lib/pulsar/pulsarStartPath";
 import { mailSiteCreated } from "@/lib/pulsar/pulsarOwnerMail";
 import { mapPulsarTenantToDbPayload } from "@/lib/pulsar/pulsarTenantMapper";
-import { prepareInstituteDataPlane } from "@/lib/pulsar/provisionSharedInstituteSchema";
+import { prepareInstituteDataPlane } from "@/lib/pulsar/prepareInstituteDataPlane";
 import { closeInstituteDataPlane } from "@/lib/pulsar/closeInstituteDataPlane";
 import { validatePulsarTenantInput } from "@/lib/pulsar/pulsarTenantSchema";
 import {

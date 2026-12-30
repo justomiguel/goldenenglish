@@ -1,10 +1,11 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import pg, { type Client } from "pg";
+import { type Client } from "pg";
 import { logServerActionException, logServerWarn } from "@/lib/logging/serverActionLog";
 import { createProvisionProgressWriter } from "@/lib/pulsar/instituteSchemaProvisionProgress";
 import { ensurePlatformOperatorAdmin } from "@/lib/pulsar/platformOperatorAdmin";
 import { loadPlatformOperatorAdminPassword } from "@/lib/pulsar/platformOperatorPassword";
+import { connectInstitutePg, type InstitutePgClient } from "@/lib/tenant/connectInstitutePg";
 import { isBrandDataMigration } from "@/lib/tenant/planInstituteMigrationApplies";
 import {
   rewriteInstituteMigrationSql,
@@ -67,7 +68,10 @@ export function shouldDiscardPartialInstituteSchema(ownerCount: number): boolean
   return ownerCount === 0;
 }
 
-async function exposeSchema(client: Client, schema: string): Promise<void> {
+async function exposeSchema(
+  client: Pick<Client, "query"> | InstitutePgClient,
+  schema: string,
+): Promise<void> {
   const current = await client.query<{ rolconfig: string[] | null }>(
     "SELECT rolconfig FROM pg_roles WHERE rolname = 'authenticator'",
   );
@@ -87,7 +91,10 @@ async function exposeSchema(client: Client, schema: string): Promise<void> {
   await client.query("NOTIFY pgrst, 'reload schema'");
 }
 
-export async function hideSchema(client: Client, schema: string): Promise<void> {
+export async function hideSchema(
+  client: Pick<Client, "query"> | InstitutePgClient,
+  schema: string,
+): Promise<void> {
   if (!/^tenant_[a-z0-9_]{1,50}$/.test(schema)) return;
   const current = await client.query<{ rolconfig: string[] | null }>(
     "SELECT rolconfig FROM pg_roles WHERE rolname = 'authenticator'",
@@ -107,7 +114,10 @@ export async function hideSchema(client: Client, schema: string): Promise<void> 
   await client.query("NOTIFY pgrst, 'reload schema'");
 }
 
-async function discardPartialInstituteSchema(client: Client, schema: string): Promise<void> {
+async function discardPartialInstituteSchema(
+  client: InstitutePgClient,
+  schema: string,
+): Promise<void> {
   await client.query("ROLLBACK").catch(() => undefined);
   const owners = await client.query(
     "SELECT 1 FROM public.platform_tenants WHERE postgres_schema = $1 LIMIT 1",
@@ -122,50 +132,6 @@ async function discardPartialInstituteSchema(client: Client, schema: string): Pr
   await hideSchema(client, schema).catch(() => undefined);
 }
 
-export async function prepareInstituteDataPlane(
-  record: {
-    dataMode?: string | null;
-    databaseUrl: string | null;
-    postgresSchema?: string | null;
-  },
-  ownerId?: string | null,
-): Promise<{ ok: true; pulsarDatabaseUrl: string } | { ok: false; errorCode: string }> {
-  const pulsarDatabaseUrl = process.env.PULSAR_DATABASE_URL?.trim() ?? "";
-  if (pulsarDatabaseUrl) {
-    const columns = await ensureInstituteDataPlaneColumns(pulsarDatabaseUrl);
-    if (!columns.ok) return { ok: false, errorCode: "db_write_failed" };
-  }
-  if (record.dataMode === "shared_schema" && record.databaseUrl && record.postgresSchema) {
-    const provisioned = await provisionSharedInstituteSchema({
-      databaseUrl: record.databaseUrl,
-      postgresSchema: record.postgresSchema,
-      ownerId,
-    });
-    if (!provisioned.ok) return provisioned;
-  }
-  return { ok: true, pulsarDatabaseUrl };
-}
-
-export async function ensureInstituteDataPlaneColumns(
-  databaseUrl: string,
-): Promise<{ ok: true } | { ok: false }> {
-  const client = new pg.Client({ connectionString: databaseUrl });
-  try {
-    await client.connect();
-    const sql = readFileSync(
-      path.join(ROOT, "supabase/pulsar-migrations/006_institute_data_plane.sql"),
-      "utf8",
-    );
-    await client.query(sql);
-    return { ok: true };
-  } catch (err) {
-    logServerActionException("ensureInstituteDataPlaneColumns", err);
-    return { ok: false };
-  } finally {
-    await client.end().catch(() => undefined);
-  }
-}
-
 export async function provisionSharedInstituteSchema(args: {
   databaseUrl: string;
   postgresSchema: string;
@@ -175,9 +141,9 @@ export async function provisionSharedInstituteSchema(args: {
   if (!/^tenant_[a-z0-9_]{1,50}$/.test(schema)) {
     return { ok: false, errorCode: "schema_provision_failed" };
   }
-  const client = new pg.Client({ connectionString: args.databaseUrl });
+  let client: InstitutePgClient | undefined;
   try {
-    await client.connect();
+    client = await connectInstitutePg(args.databaseUrl);
     await client.query(LEDGER_SQL);
     await client.query(`CREATE SCHEMA IF NOT EXISTS ${schema}`);
     await client.query(`
@@ -239,11 +205,13 @@ export async function provisionSharedInstituteSchema(args: {
     }
   } catch (err) {
     logServerActionException("provisionSharedInstituteSchema", err, { schema });
-    await discardPartialInstituteSchema(client, schema).catch((cleanupErr) => {
-      logServerActionException("provisionSharedInstituteSchema:discard", cleanupErr, { schema });
-    });
+    if (client) {
+      await discardPartialInstituteSchema(client, schema).catch((cleanupErr) => {
+        logServerActionException("provisionSharedInstituteSchema:discard", cleanupErr, { schema });
+      });
+    }
     return { ok: false, errorCode: "schema_provision_failed" };
   } finally {
-    await client.end().catch(() => undefined);
+    await client?.end().catch(() => undefined);
   }
 }

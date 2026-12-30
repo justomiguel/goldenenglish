@@ -1,7 +1,7 @@
 import "server-only";
 
-import pg from "pg";
 import { logServerActionException, logServerWarn, logSupabaseError } from "@/lib/logging/serverActionLog";
+import { connectInstitutePg, type InstitutePgClient } from "@/lib/tenant/connectInstitutePg";
 import { applyOperatorAuthPassword } from "@/lib/pulsar/platformOperatorAdmin";
 import { parseOperatorPassword } from "@/lib/pulsar/platformOperatorPasswordRules";
 import { createPulsarAdminClient, isPulsarSupabaseConfigured, readSharedPulsarCredentials } from "@/lib/supabase/pulsar";
@@ -62,15 +62,15 @@ async function syncOperatorLoginPassword(password: string): Promise<boolean> {
     await logServerWarn("savePlatformOperatorAdminPassword", { reason: "missing_pulsar_database_url" });
     return false;
   }
-  const client = new pg.Client({ connectionString: databaseUrl });
+  let client: InstitutePgClient | undefined;
   try {
-    await client.connect();
+    client = await connectInstitutePg(databaseUrl);
     await applyOperatorAuthPassword(client, password);
     return true;
   } catch (err) {
     logServerActionException("savePlatformOperatorAdminPassword:login", err, {});
     return false;
   } finally {
-    await client.end().catch(() => undefined);
+    await client?.end().catch(() => undefined);
   }
 }

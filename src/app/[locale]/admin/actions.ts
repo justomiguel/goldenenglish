@@ -13,7 +13,7 @@ import { getPulsarStaffSession, type PulsarStaffSession } from "@/lib/pulsar/pul
 import { mapPulsarTenantToDbPayload } from "@/lib/pulsar/pulsarTenantMapper";
 import { ensurePlatformOperatorAdminOnDatabase } from "@/lib/pulsar/platformOperatorAdmin";
 import { loadPlatformOperatorAdminPassword } from "@/lib/pulsar/platformOperatorPassword";
-import { prepareInstituteDataPlane } from "@/lib/pulsar/provisionSharedInstituteSchema";
+import { prepareInstituteDataPlane } from "@/lib/pulsar/prepareInstituteDataPlane";
 import {
   validatePulsarPlatformHostsInput,
   validatePulsarTenantInput,

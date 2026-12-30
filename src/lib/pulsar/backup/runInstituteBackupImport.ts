@@ -1,6 +1,6 @@
 import "server-only";
 
-import pg from "pg";
+import { connectInstitutePg, type InstitutePgClient } from "@/lib/tenant/connectInstitutePg";
 import { readdirSync } from "node:fs";
 import path from "node:path";
 import { revalidatePath } from "next/cache";
@@ -56,8 +56,7 @@ export async function runInstituteBackupImport(args: {
       await mark(job, "seal", { status: "error", errorCode: opened.code });
       return;
     }
-    const client = new pg.Client({ connectionString: shared.databaseUrl });
-    await client.connect();
+    const client: InstitutePgClient = await connectInstitutePg(shared.databaseUrl);
     const query = async (sql: string, params?: unknown[]) => {
       const result = await client.query(sql, params);
       return { rows: result.rows as Record<string, unknown>[] };

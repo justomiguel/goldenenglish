@@ -1,4 +1,5 @@
-import pg, { type Client } from "pg";
+import { type Client } from "pg";
+import { connectInstitutePg, type InstitutePgClient } from "@/lib/tenant/connectInstitutePg";
 import { logServerActionException } from "@/lib/logging/serverActionLog";
 import {
   buildProvisionJobSnapshot,
@@ -37,7 +38,7 @@ ON CONFLICT (schema_name) DO UPDATE SET
   updated_at = now()`;
 
 export function createProvisionProgressWriter(
-  client: Client,
+  client: Pick<Client, "query">,
   schema: string,
   totalCount: number,
   ownerId: string | null = null,
@@ -95,9 +96,9 @@ export async function writeInstituteSchemaProvisionPhase(input: {
   fileName?: string | null;
 }): Promise<void> {
   if (!input.databaseUrl.trim() || !/^tenant_[a-z0-9_]{1,50}$/.test(input.schema)) return;
-  const client = new pg.Client({ connectionString: input.databaseUrl });
+  let client: InstitutePgClient | undefined;
   try {
-    await client.connect();
+    client = await connectInstitutePg(input.databaseUrl);
     await client.query(
       `UPDATE institute_migration_ledger.progress
        SET status = $2, phase = $3, file_name = $4, updated_at = now()
@@ -107,7 +108,7 @@ export async function writeInstituteSchemaProvisionPhase(input: {
   } catch (err) {
     logServerActionException("provisionProgress:phase", err, { schema: input.schema, phase: input.phase });
   } finally {
-    await client.end().catch(() => undefined);
+    await client?.end().catch(() => undefined);
   }
 }
 
@@ -117,9 +118,9 @@ export async function readInstituteSchemaProvisionSnapshot(
 ): Promise<LongJobSnapshot> {
   const databaseUrl = process.env.PULSAR_DATABASE_URL?.trim() ?? "";
   if (!databaseUrl) return buildProvisionJobSnapshot(null);
-  const client = new pg.Client({ connectionString: databaseUrl });
+  let client: InstitutePgClient | undefined;
   try {
-    await client.connect();
+    client = await connectInstitutePg(databaseUrl);
     const row = await client.query<ProvisionProgressRecord>(
       ownerId
         ? `SELECT status, phase, file_name, applied_count, total_count, files
@@ -138,6 +139,6 @@ export async function readInstituteSchemaProvisionSnapshot(
     }
     return buildProvisionJobSnapshot(null);
   } finally {
-    await client.end().catch(() => undefined);
+    await client?.end().catch(() => undefined);
   }
 }

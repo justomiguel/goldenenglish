@@ -18165,6 +18165,7 @@
           "invalid_payment_key": "A chave de pagamentos deve codificar exatamente 32 bytes em base64.",
           "unauthorized": "A sua sessão de staff do CentroListo não é válida.",
           "db_write_failed": "Não foi possível salvar o tenant no banco de dados do CentroListo.",
+          "pulsar_db_unreachable": "O CentroListo não conseguiu abrir o banco de controle. Tente de novo. Se continuar, envie o código pulsar_db_unreachable.",
           "pulsar_shared_db_unconfigured": "Configure PULSAR_SUPABASE_URL, a anon key, a service role key e PULSAR_DATABASE_URL antes de salvar um instituto compartilhado.",
           "schema_provision_failed": "O schema do instituto não foi criado. Revise o log do servidor e tente de novo.",
           "operator_admin_failed": "A conta de administrador do operador não foi criada. Salve a senha do operador no CentroListo e tente de novo. Código: operator_admin_failed",

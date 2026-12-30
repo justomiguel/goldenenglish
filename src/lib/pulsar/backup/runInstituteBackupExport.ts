@@ -1,6 +1,6 @@
 import "server-only";
 
-import pg from "pg";
+import { connectInstitutePg, type InstitutePgClient } from "@/lib/tenant/connectInstitutePg";
 import { backupFileName, packBackupFiles, sealBackup } from "@/lib/pulsar/backup/backupArchive";
 import { buildInstituteBackupFiles, type SqlQuery } from "@/lib/pulsar/backup/buildInstituteBackup";
 import {
@@ -43,8 +43,7 @@ export async function runInstituteBackupExport(args: {
       return;
     }
     await mark(job, "schema");
-    const client = new pg.Client({ connectionString: tenant.databaseUrl });
-    await client.connect();
+    const client: InstitutePgClient = await connectInstitutePg(tenant.databaseUrl);
     const query: SqlQuery = async (sql, params) => {
       const result = await client.query(sql, params);
       return { rows: result.rows as Record<string, unknown>[] };

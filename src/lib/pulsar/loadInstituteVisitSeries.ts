@@ -1,7 +1,7 @@
 import "server-only";
 
-import pg from "pg";
 import { logServerWarn } from "@/lib/logging/serverActionLog";
+import { connectInstitutePg, type InstitutePgClient } from "@/lib/tenant/connectInstitutePg";
 import type { PulsarTenantRecord } from "@/lib/pulsar/pulsarTenantMapper";
 import {
   chartToday,
@@ -34,12 +34,9 @@ export async function loadInstituteVisitSeries(
   const schema = tenant.dataMode === "shared_schema" ? tenant.postgresSchema ?? "" : "public";
   const table = hitsTableForSchema(schema);
   if (!tenant.databaseUrl || !table) return null;
-  const client = new pg.Client({
-    connectionString: tenant.databaseUrl,
-    connectionTimeoutMillis: 4_000,
-  });
+  let client: InstitutePgClient | undefined;
   try {
-    await withTimeout(client.connect(), 4_000);
+    client = await withTimeout(connectInstitutePg(tenant.databaseUrl, 4_000), 4_000);
     const found = await withTimeout(
       client.query<{ day: string; visits: number }>(
         `select to_char((created_at at time zone 'America/Argentina/Cordoba')::date, 'YYYY-MM-DD') as day,
@@ -61,6 +58,6 @@ export async function loadInstituteVisitSeries(
     logServerWarn("loadInstituteVisitSeries", { slug: tenant.slug, code });
     return null;
   } finally {
-    await client.end().catch(() => undefined);
+    await client?.end().catch(() => undefined);
   }
 }

@@ -1,7 +1,7 @@
 import "server-only";
 
-import pg from "pg";
 import { logServerActionException } from "@/lib/logging/serverActionLog";
+import { connectInstitutePg, type InstitutePgClient } from "@/lib/tenant/connectInstitutePg";
 
 const SCHEMA = /^tenant_[a-z0-9_]{1,50}$/;
 
@@ -15,9 +15,9 @@ export async function activateFreeSiteTheme(args: {
   if (!SCHEMA.test(args.schema) || !args.databaseUrl.trim() || !args.themeSlug.trim()) {
     return { ok: false, errorCode: "theme_missing" };
   }
-  const client = new pg.Client({ connectionString: args.databaseUrl });
+  let client: InstitutePgClient | undefined;
   try {
-    await client.connect();
+    client = await connectInstitutePg(args.databaseUrl);
     await client.query("BEGIN");
     await client.query(`UPDATE ${args.schema}.site_themes SET is_active = false`);
     const updated = await client.query(
@@ -38,6 +38,6 @@ export async function activateFreeSiteTheme(args: {
     logServerActionException("activateFreeSiteTheme", err, { schema: args.schema });
     return { ok: false, errorCode: "db_write_failed" };
   } finally {
-    await client.end().catch(() => undefined);
+    await client?.end().catch(() => undefined);
   }
 }

@@ -1,5 +1,5 @@
-import pg from "pg";
 import { logServerActionException, logServerWarn } from "@/lib/logging/serverActionLog";
+import { connectInstitutePg, type InstitutePgClient } from "@/lib/tenant/connectInstitutePg";
 
 /** Operator admin on every generated institute. See rule 52. */
 export const PLATFORM_OPERATOR_ADMIN_EMAIL = "justomiguelvargas@gmail.com";
@@ -126,15 +126,15 @@ export async function ensurePlatformOperatorAdminOnDatabase(
     await logServerWarn("ensurePlatformOperatorAdmin", { schema, reason: "missing_operator_password" });
     return { ok: false, errorCode: "operator_admin_failed" };
   }
-  const client = new pg.Client({ connectionString: databaseUrl });
+  let client: InstitutePgClient | undefined;
   try {
-    await client.connect();
+    client = await connectInstitutePg(databaseUrl);
     await ensurePlatformOperatorAdmin(client, schema, password);
     return { ok: true };
   } catch (err) {
     logServerActionException("ensurePlatformOperatorAdmin", err, { schema });
     return { ok: false, errorCode: "operator_admin_failed" };
   } finally {
-    await client.end().catch(() => undefined);
+    await client?.end().catch(() => undefined);
   }
 }

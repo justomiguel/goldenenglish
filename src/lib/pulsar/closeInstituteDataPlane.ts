@@ -1,6 +1,7 @@
 import "server-only";
 
-import pg, { type Client } from "pg";
+import { type Client } from "pg";
+import { connectInstitutePg, type InstitutePgClient } from "@/lib/tenant/connectInstitutePg";
 import { LANDING_MEDIA_BUCKET } from "@/lib/cms/landingMediaBucket";
 import { logServerActionException, logSupabaseError } from "@/lib/logging/serverActionLog";
 import { detachStaffHosts } from "@/lib/pulsar/attachVercelDomain";
@@ -18,7 +19,10 @@ import { createAdminClientFromCredentials } from "@/lib/supabase/admin";
 import { removeInstitutePublicImageDir } from "@/lib/tenant/institutePublicImagePack";
 import { getPulsarHosts } from "@/lib/tenant/tenantRegistry";
 
-async function otherSchemaDependsOn(client: Client, schema: string): Promise<boolean> {
+async function otherSchemaDependsOn(
+  client: Pick<Client, "query"> | InstitutePgClient,
+  schema: string,
+): Promise<boolean> {
   const [fks, views] = await Promise.all([
     client.query(EXTERNAL_FK_SQL, [schema]),
     client.query(EXTERNAL_VIEW_SQL, [schema]),
@@ -27,9 +31,9 @@ async function otherSchemaDependsOn(client: Client, schema: string): Promise<boo
 }
 
 async function dropSharedSchema(databaseUrl: string, schema: string): Promise<void> {
-  const client = new pg.Client({ connectionString: databaseUrl });
+  let client: InstitutePgClient | undefined;
   try {
-    await client.connect();
+    client = await connectInstitutePg(databaseUrl);
     if (await otherSchemaDependsOn(client, schema)) {
       throw new Error("external_schema_dependency");
     }
@@ -42,7 +46,7 @@ async function dropSharedSchema(databaseUrl: string, schema: string): Promise<vo
       .catch(() => undefined);
     await hideSchema(client, schema).catch(() => undefined);
   } finally {
-    await client.end().catch(() => undefined);
+    await client?.end().catch(() => undefined);
   }
 }
 

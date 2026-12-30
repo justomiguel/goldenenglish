@@ -18329,6 +18329,7 @@
           "invalid_payment_key": "The payment key must encode exactly 32 bytes in base64.",
           "unauthorized": "Your CentroListo staff session is not valid.",
           "db_write_failed": "Could not save the tenant in the CentroListo database.",
+          "pulsar_db_unreachable": "CentroListo could not open the control database. Try again. If it still fails, send the code pulsar_db_unreachable.",
           "pulsar_shared_db_unconfigured": "Set PULSAR_SUPABASE_URL, the anon key, the service role key, and PULSAR_DATABASE_URL before you save a shared institute.",
           "schema_provision_failed": "The institute schema was not created. Check the server log and try again.",
           "operator_admin_failed": "The operator admin account was not created. Save the operator password in CentroListo and try again. Code: operator_admin_failed",
