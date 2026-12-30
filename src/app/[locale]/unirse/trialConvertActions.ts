@@ -15,6 +15,7 @@ import { applyTrialConvertGatewayCapture } from "@/lib/register/applyTrialConver
 import { familyEmailForTrialLead } from "@/lib/register/notifyTrialSeatMails";
 import { getLegalAgeMajorityFromSystem } from "@/lib/brand/legalAge";
 import { fullYearsFromIsoDate } from "@/lib/register/ageFromBirthDate";
+import { rejectTrialIntoBundleCohort } from "@/lib/register/bundleAdminRegistration";
 
 export type TrialConvertActionResult = { ok: true } | { ok: false; code: string };
 
@@ -48,6 +49,9 @@ export async function startTrialConvertAction(input: {
     : null;
   if (!expires || expires.getTime() <= Date.now() || lead.status === "enrolled") {
     return { ok: false, code: "expired" };
+  }
+  if (await rejectTrialIntoBundleCohort(admin, parsed.data.sectionIds)) {
+    return { ok: false, code: "bundle_not_available" };
   }
 
   const { data: seats } = await admin
@@ -115,7 +119,8 @@ export async function startTrialConvertAction(input: {
       gatewayCurrency: quote.currency,
       locale: parsed.data.locale,
     });
-    return captured.ok ? { ok: true } : { ok: false, code: "accept_failed" };
+    if (captured.ok) return { ok: true };
+    return { ok: false, code: "code" in captured && captured.code ? captured.code : "accept_failed" };
   }
 
   let rawKey: Buffer;

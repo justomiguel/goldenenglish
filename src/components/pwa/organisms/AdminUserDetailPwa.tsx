@@ -11,6 +11,7 @@ import { adminPersonRecordListHref } from "@/lib/dashboard/adminPersonRecordList
 import { AdminUserDetailPanel } from "@/components/dashboard/AdminUserDetailPanel";
 import type { StudentCareNotes } from "@/lib/students/care/loadStudentCareNotes";
 import type { AcademicProfileCardField } from "@/lib/academic-profile/academicProfileCard";
+import type { ReactNode } from "react";
 
 type UserLabels = Dictionary["admin"]["users"];
 type BillingLabels = Dictionary["admin"]["billing"];
@@ -25,6 +26,7 @@ export interface AdminUserDetailPwaProps {
   fileUploadProgress: FileUploadProgressLabels;
   care?: StudentCareNotes | null;
   academicFields?: AcademicProfileCardField[];
+  agreement?: ReactNode;
 }
 
 export function AdminUserDetailPwa({
@@ -37,6 +39,7 @@ export function AdminUserDetailPwa({
   fileUploadProgress,
   care = null,
   academicFields = [],
+  agreement = null,
 }: AdminUserDetailPwaProps) {
   void surface;
   return (
@@ -57,6 +60,7 @@ export function AdminUserDetailPwa({
             fileUploadProgress={fileUploadProgress}
             care={care}
             academicFields={academicFields}
+            agreement={agreement}
           />
     </div>
   );

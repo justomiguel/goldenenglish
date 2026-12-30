@@ -1,4 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { readBundleMarker } from "@/lib/billing/bundlePricing/bundleRows";
+import { finishBundleAccept, gateBundleAccept } from "@/lib/billing/bundlePricing/server/acceptBundleLead";
+import { requestedRegistrationSectionIds } from "@/lib/register/requestedRegistrationSectionIds";
 import { normalizeDni } from "@/lib/import/studentImportUtils";
 import { getLegalAgeMajorityFromSystem } from "@/lib/brand/legalAge";
 import { fullYearsFromIsoDate } from "@/lib/register/ageFromBirthDate";
@@ -24,7 +27,7 @@ import type { Dictionary } from "@/types/i18n";
 
 export type AcceptRegistrationLeadResult =
   | { ok: true; studentId: string; pendingSectionIds: string[] }
-  | { ok: false; message: string };
+  | { ok: false; message: string; code?: string };
 
 export async function acceptRegistrationLead(input: {
   admin: SupabaseClient;
@@ -57,12 +60,19 @@ export async function acceptRegistrationLead(input: {
     });
     return { ok: false, message: localizeRegistrationAcceptError(dict, "not_found") };
   }
-  if (!reg) {
-    return { ok: false, message: localizeRegistrationAcceptError(dict, "not_found") };
-  }
+  if (!reg) return { ok: false, message: localizeRegistrationAcceptError(dict, "not_found") };
   if (!registrationIsActionable(reg.status ?? "")) {
     return { ok: false, message: localizeRegistrationAcceptError(dict, "already_processed") };
   }
+
+  const marker = readBundleMarker(reg.fee_snapshot);
+  const bundle = marker
+    ? await gateBundleAccept(input, marker, requestedRegistrationSectionIds({
+        preferred_section_id: reg.preferred_section_id ?? null,
+        additionalSectionIds: reg.additional_section_ids ?? [],
+      }))
+    : null;
+  if (bundle && !("gate" in bundle)) return bundle;
 
   const explicitPwd = input.password?.trim() ?? "";
   const pwd = explicitPwd.length >= 6 ? explicitPwd : normalizeDni(String(reg.dni)).password;
@@ -107,7 +117,7 @@ export async function acceptRegistrationLead(input: {
   const applicantUndecided =
     !hasPreferredSection && isRegistrationUndecidedStored(levelRaw);
 
-  const courseId = await resolveCourseIdForRegistrationAccept(admin, {
+  const courseId = bundle ? null : await resolveCourseIdForRegistrationAccept(admin, {
     preferredSectionId: hasPreferredSection ? String(reg.preferred_section_id) : null,
     levelInterestFallback: applicantUndecided ? null : levelRaw,
   });
@@ -174,6 +184,10 @@ export async function acceptRegistrationLead(input: {
     });
     if (!created.ok) return created;
     studentId = created.studentId;
+  }
+
+  if (bundle) {
+    return finishBundleAccept({ ...input, gate: bundle.gate, registration: reg, studentId, isMinor });
   }
 
   if (courseId) {

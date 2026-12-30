@@ -3,6 +3,11 @@ import {
   resolveEffectiveEnrollmentFeeAmount,
 } from "@/lib/billing/resolveCohortFeeDefaults";
 import { requestedRegistrationSectionIds } from "@/lib/register/requestedRegistrationSectionIds";
+import {
+  bundleLeadCharges,
+  bundleSummaryFromSnapshot,
+  type RegistrationBundleSummary,
+} from "@/lib/register/registrationBundleSummary";
 
 type CohortRel =
   | { default_enrollment_fee_amount?: unknown }
@@ -33,6 +38,10 @@ export function markRegistrationRowsEnrollmentFee<
     preferred_section_id: string | null;
     additionalSectionIds?: string[] | null;
     snapshotTotal?: number;
+    feeSnapshot?: unknown;
+    fee_snapshot?: unknown;
+    bundleSummary?: RegistrationBundleSummary | null;
+    snapshotCurrency?: string;
   },
 >(
   rows: T[],
@@ -42,9 +51,13 @@ export function markRegistrationRowsEnrollmentFee<
   return rows.map((row) => {
     const sectionIds = requestedRegistrationSectionIds(row);
     const inherits = sectionIds.length === 0 && openCohortDefaultFee > 0;
+    const summary =
+      row.bundleSummary ??
+      bundleSummaryFromSnapshot(row.feeSnapshot ?? row.fee_snapshot, row.snapshotCurrency ?? "");
     return {
       ...row,
       chargesEnrollmentFee:
+        bundleLeadCharges(summary) ||
         (row.snapshotTotal ?? 0) > 0 ||
         sectionIds.some((id) => chargingIds.has(id)) ||
         inherits,

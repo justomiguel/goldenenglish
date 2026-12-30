@@ -12,6 +12,7 @@ import { sanitizeMessageHtml } from "@/lib/messaging/sanitizeMessageHtml";
 import { stripHtmlToText } from "@/lib/messaging/stripHtml";
 import { mapMessagingUseCaseCode } from "@/lib/messaging/mapMessagingUseCaseCode";
 import { loadAdminSectionCollectionsView } from "@/lib/billing/loadAdminSectionCollectionsView";
+import { resolveCollectionsViewPeriod } from "@/lib/billing/resolveCollectionsViewPeriod";
 import {
   buildSectionCollectionsCsvArtifact,
   buildSectionCollectionsXlsxArtifact,
@@ -76,6 +77,8 @@ function exportLabelsFromDict(
     rejectedMarker: collections.export.markers.rejected,
     upcomingMarker: collections.export.markers.upcoming,
     overdueMarker: collections.export.markers.overdue,
+    includedMarker: dict.bundlePricing?.billing?.exportIncludedMarker,
+    pendingPriceMarker: dict.bundlePricing?.billing?.exportPendingMarker,
   };
 }
 
@@ -101,10 +104,14 @@ export async function exportSectionCollectionsAction(input: {
   const isAdmin = await resolveIsAdminSession(supabase, user.id);
   if (!isAdmin) return { ok: false, message: errs.forbidden };
 
-  const todayMonth = year === new Date().getFullYear() ? new Date().getMonth() + 1 : 12;
+  const period = await resolveCollectionsViewPeriod({
+    supabase,
+    explicitYear: String(year),
+    sectionId,
+  });
   const view = await loadAdminSectionCollectionsView(supabase, sectionId, {
-    todayYear: year,
-    todayMonth,
+    todayYear: period.year,
+    todayMonth: period.todayMonth,
   });
   if (!view) return { ok: false, message: errs.invalidId };
 

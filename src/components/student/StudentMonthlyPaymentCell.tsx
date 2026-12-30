@@ -2,6 +2,8 @@
 
 import type { Dictionary } from "@/types/i18n";
 import { SECTION_COLLECTIONS_MONTH_STATUS_ICONS } from "@/lib/billing/sectionCollectionsMonthStatusIcons";
+import { bundleMonthStatusLabel } from "@/lib/billing/bundleMonthStatusLabels";
+import { useOptionalBundleMonthLabels } from "@/components/billing/BundleMonthLabels";
 import type {
   StudentMonthlyPaymentCell as Cell,
   StudentMonthlyPaymentCellStatus,
@@ -21,6 +23,10 @@ function statusToken(status: StudentMonthlyPaymentCellStatus): string {
       return "border-[var(--color-info)] bg-[var(--color-info)]/15 text-[var(--color-info)]";
     case "due":
       return "border-[var(--color-warning)] bg-[var(--color-warning)]/15 text-[var(--color-foreground)] font-semibold";
+    case "included":
+      return "border-[var(--color-info)] bg-[var(--color-surface)] text-[var(--color-foreground)]";
+    case "needs-review":
+      return "border-dashed border-[var(--color-warning)] bg-[var(--color-surface)] text-[var(--color-foreground)]";
     default:
       return "border-[var(--color-border)] bg-[var(--color-muted)] text-[var(--color-muted-foreground)]";
   }
@@ -63,6 +69,7 @@ export function StudentMonthlyPaymentCell({
   onFocus,
   emphasizeCurrentMonth = false,
 }: StudentMonthlyPaymentCellProps) {
+  const bundleLabels = useOptionalBundleMonthLabels();
   const Icon = SECTION_COLLECTIONS_MONTH_STATUS_ICONS[cell.status];
   const tokenClasses = statusToken(cell.status);
   const isDisabled =
@@ -73,7 +80,7 @@ export function StudentMonthlyPaymentCell({
       ? `${cell.scholarshipDiscountPercent}%`
       : null;
   const aria = [
-    `${monthLabel}: ${statusLabel(cell.status, labels)}`,
+    `${monthLabel}: ${bundleMonthStatusLabel(cell.status, bundleLabels) ?? statusLabel(cell.status, labels)}`,
     scholarshipLabel,
     cell.isCurrent ? labels.currentMonth : null,
   ].filter(Boolean).join(" · ");

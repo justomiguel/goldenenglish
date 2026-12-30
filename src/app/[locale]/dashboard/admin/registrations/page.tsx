@@ -35,6 +35,8 @@ import { resolveWhatsAppCountry } from "@/lib/whatsapp/resolveWhatsAppDigits";
 import { ADMIN_TOUR_ANCHORS } from "@/lib/admin-tutorials/selectors";
 import { buildPageMetadata } from "@/lib/metadata/buildPageMetadata";
 import { parseRegistrationsPageTab } from "@/lib/register/parseRegistrationsPageTab";
+import { loadBundleRegisterFormContext } from "@/lib/billing/bundlePricing/server/loadBundleRegisterFormContext";
+import { registrationBundlePlanCohortId } from "@/lib/dashboard/registrationBundlePlanExists";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -80,7 +82,9 @@ export default async function AdminRegistrationsPage({ params, searchParams }: P
     cohortConfig.cohorts,
     openCohortId,
   );
+  const planCohortId = await registrationBundlePlanCohortId(supabase);
   const cohortHasMatricula =
+    (planCohortId != null && planCohortId === selectedCohortId) ||
     (cohortConfig.cohorts.find((item) => item.id === selectedCohortId)?.enrollmentFeeAmount ?? 0) > 0;
   paginationParams.inbox = visibleRegistrationInboxFilter(
     paginationParams.inbox ?? "registered",
@@ -123,6 +127,9 @@ export default async function AdminRegistrationsPage({ params, searchParams }: P
   const sectionOptionsByCohort = await loadRegistrationSectionPickerOptionsByCohort(
     cohortConfig.cohorts.map((item) => item.id),
   );
+  const bundleForm = planCohortId
+    ? await loadBundleRegisterFormContext({ locale, offeredSectionIds: sectionOptions.map((s) => s.id) })
+    : null;
   const extrasPack = profile.extrasPack;
   const inboxCounts = inboxLoad.inbox;
   const registrationLabels = profile.usesCefrLevel
@@ -168,6 +175,7 @@ export default async function AdminRegistrationsPage({ params, searchParams }: P
             cohorts={cohortConfig.cohorts}
             defaultCohortId={cohortConfig.activeCohort?.id ?? cohort?.id ?? null}
             sectionOptionsByCohort={sectionOptionsByCohort}
+            bundleForm={bundleForm}
           />
         }
       />
@@ -216,6 +224,7 @@ export default async function AdminRegistrationsPage({ params, searchParams }: P
           cycleEndsOn={cohortConfig.cohorts.find((item) => item.id === selectedCohortId)?.endsOn ?? null}
           openCohortId={openCohortId}
           cohortHasMatricula={cohortHasMatricula}
+          bundlePricing={planCohortId ? dict.bundlePricing : undefined}
         />
       </div>
       </AdminRegistrationsTabs>

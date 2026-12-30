@@ -23,6 +23,7 @@ import {
 } from "@/lib/billing/resolveCohortFeeDefaults";
 import { formatProfileSnakeSurnameFirst } from "@/lib/profile/formatProfileDisplayName";
 import type { EnrollmentFeeReceiptStatus } from "@/types/studentMonthlyPayments";
+import type { BundleChargeIndex } from "@/lib/billing/bundlePricing/bundleChargePlans";
 
 function normalizeEnrollmentReceiptStatus(
   raw: string | null | undefined,
@@ -42,6 +43,7 @@ export interface BuildCohortCollectionsMatrixOptions {
   billingModeBySectionId?: ReadonlyMap<string, string | null>;
   cohortDefaultEnrollmentFeeAmount?: number | null;
   cohortDefaultMonthlyFee?: number | null;
+  bundleCharges?: BundleChargeIndex;
 }
 
 function studentDisplayName(p: CohortCollectionsBulkProfileRaw): string {
@@ -202,6 +204,7 @@ export function buildCohortCollectionsMatrix(
         ),
         sectionBillingMode: opts.billingModeBySectionId?.get(sectionRow.id) ?? null,
         cohortDefaultMonthlyFee: opts.cohortDefaultMonthlyFee ?? null,
+        bundleCharges: opts.bundleCharges,
       });
 
       return { view, archivedAt: sectionRow.archived_at };

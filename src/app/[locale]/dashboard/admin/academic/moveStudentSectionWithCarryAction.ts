@@ -15,6 +15,7 @@ import {
   mapSectionMoveCarryRpcError,
 } from "@/lib/academics/sectionMoveCarryFailureMessage";
 import { assertAdmin } from "@/lib/dashboard/assertAdmin";
+import { syncBundleChargesAfterEnrollment } from "@/lib/billing/bundlePricing/server/syncBundleChargesAfterEnrollment";
 import {
   logServerAuthzDenied,
   logServerException,
@@ -148,6 +149,7 @@ export async function moveStudentSectionWithCarryAction(input: {
         choices: choices.data,
       },
     });
+    await syncBundleChargesAfterEnrollment([studentId.data]);
     revalidateAcademicSurfaces(input.locale);
     revalidateRegistrationInbox(input.locale);
     return { ok: true, enrollmentId };

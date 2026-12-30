@@ -91,4 +91,9 @@ describe("isSectionMonthlyPaymentsFullySettled", () => {
       ),
     ).toBe(true);
   });
+
+  it("treats included as settled and needs-review as unsettled", () => {
+    expect(isSectionMonthlyPaymentsFullySettled(row([cell(1, "included", 0)]))).toBe(true);
+    expect(isSectionMonthlyPaymentsFullySettled(row([cell(1, "needs-review", null)]))).toBe(false);
+  });
 });

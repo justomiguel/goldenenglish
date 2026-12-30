@@ -15,6 +15,7 @@ import {
 } from "@/lib/dashboard/prepareStudentCurrentCohortSectionAdd";
 import { logServerException, logSupabaseClientError } from "@/lib/logging/serverActionLog";
 import type { PreviewSectionEnrollmentResult } from "@/types/academics";
+import { syncBundleChargesAfterEnrollment } from "@/lib/billing/bundlePricing/server/syncBundleChargesAfterEnrollment";
 
 const uuid = z.string().uuid();
 
@@ -126,6 +127,7 @@ export async function addStudentToSectionAction(input: {
       cohortName: prepared.assignment.cohortName,
     });
 
+    await syncBundleChargesAfterEnrollment([prepared.studentId]);
     revalidateAcademicSurfaces(input.locale);
     revalidatePath(`/${input.locale}/dashboard/admin/users/${prepared.studentId}`);
     revalidatePath(`/${input.locale}/dashboard/admin/users/${prepared.studentId}/billing`);
@@ -195,6 +197,7 @@ export async function removeStudentFromSectionAction(input: {
       afterSection: "—",
     });
 
+    await syncBundleChargesAfterEnrollment([studentParsed.data]);
     revalidateAcademicSurfaces(input.locale);
     revalidatePath(`/${input.locale}/dashboard/admin/users/${studentParsed.data}`);
     revalidatePath(`/${input.locale}/dashboard/admin/users/${studentParsed.data}/billing`);

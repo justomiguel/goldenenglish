@@ -29,7 +29,7 @@ export function filterMonthlyStripVisibleCells(
     if (options.hideNonBillableMonths && !isPayableMonthlyCell(cell)) {
       return false;
     }
-    if (options.hideSettledMonths && isMonthlyCellSettled(cell)) {
+    if (options.hideSettledMonths && cell.status !== "included" && isMonthlyCellSettled(cell)) {
       return false;
     }
     return true;

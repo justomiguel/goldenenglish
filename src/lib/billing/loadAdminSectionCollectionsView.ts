@@ -21,6 +21,8 @@ import {
 } from "@/lib/billing/loadAdminSectionCollectionsViewQueries";
 import { activePromotionLabel } from "@/lib/billing/studentPromotionStatus";
 import { loadSectionBillingModes } from "@/lib/billing/loadSectionBillingModes";
+import { loadBundleCharges } from "@/lib/billing/bundlePricing/server/loadBundleCharges";
+import type { BundleChargeIndex } from "@/lib/billing/bundlePricing/bundleChargePlans";
 import type { EnrollmentFeeReceiptStatus } from "@/types/studentMonthlyPayments";
 
 function normalizeEnrollmentReceiptStatus(
@@ -33,6 +35,7 @@ function normalizeEnrollmentReceiptStatus(
 export interface LoadAdminSectionCollectionsOptions {
   todayYear: number;
   todayMonth: number;
+  bundleCharges?: BundleChargeIndex;
 }
 
 /**
@@ -62,6 +65,10 @@ export async function loadAdminSectionCollectionsView(
     enrollmentByStudent.set(e.student_id, e);
   }
 
+  const bundleCharges =
+    opts.bundleCharges ??
+    (await loadBundleCharges({ studentIds, sectionIds: [sectionId] }));
+
   if (studentIds.length === 0) {
     return buildSectionCollectionsView({
       sectionId: meta.id,
@@ -72,6 +79,7 @@ export async function loadAdminSectionCollectionsView(
       todayMonth: opts.todayMonth,
       plans,
       students: [],
+      bundleCharges,
       sectionStartsOn: meta.startsOn,
       sectionEndsOn: meta.endsOn,
       scheduleSlots: meta.scheduleSlots,
@@ -194,6 +202,7 @@ export async function loadAdminSectionCollectionsView(
     monthlyFeeChargeMode: meta.monthlyFeeChargeMode,
     sectionBillingMode,
     cohortDefaultMonthlyFee: meta.cohortDefaultMonthlyFee,
+    bundleCharges,
   });
 }
 

@@ -74,7 +74,7 @@ export function computeAdminStudentBillingMonthMatrix({
 
   const monthStates = monthStatesBase.map((ms, i) => {
     const cell = collectionRow.cells[i];
-    if (cell && (cell.status === "no-plan" || cell.status === "out-of-period")) {
+    if (cell && (cell.status === "no-plan" || cell.status === "out-of-period" || cell.status === "included" || cell.status === "needs-review")) {
       return { ...ms, selectable: false };
     }
     return ms;

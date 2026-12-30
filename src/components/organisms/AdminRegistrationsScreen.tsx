@@ -46,6 +46,7 @@ export interface AdminRegistrationsScreenProps {
   cycleEndsOn?: string | null;
   openCohortId?: string | null;
   cohortHasMatricula?: boolean;
+  bundlePricing?: Dictionary["bundlePricing"];
 }
 
 export function AdminRegistrationsScreen(props: AdminRegistrationsScreenProps) {

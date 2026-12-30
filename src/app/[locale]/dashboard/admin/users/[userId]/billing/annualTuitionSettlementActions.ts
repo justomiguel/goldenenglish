@@ -10,6 +10,7 @@ import type { AnnualTuitionSettlementPreviewResult } from "@/lib/billing/annualT
 import type { Locale } from "@/types/i18n";
 import { logServerException } from "@/lib/logging/serverActionLog";
 import { revalidateStudentBillingPaths } from "./revalidateStudentBilling";
+import { bundleFailureMessage } from "@/lib/billing/bundlePricing/bundleFailureMessage";
 import { removeAnnualSettlementForAdmin } from "@/lib/billing/removeAnnualSettlementForAdmin";
 
 const localeSchema = z.enum(["en", "es"] as [Locale, Locale]);
@@ -59,7 +60,9 @@ export async function previewAnnualTuitionSettlementAction(
     });
     if (!r.ok) {
       const msg =
-        r.code === "overlap"
+        r.code === "bundle_annual_blocked"
+          ? bundleFailureMessage("bundle_annual_blocked", dict.bundlePricing.errors)
+          : r.code === "overlap"
           ? L.errorOverlap
           : r.code === "enrollment_not_found"
             ? L.errorEnrollmentNotFound
@@ -103,7 +106,9 @@ export async function applyAnnualTuitionSettlementAction(
 
     if (!r.ok) {
       const msg =
-        r.code === "overlap"
+        r.code === "bundle_annual_blocked"
+          ? bundleFailureMessage("bundle_annual_blocked", dict.bundlePricing.errors)
+          : r.code === "overlap"
           ? L.errorOverlap
           : r.code === "enrollment_not_found"
             ? L.errorEnrollmentNotFound

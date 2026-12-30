@@ -1,6 +1,9 @@
 "use client";
 
 import { Wallet } from "lucide-react";
+import { useOptionalBundleMonthLabels } from "@/components/billing/BundleMonthLabels";
+import { bundlePricePendingFlag } from "@/lib/billing/bundlePricePending";
+import type { StudentMonthlyPaymentSectionRow } from "@/types/studentMonthlyPayments";
 import type { Dictionary, Locale } from "@/types/i18n";
 
 type Labels = Dictionary["dashboard"]["student"]["paymentsPwa"];
@@ -11,6 +14,7 @@ export interface StudentPaymentsPwaHeroProps {
   year: number;
   totalDebt: number;
   isSettled: boolean;
+  rows?: readonly StudentMonthlyPaymentSectionRow[];
 }
 
 function formatMoney(locale: Locale, amount: number): string {
@@ -23,7 +27,16 @@ export function StudentPaymentsPwaHero({
   year,
   totalDebt,
   isSettled,
+  rows,
 }: StudentPaymentsPwaHeroProps) {
+  const pricePending = useOptionalBundleMonthLabels()?.pricePending;
+  if (isSettled && pricePending && rows && bundlePricePendingFlag(rows).pricePending) {
+    return (
+      <section className="rounded-[var(--layout-border-radius)] border border-[var(--color-border)] px-4 py-3" role="status">
+        <p className="text-sm font-medium text-[var(--color-foreground)]">{pricePending}</p>
+      </section>
+    );
+  }
   if (isSettled) {
     return (
       <section

@@ -34,6 +34,32 @@ describe("cohortCollectionsMatrixSectionHelpers", () => {
     });
   });
 
+  it("sectionBillingSummary uses the bundle reference currency and amount", () => {
+    const view = {
+      referenceMonthlyFeeAmount: 30000,
+      referenceMonthlyFeeCurrency: "CLP",
+      students: [
+        {
+          row: {
+            currentPlan: {
+              monthlyFee: 90000,
+              currency: "USD",
+              bundleState: "priced",
+            },
+            enrollmentFeeCurrency: "USD",
+            enrollmentFeeAmount: 0,
+            cells: [{ bundleState: "priced", currency: "CLP" }],
+          },
+        },
+      ],
+    } as unknown as SectionCollectionsView;
+    expect(sectionBillingSummary(view)).toEqual({
+      monthlyFee: 30000,
+      enrollmentFee: 0,
+      currency: "CLP",
+    });
+  });
+
   it("studentCellCurrency scans cells", () => {
     expect(studentCellCurrency([{ currency: "MXN" } as never])).toBe("MXN");
     expect(studentCellCurrency([])).toBe("USD");

@@ -13,6 +13,8 @@ interface RegisterSuccessDialogProps {
   dict: Dictionary["register"];
   /** Staff entry stays on the list. The public form goes to the site home. */
   onHome?: () => void;
+  /** Replaces the default body when the server explains the outcome. */
+  message?: string | null;
 }
 
 const titleId = "register-success-title";
@@ -24,6 +26,7 @@ export function RegisterSuccessDialog({
   onOpenChange,
   dict,
   onHome,
+  message,
 }: RegisterSuccessDialogProps) {
   const router = useRouter();
 
@@ -39,7 +42,7 @@ export function RegisterSuccessDialog({
         id={descId}
         className="text-sm leading-relaxed text-[var(--color-muted-foreground)]"
       >
-        {dict.success}
+        {message || dict.success}
       </p>
       <div className="mt-2 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <Button

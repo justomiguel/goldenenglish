@@ -18,7 +18,9 @@ export type RecordPaymentWithoutReceiptErrorCode =
   | "exempt_or_zero"
   | "already_approved"
   | "cannot_override_exempt"
-  | "save_failed";
+  | "save_failed"
+  | "bundle_included"
+  | "bundle_month_review_pending";
 
 export interface RecordOnePaymentInput {
   studentId: string;

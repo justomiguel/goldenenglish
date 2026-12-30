@@ -81,7 +81,7 @@ export async function runMercadoPagoMonthlyCheckout(
   if (!core.ok) {
     return {
       ok: false,
-      message: messageForMercadoPagoMonthlyCoreFailure(input.pe, monthly, core),
+      message: messageForMercadoPagoMonthlyCoreFailure(input.pe, monthly, core, dict),
     };
   }
 

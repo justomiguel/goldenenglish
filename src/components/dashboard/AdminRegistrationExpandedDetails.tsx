@@ -8,6 +8,7 @@ import { AdminRegistrationFamilyGuide } from "@/components/dashboard/AdminRegist
 import { AdminRegistrationIntakeActions } from "@/components/dashboard/AdminRegistrationIntakeActions";
 import { AdminRegistrationTrialSeats } from "@/components/dashboard/AdminRegistrationTrialSeats";
 import type { CurrentCohortSection } from "@/lib/academics/currentCohort";
+import { registrationIsBundleLead } from "@/lib/register/registrationBundleSummary";
 
 type RegLabels = Dictionary["admin"]["registrations"];
 
@@ -126,7 +127,7 @@ export function AdminRegistrationExpandedDetails({
           labels={labels.trialSeats}
           onDone={onIntakeDone}
         />
-        {onBusy && onIntakeDone ? (
+        {onBusy && onIntakeDone && !registrationIsBundleLead(row) ? (
           <AdminRegistrationIntakeActions
             locale={locale}
             row={row}

@@ -5,6 +5,7 @@ import type { Dictionary, Locale } from "@/types/i18n";
 import type { AdminUserDetailVM } from "@/lib/dashboard/adminUserDetailVM";
 import type { AdminStudentBillingTabData } from "@/types/adminStudentBilling";
 import { AdminStudentBillingClient } from "@/components/dashboard/AdminStudentBillingClient";
+import { adminStudentBillingDefaultYear } from "@/lib/billing/adminStudentBillingDefaultYear";
 import { AdminUserDetailPasswordSection } from "@/components/molecules/AdminUserDetailPasswordSection";
 import { AdminUserDetailDniResetSection } from "@/components/molecules/AdminUserDetailDniResetSection";
 import { AdminUserDetailTutorCard } from "@/components/molecules/AdminUserDetailTutorCard";
@@ -74,6 +75,7 @@ export function AdminUserPaymentsPanel({
   cohortOptions = [],
   selectedCohortId = null,
   onCohortChange,
+  agreement = null,
 }: {
   locale: Locale;
   detail: AdminUserDetailVM;
@@ -83,9 +85,13 @@ export function AdminUserPaymentsPanel({
   cohortOptions?: StudentFichaCohortOption[];
   selectedCohortId?: string | null;
   onCohortChange?: (cohortId: string) => void;
+  agreement?: ReactNode;
 }) {
   return (
+    <>
+    {agreement}
     <AdminStudentBillingClient
+      key={selectedCohortId ?? "all"}
       locale={locale}
       studentId={detail.userId}
       studentName={studentName}
@@ -96,11 +102,17 @@ export function AdminUserPaymentsPanel({
       enrollmentFeeExempt={billing.enrollmentFeeExempt}
       enrollmentExemptReason={billing.enrollmentExemptReason}
       lastEnrollmentPaidAt={billing.lastEnrollmentPaidAt}
-      defaultYear={new Date().getFullYear()}
+      defaultYear={adminStudentBillingDefaultYear(
+        selectedCohortId
+          ? billing.sectionBenefits.filter((benefit) => benefit.cohortId === selectedCohortId)
+          : billing.sectionBenefits,
+        new Date().getFullYear(),
+      )}
       cohortOptions={cohortOptions}
       selectedCohortId={selectedCohortId}
       onCohortChange={onCohortChange}
     />
+    </>
   );
 }
 

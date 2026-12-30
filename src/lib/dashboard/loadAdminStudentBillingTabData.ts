@@ -1,17 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { receiptSignedUrlForAdmin } from "@/lib/payments/receiptSignedUrl";
-import { resolveEffectiveSectionFeePlan } from "@/lib/billing/resolveEffectiveSectionFeePlan";
 import { loadSectionBillingModes } from "@/lib/billing/loadSectionBillingModes";
-import { sectionIsClassPackBilled } from "@/lib/billing/sectionBillingMode";
-import {
-  parseOptionalFeeAmount,
-  resolveEffectiveMonthlyFee,
-} from "@/lib/billing/resolveCohortFeeDefaults";
+import { loadBundleCharges } from "@/lib/billing/bundlePricing/server/loadBundleCharges";
+import { mapAdminStudentBillingSectionBenefits } from "@/lib/dashboard/mapAdminStudentBillingSectionBenefits";
 import type {
   AdminBillingAnnualSettlement,
   AdminBillingScholarship,
   AdminStudentBillingTabData,
-  AdminStudentBillingSectionBenefit,
 } from "@/types/adminStudentBilling";
 import {
   mapSectionFeePlanRow,
@@ -23,9 +18,6 @@ import {
   type EnrollmentReceiptRow,
   type ScholarshipBenefitRow,
   mapScholarship,
-  sectionEnrollmentMeta,
-  sectionNameFromEnrollment,
-  sectionScheduleSlotsAndCohort,
 } from "@/lib/dashboard/loadAdminStudentBillingTabDataMappers";
 
 export async function loadAdminStudentBillingTabData(
@@ -166,54 +158,21 @@ export async function loadAdminStudentBillingTabData(
   const refNow = new Date();
   const refYear = refNow.getFullYear();
   const refMonth = refNow.getMonth() + 1;
+  const charges = await loadBundleCharges({
+    studentIds: [studentId],
+    sectionIds: uniqueSectionIds,
+  });
 
-  const sectionBenefits: AdminStudentBillingSectionBenefit[] = enrollmentRowsWithUrls.map((row) => {
-    const meta = sectionEnrollmentMeta(row);
-    const plans = plansBySectionId.get(row.section_id) ?? [];
-    const billingMode = billingModeBySectionId.get(row.section_id) ?? null;
-    const sectionPlan = sectionIsClassPackBilled(billingMode)
-      ? null
-      : resolveEffectiveSectionFeePlan(plans, refYear, refMonth);
-    const sec = Array.isArray(row.academic_sections)
-      ? row.academic_sections[0]
-      : row.academic_sections;
-    const cohort = sec
-      ? Array.isArray(sec.academic_cohorts)
-        ? sec.academic_cohorts[0]
-        : sec.academic_cohorts
-      : null;
-    const monthly = resolveEffectiveMonthlyFee({
-      billingMode,
-      sectionPlan: sectionPlan
-        ? { monthlyFee: sectionPlan.monthlyFee, currency: sectionPlan.currency }
-        : null,
-      cohortDefaultMonthlyFee: parseOptionalFeeAmount(cohort?.default_monthly_fee),
-    });
-    const slotsAndCohort = sectionScheduleSlotsAndCohort(row);
-    return {
-      enrollmentId: row.id,
-      sectionId: row.section_id,
-      sectionName: sectionNameFromEnrollment(row),
-      ...meta,
-      sectionMonthlyFeeAmount:
-        monthly.kind === "section" || monthly.kind === "cohort" ? monthly.monthlyFee : null,
-      sectionMonthlyFeeCurrency:
-        monthly.kind === "section" || monthly.kind === "cohort" ? monthly.currency : null,
-      enrollmentCreatedAt: row.created_at ?? null,
-      enrollmentFeeExempt: Boolean(row.enrollment_fee_exempt),
-      enrollmentExemptReason: row.enrollment_exempt_reason,
-      lastEnrollmentPaidAt: row.last_enrollment_paid_at,
-      scholarships: scholarshipsByEnrollment.get(row.id) ?? [],
-      enrollmentFeeReceiptSignedUrl: row.receiptSignedUrl,
-      enrollmentFeeReceiptStatus: row.receiptStatus,
-      feePlans: plans,
-      sectionBillingMode: billingMode,
-      scheduleSlots: slotsAndCohort.scheduleSlots,
-      cohortId: slotsAndCohort.cohortId,
-      enrollmentStatus: row.status ?? null,
-      cohortName: slotsAndCohort.cohortName,
-      annualSettlements: settlementsByEnrollment.get(row.id) ?? [],
-    };
+  const sectionBenefits = mapAdminStudentBillingSectionBenefits({
+    rows: enrollmentRowsWithUrls,
+    plansBySectionId,
+    billingModeBySectionId,
+    scholarshipsByEnrollment,
+    settlementsByEnrollment,
+    charges,
+    studentId,
+    refYear,
+    refMonth,
   });
   const firstSectionBenefit = sectionBenefits[0] ?? null;
 

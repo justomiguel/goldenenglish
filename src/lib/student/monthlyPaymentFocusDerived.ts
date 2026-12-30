@@ -3,6 +3,7 @@ import type {
   StudentMonthlyPaymentSectionRow,
 } from "@/types/studentMonthlyPayments";
 import type { PaymentGatewayProvider } from "@/types/paymentGateway";
+import { isBundleRow } from "@/lib/billing/bundleStripFocus";
 import { gatewaySupportsBillingCurrency } from "@/lib/payment-gateways/gatewayCountryForBillingCurrency";
 
 export type MonthlyPaymentFocusDerived = {
@@ -25,7 +26,9 @@ export function deriveMonthlyPaymentFocusState(input: {
   hasStartMercadoPagoAction: boolean;
 }): MonthlyPaymentFocusDerived {
   const { cell, section, receiptExpectedUsesFullMonth } = input;
-  const proratedOrPlan = cell.expectedAmount ?? section.currentPlan?.monthlyFee ?? null;
+  // Each bundle month has its own price. A paid bundle month shows the recorded amount.
+  const bundle = isBundleRow(section);
+  const proratedOrPlan = cell.expectedAmount ?? (bundle ? null : (section.currentPlan?.monthlyFee ?? null));
   const expected = receiptExpectedUsesFullMonth
     ? (cell.fullMonthExpectedAmount ?? proratedOrPlan)
     : proratedOrPlan;
@@ -37,12 +40,18 @@ export function deriveMonthlyPaymentFocusState(input: {
     originalExpected != null &&
     originalExpected > expected &&
     cell.scholarshipDiscountPercent != null;
-  const recordedDisplayAmount = receiptExpectedUsesFullMonth
+  const recordedDisplayAmount = bundle
+    ? cell.recordedAmount
+    : receiptExpectedUsesFullMonth
     ? (cell.fullMonthExpectedAmount ?? cell.recordedAmount)
     : cell.recordedAmount;
   const canUpload =
     cell.status === "due" || cell.status === "rejected" || cell.status === "pending";
-  const isLocked = cell.status === "out-of-period" || cell.status === "no-plan";
+  const isLocked =
+    cell.status === "out-of-period" ||
+    cell.status === "no-plan" ||
+    cell.status === "included" ||
+    cell.status === "needs-review";
   const currency = (cell.currency ?? "").trim().toUpperCase();
 
   const gateways = input.enabledOnlineGateways.filter((provider) => {

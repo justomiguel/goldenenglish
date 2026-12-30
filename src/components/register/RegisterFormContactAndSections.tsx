@@ -2,14 +2,9 @@ import { UserPlus } from "lucide-react";
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
 import { Label } from "@/components/atoms/Label";
-import { RegisterSectionMultiSelect } from "@/components/register/RegisterSectionMultiSelect";
-import { RegisterSectionPicker } from "@/components/register/RegisterSectionPicker";
+import { useBundleRegisterFormContext } from "@/components/register/BundleRegisterFormProvider";
+import { RegisterFormSectionFields } from "@/components/register/RegisterFormSectionFields";
 import type { RegistrationSectionPickerOption } from "@/lib/register/registrationSectionPicker";
-import {
-  resolveRegisterAssignedSectionLabel,
-  resolveRegisterChoosableIds,
-  resolveRegisterSectionPickerView,
-} from "@/lib/register/resolveRegisterSectionPickerView";
 import type { RegisterSectionMode } from "@/lib/settings/registerSectionMode";
 import type { RegisterIntent } from "@/lib/settings/resolveRegisterIntent";
 import { RegisterPrivacyConsent } from "@/components/register/RegisterPrivacyConsent";
@@ -62,17 +57,7 @@ export function RegisterFormContactAndSections({
   submitType = "submit",
   onContinue,
 }: RegisterFormContactAndSectionsProps) {
-  const pickerView = resolveRegisterSectionPickerView({
-    choosableIds: resolveRegisterChoosableIds(sectionOptions, intent),
-    sectionMode,
-  });
-  const assignedSectionLabel = resolveRegisterAssignedSectionLabel({
-    sectionOptions,
-    hiddenPreferredSectionId: pickerView.hiddenPreferredSectionId,
-    showPicker: pickerView.showPicker,
-    hasEnrollmentLink: Boolean(enrollmentLink),
-  });
-
+  const bundleForm = useBundleRegisterFormContext();
   return (
     <div className={hidden ? "hidden" : "space-y-4"}>
       {showTutor ? (
@@ -122,37 +107,17 @@ export function RegisterFormContactAndSections({
       {enrollmentLink ? (
         <SectionEnrollmentLinkCard link={enrollmentLink} labels={dict.sectionLink} />
       ) : null}
-      {enrollmentLink ? (
-        <RegisterSectionMultiSelect
-          dict={dict}
-          sectionOptions={sectionOptions}
-          selectedIds={selectedSectionIds}
-          onChange={onSelectedSectionIdsChange}
-          lockedPreferredId={enrollmentLink.sectionId}
-        />
-      ) : pickerView.showPicker ? (
-        <RegisterSectionPicker
-          dict={dict}
-          options={sectionOptions}
-          intent={intent}
-          selectedIds={selectedSectionIds}
-          onChange={onSelectedSectionIdsChange}
-        />
-      ) : (
-        <>
-          <input
-            type="hidden"
-            name="preferred_section_id"
-            value={pickerView.hiddenPreferredSectionId}
-            readOnly
-          />
-          {assignedSectionLabel ? (
-            <p className="text-sm text-[var(--color-muted-foreground)]" role="note">
-              {dict.assignedSectionLine.replace("{section}", assignedSectionLabel)}
-            </p>
-          ) : null}
-        </>
-      )}
+      <RegisterFormSectionFields
+        locale={locale}
+        dict={dict}
+        sectionOptions={sectionOptions}
+        selectedSectionIds={selectedSectionIds}
+        onSelectedSectionIdsChange={onSelectedSectionIdsChange}
+        enrollmentLink={enrollmentLink}
+        sectionMode={sectionMode}
+        intent={intent}
+        existingStudent={!contactRequired}
+      />
       <RegisterPrivacyConsent
         locale={locale}
         label={dict.privacyConsent.label}
@@ -163,6 +128,7 @@ export function RegisterFormContactAndSections({
           type={submitType}
           disabled={busy}
           isLoading={busy}
+          className={bundleForm ? "min-h-11 w-full sm:w-auto" : undefined}
           onClick={submitType === "button" ? onContinue : undefined}
         >
           {!busy ? <UserPlus className="h-4 w-4 shrink-0" aria-hidden /> : null}

@@ -1,4 +1,6 @@
 import { resolveSectionPlanMonthlyAmount } from "@/lib/billing/resolveSectionPlanMonthlyAmount";
+import { splitChangedBundleCheckout } from "@/lib/billing/resolveGatewayMonthlyAmount";
+import { loadBundleCharges } from "@/lib/billing/bundlePricing/server/loadBundleCharges";
 import { upsertApprovedMonthlyPaymentCore } from "@/lib/billing/upsertApprovedMonthlyPaymentCore";
 import { amountsMatchForCurrency } from "@/lib/billing/upsertApprovedMonthlyPaymentSupport";
 import { logServerActionInvariantViolation } from "@/lib/logging/serverActionLog";
@@ -26,8 +28,12 @@ export async function finalizeMonthlyPaymentBundle(input: {
   mpPreferenceId?: string | null;
 }): Promise<FinalizeMonthlyBundleResult> {
   const curGateway = input.gatewayCurrency.trim().toUpperCase();
-  const plans: { sectionId: string; amount: number; currency: string }[] = [];
+  const bundleCharges = await loadBundleCharges({
+    studentIds: [input.bundle.studentId],
+    sectionIds: input.bundle.sectionIds,
+  });
 
+  const resolved = [];
   for (const sectionId of input.bundle.sectionIds) {
     const plan = await resolveSectionPlanMonthlyAmount(
       input.admin,
@@ -35,7 +41,20 @@ export async function finalizeMonthlyPaymentBundle(input: {
       sectionId,
       input.bundle.year,
       input.bundle.month,
+      { bundleCharges },
     );
+    resolved.push({ sectionId, plan });
+  }
+  const changed = await splitChangedBundleCheckout({
+    charges: bundleCharges,
+    studentId: input.bundle.studentId,
+    lines: resolved,
+    amount: input.gatewayAmount,
+    currency: curGateway,
+  });
+  const plans: { sectionId: string; amount: number; currency: string }[] = changed ?? [];
+
+  for (const { sectionId, plan } of changed ? [] : resolved) {
     if (plan.code !== "ok" || plan.amount <= 0) {
       logServerActionInvariantViolation(
         "finalizeMonthlyPaymentBundle:plan",
@@ -51,7 +70,7 @@ export async function finalizeMonthlyPaymentBundle(input: {
   }
 
   const sum = plans.reduce((acc, p) => acc + p.amount, 0);
-  if (!amountsMatchForCurrency(sum, input.gatewayAmount, curGateway)) {
+  if (!changed && !amountsMatchForCurrency(sum, input.gatewayAmount, curGateway)) {
     logServerActionInvariantViolation(
       "finalizeMonthlyPaymentBundle:amount_mismatch",
       `${sum} vs ${input.gatewayAmount}`,
@@ -77,6 +96,7 @@ export async function finalizeMonthlyPaymentBundle(input: {
       source: input.source,
       gatewayPaymentRef: input.gatewayPaymentRef,
       mpPreferenceId: input.mpPreferenceId,
+      bundleCharges,
     });
     if (!result.ok) return { ok: false };
     if ("skipped" in result) return { ok: true, skipped: result.skipped };

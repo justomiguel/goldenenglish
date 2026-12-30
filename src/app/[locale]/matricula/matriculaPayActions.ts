@@ -115,7 +115,7 @@ export async function switchRegistrationPaySectionAction(
       paidCapture: true,
       enrollServiceRole: true,
     });
-    if (!accepted.ok) return { ok: false, code: "accept_failed" };
+    if (!accepted.ok) return { ok: false, code: accepted.code ?? "accept_failed" };
   }
   revalidatePath(buildMatriculaPayPath(locale, "", token));
   revalidatePath(`/${locale}/matricula/${token}`);

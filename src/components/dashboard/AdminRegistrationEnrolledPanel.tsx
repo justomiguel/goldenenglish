@@ -19,7 +19,9 @@ import type { CarryResolution, SectionMoveCarryFlags } from "@/lib/academics/pla
 import { revertEnrolledRegistrationAction } from "@/app/[locale]/dashboard/admin/registrations/revertEnrolledRegistrationAction";
 import { registrationEnrolledRevert } from "@/lib/register/registrationEnrolledRevert";
 import type { RegistrationWorkTask } from "@/hooks/useMarkContactedWithLoader";
-import { registrationMatriculaFailureMessage } from "@/lib/register/registrationMatriculaAlta";
+import { bundleAwareFailureMessage } from "@/lib/register/bundleAwareFailureMessage";
+import { registrationIsBundleLead } from "@/lib/register/registrationBundleSummary";
+import { AdminRegistrationBundleQuoteBlock } from "@/components/dashboard/AdminRegistrationBundleQuoteBlock";
 import type { RegistrationContactView } from "@/lib/register/resolveRegistrationContact";
 import type { AdminRegistrationRow } from "@/types/adminRegistration";
 import type { Dictionary } from "@/types/i18n";
@@ -27,7 +29,7 @@ import type { Dictionary } from "@/types/i18n";
 type Labels = Dictionary["admin"]["registrations"];
 
 export function AdminRegistrationEnrolledPanel({
-  locale, row, labels, busy, sections, selectedCohortId, contact, onEdit, onDelete, onClose, onWork,
+  locale, row, labels, busy, sections, selectedCohortId, contact, onEdit, onDelete, onClose, onWork, bundlePricing,
 }: {
   locale: string;
   row: AdminRegistrationRow;
@@ -40,6 +42,7 @@ export function AdminRegistrationEnrolledPanel({
   onDelete: (row: AdminRegistrationRow) => void;
   onClose: () => void;
   onWork: (task: RegistrationWorkTask) => void;
+  bundlePricing?: Dictionary["bundlePricing"];
 }) {
   const router = useRouter();
   const [sectionId, setSectionId] = useState("");
@@ -65,6 +68,7 @@ export function AdminRegistrationEnrolledPanel({
     : labels.funnel.enrolledBackNoFeeBody
   ).replaceAll("{{stage}}", stageName);
   const disabled = busy;
+  const bundleLead = registrationIsBundleLead(row);
 
   function failMove(code: string, detail?: string) {
     return sectionMoveCarryFailureMessage(code, detail, labels.funnel.errors, labels.funnel.unknownError);
@@ -110,7 +114,7 @@ export function AdminRegistrationEnrolledPanel({
         cohortId: selectedCohortId,
       });
       if (!result.ok) {
-        return registrationMatriculaFailureMessage(result.code, labels.funnel.errors, labels.funnel.unknownError);
+        return bundleAwareFailureMessage(result.code, labels.funnel.errors, labels.funnel.unknownError, bundlePricing?.errors);
       }
       router.refresh();
       onClose();
@@ -121,36 +125,42 @@ export function AdminRegistrationEnrolledPanel({
   return (
     <div className="flex flex-col gap-3">
       <AdminRegistrationPersonCard locale={locale} row={row} labels={labels} contact={contact} />
-      <AdminRegistrationActionScene
-        src="/images/dashboard/registration-enrolled.jpg"
-        alt={labels.funnel.enrolledImageAlt}
-        title={labels.funnel.enrolledChoose}
-      >
-        <p className="text-sm text-[var(--color-foreground)]">
-          {labels.funnel.stepEnrolled.replaceAll("{{section}}", names)}
-        </p>
-        <label className="text-sm text-[var(--color-foreground)]" htmlFor={`enrolled-section-${row.id}`}>
-          {labels.matricula.assignSection}
-          <select
-            id={`enrolled-section-${row.id}`}
-            className="mt-1 min-h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm"
-            value={sectionId}
-            disabled={disabled}
-            onChange={(event) => setSectionId(event.target.value)}
+      {bundleLead && bundlePricing ? (
+        <AdminRegistrationBundleQuoteBlock locale={locale} registrationId={row.id} copy={bundlePricing} disabled={disabled} />
+      ) : (
+        <>
+          <AdminRegistrationActionScene
+            src="/images/dashboard/registration-enrolled.jpg"
+            alt={labels.funnel.enrolledImageAlt}
+            title={labels.funnel.enrolledChoose}
           >
-            <option value="">{labels.matricula.assignPlaceholder}</option>
-            {choices.map((section) => (
-              <option key={section.id} value={section.id}>{section.label}</option>
-            ))}
-          </select>
-        </label>
-      </AdminRegistrationActionScene>
-      <AdminRegistrationStepBlock sentence={labels.funnel.enrolledSaveTip} infoLabel={labels.funnel.stepInfo} plain>
-        <Button type="button" variant="success" className="min-h-11 w-full justify-start" disabled={disabled || !sectionId} onClick={() => void openCarry()}>
-          <UserPlus className="h-4 w-4" aria-hidden />
-          {labels.matricula.saveSection}
-        </Button>
-      </AdminRegistrationStepBlock>
+            <p className="text-sm text-[var(--color-foreground)]">
+              {labels.funnel.stepEnrolled.replaceAll("{{section}}", names)}
+            </p>
+            <label className="text-sm text-[var(--color-foreground)]" htmlFor={`enrolled-section-${row.id}`}>
+              {labels.matricula.assignSection}
+              <select
+                id={`enrolled-section-${row.id}`}
+                className="mt-1 min-h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm"
+                value={sectionId}
+                disabled={disabled}
+                onChange={(event) => setSectionId(event.target.value)}
+              >
+                <option value="">{labels.matricula.assignPlaceholder}</option>
+                {choices.map((section) => (
+                  <option key={section.id} value={section.id}>{section.label}</option>
+                ))}
+              </select>
+            </label>
+          </AdminRegistrationActionScene>
+          <AdminRegistrationStepBlock sentence={labels.funnel.enrolledSaveTip} infoLabel={labels.funnel.stepInfo} plain>
+            <Button type="button" variant="success" className="min-h-11 w-full justify-start" disabled={disabled || !sectionId} onClick={() => void openCarry()}>
+              <UserPlus className="h-4 w-4" aria-hidden />
+              {labels.matricula.saveSection}
+            </Button>
+          </AdminRegistrationStepBlock>
+        </>
+      )}
       <div className="flex flex-col gap-2 border-t border-[var(--color-border)] pt-3">
         <div className="flex flex-row gap-2">
           <Button type="button" variant="primary" className="min-h-11 flex-1" disabled={disabled} onClick={() => { onClose(); onEdit(row); }}>
@@ -162,10 +172,12 @@ export function AdminRegistrationEnrolledPanel({
             {labels.delete}
           </Button>
         </div>
-        <Button type="button" variant="ghost" className="min-h-11 justify-start" disabled={disabled} onClick={() => setConfirmBack(true)}>
-          <Undo2 className="h-4 w-4" aria-hidden />
-          {labels.funnel.back}
-        </Button>
+        {bundleLead && bundlePricing ? null : (
+          <Button type="button" variant="ghost" className="min-h-11 justify-start" disabled={disabled} onClick={() => setConfirmBack(true)}>
+            <Undo2 className="h-4 w-4" aria-hidden />
+            {labels.funnel.back}
+          </Button>
+        )}
       </div>
       <ConfirmActionModal
         open={confirmBack}

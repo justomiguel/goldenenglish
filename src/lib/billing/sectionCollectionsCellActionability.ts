@@ -9,7 +9,12 @@ export type SectionCollectionsCellSelectionMode = "record" | "revert";
 export function isSectionCollectionsMonthlyCellRecordSelectable(
   cell: StudentMonthlyPaymentCell,
 ): boolean {
-  return cell.status !== "approved" && cell.status !== "exempt";
+  return (
+    cell.status !== "approved" &&
+    cell.status !== "exempt" &&
+    cell.status !== "included" &&
+    cell.status !== "needs-review"
+  );
 }
 
 /** Monthly cell eligible for revert-to-not-paid (staff-recorded approved payment). */

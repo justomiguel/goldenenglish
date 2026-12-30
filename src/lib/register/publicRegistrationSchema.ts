@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { bundleFormSchema } from "@/lib/billing/bundlePricing/bundleFormInput";
 import { fullYearsFromIsoDate } from "@/lib/register/ageFromBirthDate";
 import { REGISTRATION_UNDECIDED_FORM_VALUE } from "@/lib/register/registrationSectionConstants";
 
@@ -44,6 +45,7 @@ export function buildPublicRegistrationSchema(
       additional_section_ids: z.array(z.string().uuid()).max(40).optional(),
       tenant_extras: z.unknown().optional(),
       intent: z.enum(["reserve", "trial"]).optional(),
+      bundle: bundleFormSchema.optional(),
       privacy_accepted: z.literal(true),
     })
     .superRefine((data, ctx) => {

@@ -50,4 +50,5 @@ export interface AdminRegistrationsTableDesktopProps {
   cycleEndsOn?: string | null;
   openCohortId?: string | null;
   cohortHasMatricula?: boolean;
+  bundlePricing?: Dictionary["bundlePricing"];
 }

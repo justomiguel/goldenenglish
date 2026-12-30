@@ -1,8 +1,6 @@
 import * as XLSX from "xlsx";
-import type {
-  SectionCollectionsStudentRow,
-  SectionCollectionsView,
-} from "@/types/sectionCollections";
+import type { SectionCollectionsView } from "@/types/sectionCollections";
+import { sectionCollectionsExportStatusMarker } from "@/lib/billing/sectionCollectionsExportStatusMarker";
 
 const MONTH_INDICES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
 
@@ -25,6 +23,8 @@ export interface SectionCollectionsExportLabels {
   rejectedMarker: string;
   upcomingMarker: string;
   overdueMarker: string;
+  includedMarker?: string;
+  pendingPriceMarker?: string;
 }
 
 export interface SectionCollectionsExportArtifact {
@@ -49,33 +49,6 @@ function safeFilename(value: string): string {
   return value.normalize("NFKD").replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 80) || "section";
 }
 
-function statusMarker(
-  cell: SectionCollectionsStudentRow["row"]["cells"][number],
-  todayIdx: number,
-  labels: SectionCollectionsExportLabels,
-): string {
-  switch (cell.status) {
-    case "approved":
-      return labels.paidMarker;
-    case "pending":
-      return labels.pendingMarker;
-    case "rejected":
-      return labels.rejectedMarker;
-    case "exempt":
-      return labels.exemptMarker;
-    case "out-of-period":
-      return labels.outOfPeriodMarker;
-    case "no-plan":
-      return labels.noPlanMarker;
-    case "due": {
-      const idx = cell.year * 12 + cell.month;
-      return idx < todayIdx ? labels.overdueMarker : labels.upcomingMarker;
-    }
-    default:
-      return "";
-  }
-}
-
 function buildRows(
   view: SectionCollectionsView,
   labels: SectionCollectionsExportLabels,
@@ -87,7 +60,7 @@ function buildRows(
     monthCells: MONTH_INDICES.map((m) => {
       const cell = s.row.cells.find((c) => c.month === m);
       if (!cell) return labels.noPlanMarker;
-      return statusMarker(cell, todayIdx, labels);
+      return sectionCollectionsExportStatusMarker(cell, todayIdx, labels);
     }),
     expected: s.expectedYear,
     paid: s.paid,

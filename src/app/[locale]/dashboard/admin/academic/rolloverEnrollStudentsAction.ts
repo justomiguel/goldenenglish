@@ -8,6 +8,7 @@ import { commitSectionEnrollmentRpc } from "@/lib/academics/commitSectionEnrollm
 import { revalidateAcademicSurfaces } from "@/app/[locale]/dashboard/admin/academic/revalidatePaths";
 import { logServerException } from "@/lib/logging/serverActionLog";
 import { cancelReminderJobsForEnrollmentId } from "@/lib/notifications/cancelReminderJobsAdmin";
+import { syncBundleChargesAfterEnrollment } from "@/lib/billing/bundlePricing/server/syncBundleChargesAfterEnrollment";
 
 const uuid = z.string().uuid();
 
@@ -40,6 +41,7 @@ export async function rolloverEnrollStudentsAction(input: {
     const sameCohort = sourceCohort === targetCohort;
 
     let enrolled = 0;
+    const enrolledIds: string[] = [];
     for (const raw of input.studentIds) {
       const st = uuid.safeParse(raw);
       if (!st.success) continue;
@@ -80,6 +82,7 @@ export async function rolloverEnrollStudentsAction(input: {
         await cancelReminderJobsForEnrollmentId(dropRow.id, "rolloverEnrollStudentsAction");
       }
       enrolled += 1;
+      enrolledIds.push(st.data);
 
       void recordSystemAudit({
         action: "academic_rollover_student_enrolled",
@@ -95,6 +98,7 @@ export async function rolloverEnrollStudentsAction(input: {
       });
     }
 
+    await syncBundleChargesAfterEnrollment(enrolledIds);
     revalidateAcademicSurfaces(input.locale);
     return { ok: true, enrolled };
   } catch (err) {

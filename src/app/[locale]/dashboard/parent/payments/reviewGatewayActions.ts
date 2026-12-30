@@ -126,7 +126,10 @@ export async function startTutorFlowMonthlyReviewPayment(formData: FormData) {
 
   if (!core.ok) {
     if (core.code === "slot") {
-      return { ok: false as const, message: messageForFlowMonthlySlotFailure(auth.pe, core.slotReason) };
+      return {
+        ok: false as const,
+        message: messageForFlowMonthlySlotFailure(auth.pe, core.slotReason, dict),
+      };
     }
     if (core.code === "clp_only") return { ok: false as const, message: monthly.flowErrorClpOnly };
     if (core.code === "no_public_url") return { ok: false as const, message: monthly.flowErrorNoPublicUrl };
@@ -193,7 +196,7 @@ export async function startTutorMercadoPagoMonthlyReviewPayment(formData: FormDa
   if (!core.ok) {
     return {
       ok: false as const,
-      message: messageForMercadoPagoMonthlyCoreFailure(auth.pe, monthly, core),
+      message: messageForMercadoPagoMonthlyCoreFailure(auth.pe, monthly, core, dict),
     };
   }
   await recordCreditAfterCheckout(auth);

@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { buildPageMetadata } from "@/lib/metadata/buildPageMetadata";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { ParentPaymentsEntry } from "@/components/parent/ParentPaymentsEntry";
+import { BundleMonthLabelsProvider } from "@/components/billing/BundleMonthLabels";
+import { bundleMonthLabelsFromDict } from "@/lib/billing/bundleMonthLabelsFromDict";
 import { BillingPortalScreen } from "@/components/billing/BillingPortalScreen";
 import { loadParentPaymentsPagePayload } from "@/lib/billing/loadParentPaymentsPagePayload";
 import { submitTutorPaymentReceipt } from "@/app/[locale]/dashboard/parent/payments/actions";
@@ -45,6 +47,7 @@ export default async function ParentPaymentsPage({ params, searchParams }: PageP
   );
 
   return (
+    <BundleMonthLabelsProvider labels={bundleMonthLabelsFromDict(dict)}>
     <Suspense fallback={<div className="h-32 animate-pulse rounded bg-[var(--color-muted)]" aria-hidden />}>
       <ParentPaymentsEntry
         locale={locale as Locale}
@@ -77,5 +80,6 @@ export default async function ParentPaymentsPage({ params, searchParams }: PageP
         enableParentReview
       />
     </Suspense>
+    </BundleMonthLabelsProvider>
   );
 }

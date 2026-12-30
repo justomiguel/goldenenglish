@@ -1,6 +1,7 @@
 "use client";
 
 import { Tag } from "lucide-react";
+import { BundleSectionNote } from "@/components/billing/BundleSectionNote";
 import { StudentMonthlyPaymentCell } from "@/components/student/StudentMonthlyPaymentCell";
 import { StudentPaidWithMethodLine } from "@/components/student/StudentPaidWithMethodLine";
 import {
@@ -97,6 +98,7 @@ export function StudentMonthlyPaymentsDesktopSection({
           {row.cohortName ? (
             <p className="text-xs text-[var(--color-muted-foreground)]">{row.cohortName}</p>
           ) : null}
+          <BundleSectionNote row={row} />
           {sectionSettled && gridLegendLabels ? (
             <p className="mt-1 text-xs font-medium text-[var(--color-success)]">
               {gridLegendLabels.sectionSettled}

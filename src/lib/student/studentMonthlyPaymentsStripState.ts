@@ -1,3 +1,4 @@
+import { isBundleRow, isIncludedOnlyRow, pickBundleFocus } from "@/lib/billing/bundleStripFocus";
 import { pickDefaultMonthlyStripFocusMonth } from "@/lib/billing/filterMonthlyStripVisibleCells";
 import { isSectionMonthlyPaymentsFullySettled } from "@/lib/billing/isSectionMonthlyPaymentsFullySettled";
 import type { Locale } from "@/types/i18n";
@@ -18,6 +19,7 @@ export function pickInitialMonthlyStripFocus(
 ): StudentMonthlyPaymentsStripFocus | null {
   if (rows.length === 0) return null;
   const first = rows[0]!;
+  if (isBundleRow(first)) return pickBundleFocus(rows);
   const month = pickDefaultMonthlyStripFocusMonth(first.cells, filterOpts, todayMonth);
   if (month == null) return null;
   return { sectionId: first.sectionId, month };
@@ -28,7 +30,7 @@ export function buildDefaultExpandedBySection(
 ): Record<string, boolean> {
   const map: Record<string, boolean> = {};
   for (const row of rows) {
-    map[row.sectionId] = !isSectionMonthlyPaymentsFullySettled(row);
+    map[row.sectionId] = isIncludedOnlyRow(row) || !isSectionMonthlyPaymentsFullySettled(row);
   }
   return map;
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { BookOpen, GraduationCap, Users } from "lucide-react";
 import { revealFailureCode } from "@/lib/errors/revealFailureCode";
-import { adminAcademicSectionHref } from "@/lib/dashboard/loadAdminStudentDirectoryExtras";
+import { adminAcademicSectionHref } from "@/lib/dashboard/adminAcademicSectionHref";
 import type { StudentFichaCohortEnrollment } from "@/lib/dashboard/studentFichaCohort";
 import type { Dictionary } from "@/types/i18n";
 import { AdminUserNameLink } from "@/components/molecules/AdminUserNameLink";

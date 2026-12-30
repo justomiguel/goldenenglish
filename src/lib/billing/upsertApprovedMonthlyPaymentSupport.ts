@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { BundleChargeIndex } from "@/lib/billing/bundlePricing/bundleChargePlans";
 
 export interface UpsertApprovedMonthlyPaymentInput {
   admin: SupabaseClient;
@@ -18,6 +19,7 @@ export interface UpsertApprovedMonthlyPaymentInput {
   gatewayPaymentRef?: string | number | null;
   /** Stored on `payments.mp_preference_id` when materializing a new MP row. */
   mpPreferenceId?: string | null;
+  bundleCharges?: BundleChargeIndex;
 }
 
 export type UpsertApprovedMonthlyPaymentResult =

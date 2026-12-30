@@ -97,6 +97,57 @@ describe("monthlyDueLinesFromSectionBenefits", () => {
 
     expect(sumDiscountedMonthlyDue(lines)).toEqual([{ amount: 50, currency: "USD" }]);
   });
+
+  it("uses the first later bundle charge when the amount is missing before the cohort starts", () => {
+    const benefit = (partial: Partial<AdminStudentBillingSectionBenefit>): AdminStudentBillingSectionBenefit =>
+      ({
+        enrollmentId: "e",
+        sectionId: "s",
+        sectionName: "A",
+        sectionEnrollmentFeeAmount: 0,
+        sectionMonthlyFeeAmount: null,
+        sectionMonthlyFeeCurrency: null,
+        sectionStartsOn: "2027-01-04",
+        sectionEndsOn: "2027-02-26",
+        enrollmentCreatedAt: null,
+        enrollmentFeeExempt: true,
+        enrollmentExemptReason: null,
+        lastEnrollmentPaidAt: null,
+        scholarships: [],
+        enrollmentFeeReceiptSignedUrl: null,
+        enrollmentFeeReceiptStatus: null,
+        feePlans: [],
+        scheduleSlots: [],
+        cohortName: "",
+        annualSettlements: [],
+        bundleCovered: true,
+        ...partial,
+      });
+
+    const lines = monthlyDueLinesFromSectionBenefits(
+      [
+        benefit({
+          feePlans: [
+            {
+              id: "bundle:stu:s:2027-1",
+              sectionId: "s",
+              effectiveFromYear: 2027,
+              effectiveFromMonth: 1,
+              monthlyFee: 30000,
+              currency: "CLP",
+              archivedAt: null,
+              bundleState: "priced",
+            },
+          ],
+        }),
+      ],
+      2026,
+      12,
+    );
+
+    expect(lines[0]?.listAmount).toBe(30000);
+    expect(lines[0]?.currency).toBe("CLP");
+  });
 });
 
 describe("formatMonthlyDueTotals", () => {

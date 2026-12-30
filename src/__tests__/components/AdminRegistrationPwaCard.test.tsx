@@ -5,6 +5,28 @@ import { AdminRegistrationPwaCard } from "@/components/pwa/molecules/AdminRegist
 import { dictEn } from "@/test/dictEn";
 import type { AdminRegistrationRow } from "@/types/adminRegistration";
 
+vi.mock("@/hooks/useAdminRegistrationBundleQuote", () => ({
+  useAdminRegistrationBundleQuote: () => ({
+    detail: null,
+    errorCode: null,
+    busy: false,
+    agreedTotal: "",
+    setAgreedTotal: vi.fn(),
+    sectionIds: [],
+    setSectionIds: vi.fn(),
+    method: "cash",
+    setMethod: vi.fn(),
+    paidOn: "2026-12-30",
+    setPaidOn: vi.fn(),
+    saveAgreedTotal: vi.fn(),
+    saveSections: vi.fn(),
+    resendPayLink: vi.fn(),
+    recordPayment: vi.fn(),
+    confirmEnrollment: vi.fn(),
+    revertCapture: vi.fn(),
+  }),
+}));
+
 const labels = dictEn.admin.registrations;
 
 const row: AdminRegistrationRow = {
@@ -132,5 +154,84 @@ describe("AdminRegistrationPwaCard", () => {
       />,
     );
     expect(screen.getByText(labels.intake.cashClaimed)).toHaveClass("rounded-full");
+  });
+
+  // REGRESSION CHECK: A bundle card shows the monthly total or the review state.
+  it("shows the bundle total or the review state", () => {
+    const copy = dictEn.bundlePricing;
+    const { rerender } = render(
+      <AdminRegistrationPwaCard
+        locale="en"
+        r={{
+          ...row,
+          bundleSummary: {
+            kind: "bundle",
+            status: "priced",
+            monthlyTotal: 80000,
+            amountDue: 80000,
+            currency: "CLP",
+            reasons: [],
+            notes: null,
+            sectionIds: ["s1"],
+            lines: [],
+            agreedTotal: null,
+            capturedAt: null,
+            year: 2027,
+            month: 1,
+          },
+        }}
+        busy={false}
+        labels={labels}
+        statusLabel={(status) => status}
+        contact={{ isMinor: false, student: null, tutor: null }}
+        instituteName="Test Institute"
+        onAccept={() => {}}
+        onEdit={() => {}}
+        onDelete={() => {}}
+        onMarkContacted={() => {}}
+        onRevertToNew={() => {}}
+        onStartEnrollmentFee={() => {}}
+        onStartJoinCharge={() => {}}
+        bundlePricing={copy}
+      />,
+    );
+    expect(screen.getByText(/Monthly total/)).toHaveTextContent("80,000");
+    rerender(
+      <AdminRegistrationPwaCard
+        locale="en"
+        r={{
+          ...row,
+          bundleSummary: {
+            kind: "bundle",
+            status: "needs_review",
+            monthlyTotal: 0,
+            amountDue: 0,
+            currency: "CLP",
+            reasons: [],
+            notes: null,
+            sectionIds: ["s1"],
+            lines: [],
+            agreedTotal: null,
+            capturedAt: null,
+            year: 2027,
+            month: 1,
+          },
+        }}
+        busy={false}
+        labels={labels}
+        statusLabel={(status) => status}
+        contact={{ isMinor: false, student: null, tutor: null }}
+        instituteName="Test Institute"
+        onAccept={() => {}}
+        onEdit={() => {}}
+        onDelete={() => {}}
+        onMarkContacted={() => {}}
+        onRevertToNew={() => {}}
+        onStartEnrollmentFee={() => {}}
+        onStartJoinCharge={() => {}}
+        bundlePricing={copy}
+      />,
+    );
+    expect(screen.getByText(copy.funnel.cardReview)).toBeInTheDocument();
   });
 });

@@ -16,6 +16,11 @@ import { requestedSectionsHaveOpenSeats } from "@/lib/register/requestedSections
 import { enrollmentFeeChargeCurrency } from "@/lib/register/enrollmentFeeChargeCurrency";
 import { resolveRegistrationPublicPayMethods } from "@/lib/register/resolveRegistrationPublicPayMethods";
 import type { RegistrationPublicPayMethod } from "@/lib/register/resolveRegistrationPublicPayMethods";
+import {
+  loadBundlePayPageQuote,
+  type BundlePayPageQuote,
+} from "@/lib/register/loadBundlePayPageQuote";
+import { readBundleMarker } from "@/lib/billing/bundlePricing/bundleRows";
 
 export type RegistrationMatriculaPayPageData = {
   context: RegistrationPayContext;
@@ -27,6 +32,7 @@ export type RegistrationMatriculaPayPageData = {
   alternatives: { id: string; label: string }[];
   whatsappUrl: string;
   contactEmail: string;
+  bundlePay?: BundlePayPageQuote | null;
 };
 
 export async function loadRegistrationMatriculaPayPage(
@@ -59,10 +65,14 @@ export async function loadRegistrationMatriculaPayPage(
     }
   }
 
+  const bundleMarker = readBundleMarker(context.feeSnapshot);
+  const bundlePay = bundleMarker ? await loadBundlePayPageQuote(admin, token) : null;
   const requested = requestedSectionIdsFromPayContext(context);
   const [seatsOpen, options, brand] = await Promise.all([
-    requestedSectionsHaveOpenSeats(supabase, requested),
-    loadRegistrationSectionOptions(),
+    bundleMarker?.kind === "drop_in"
+      ? !bundlePay?.dropInFull
+      : requestedSectionsHaveOpenSeats(supabase, requested),
+    bundleMarker ? [] : loadRegistrationSectionOptions(),
     getBrandForRequest(),
   ]);
   const sectionIsFull = requested.length > 0 && !seatsOpen;
@@ -83,7 +93,8 @@ export async function loadRegistrationMatriculaPayPage(
     proposedSectionLabel = label ? String(label) : "";
   }
 
-  if (sectionIsFull && !context.feeCaptured && context.intakeState === "awaiting_fee") {
+  // A bundle lead keeps its state. The seat check runs again on each visit.
+  if (!bundleMarker && sectionIsFull && !context.feeCaptured && context.intakeState === "awaiting_fee") {
     await admin
       .from("registrations")
       .update({ intake_state: "section_full" })
@@ -106,6 +117,10 @@ export async function loadRegistrationMatriculaPayPage(
 
   const hide = new Set(requested);
   if (context.proposedSectionId) hide.add(context.proposedSectionId);
+  if (bundlePay) {
+    context = { ...context, snapshotTotal: bundlePay.amountDue, snapshotCurrency: enrollmentFeeChargeCurrency(bundlePay.currency, billing.currency) };
+    sectionLabel = bundlePay.lines.map((line) => line.sectionName).join(", ") || sectionLabel;
+  }
   const alternatives = options.filter((row) => !hide.has(row.id));
 
   return {
@@ -118,5 +133,6 @@ export async function loadRegistrationMatriculaPayPage(
     alternatives,
     whatsappUrl: brand.socialWhatsapp.trim(),
     contactEmail: brand.contactEmail.trim(),
+    ...(bundlePay ? { bundlePay } : {}),
   };
 }

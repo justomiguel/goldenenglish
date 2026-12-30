@@ -1,6 +1,11 @@
 import { requestedRegistrationSectionIds } from "@/lib/register/requestedRegistrationSectionIds";
 import { registrationIsActionable } from "@/lib/register/registrationIsActionable";
 import type { RegistrationIntakeState } from "@/lib/register/registrationIntake";
+import {
+  registrationIsBundleLead,
+  registrationIsDropIn,
+  type RegistrationBundleSummary,
+} from "@/lib/register/registrationBundleSummary";
 
 const BLOCKED_INTAKE: ReadonlySet<RegistrationIntakeState> = new Set([
   "receipt_pending",
@@ -11,7 +16,7 @@ const BLOCKED_INTAKE: ReadonlySet<RegistrationIntakeState> = new Set([
 
 export function canStartRegistrationEnrollmentFeeFlow(row: {
   status: string;
-  intent?: "reserve" | "trial";
+  intent?: "reserve" | "trial" | "drop_in";
   preferred_section_id: string | null;
   additionalSectionIds?: string[] | null;
   requestedSectionFull?: boolean;
@@ -19,8 +24,11 @@ export function canStartRegistrationEnrollmentFeeFlow(row: {
   chargesEnrollmentFee?: boolean;
   snapshotTotal?: number;
   intakeState?: RegistrationIntakeState;
+  bundleSummary?: RegistrationBundleSummary | null;
+  feeSnapshot?: unknown;
 }): boolean {
-  if (row.intent === "trial") return false;
+  if (row.intent === "trial" || registrationIsDropIn(row.intent)) return false;
+  if (registrationIsBundleLead(row)) return false;
   if (!registrationIsActionable(row.status)) return false;
   if (row.requestedSectionFull) return false;
   if (row.feeCaptured) return false;

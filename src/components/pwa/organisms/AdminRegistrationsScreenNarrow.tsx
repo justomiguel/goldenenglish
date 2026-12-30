@@ -56,6 +56,7 @@ interface AdminRegistrationsScreenNarrowProps {
   cycleEndsOn?: string | null;
   openCohortId?: string | null;
   cohortHasMatricula?: boolean;
+  bundlePricing?: Dictionary["bundlePricing"];
 }
 
 export function AdminRegistrationsScreenNarrow({
@@ -89,6 +90,7 @@ export function AdminRegistrationsScreenNarrow({
   cycleEndsOn,
   openCohortId,
   cohortHasMatricula = false,
+  bundlePricing,
 }: AdminRegistrationsScreenNarrowProps) {
   void surface;
   const u = useAdminRegistrationsList({
@@ -174,6 +176,7 @@ export function AdminRegistrationsScreenNarrow({
               u.refreshList();
             }}
             selection={selection}
+            bundlePricing={bundlePricing}
             emptyMessage={u.emptyMessage}
             pagination={{
               page: u.page,

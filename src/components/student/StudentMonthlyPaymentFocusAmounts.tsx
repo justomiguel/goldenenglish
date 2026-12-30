@@ -62,7 +62,7 @@ export function StudentMonthlyPaymentFocusAmounts({
         <div>
           <dt className="text-[var(--color-muted-foreground)]">{labels.recordedAmount}</dt>
           <dd className="text-base font-medium text-[var(--color-foreground)]">
-            ${recordedDisplayAmount}
+            {cell.bundleState ? formatStudentMonthlyPaymentAmount(locale, recordedDisplayAmount, cell.currency) : `$${recordedDisplayAmount}`}
           </dd>
         </div>
       ) : null}

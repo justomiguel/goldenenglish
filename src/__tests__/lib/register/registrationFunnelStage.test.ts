@@ -104,4 +104,42 @@ describe("registrationFunnelStage", () => {
       }),
     ).toBe("registered");
   });
+
+  // REGRESSION CHECK: A needs_review bundle lead with total 0 still walks payment stages.
+  it("treats a bundle quote as matrícula even when the snapshot total is 0", () => {
+    const bundleSummary = {
+      kind: "bundle" as const,
+      status: "needs_review" as const,
+      monthlyTotal: 0,
+      amountDue: 0,
+      currency: "CLP",
+      reasons: [],
+      notes: null,
+      sectionIds: ["s1"],
+      lines: [],
+      agreedTotal: null,
+      capturedAt: null,
+      year: 2027,
+      month: 1,
+    };
+    expect(
+      registrationFunnelStage({ status: "contacted", snapshotTotal: 0, bundleSummary }),
+    ).toBe("contacted");
+    expect(
+      registrationFunnelStage({
+        status: "contacted",
+        snapshotTotal: 0,
+        bundleSummary,
+        enrollmentFeeMailSentAt: "2026-12-01T00:00:00.000Z",
+      }),
+    ).toBe("awaiting_payment");
+    expect(
+      registrationFunnelStage({
+        status: "new",
+        snapshotTotal: 0,
+        bundleSummary,
+        feeCaptured: true,
+      }),
+    ).toBe("paid_without_section");
+  });
 });

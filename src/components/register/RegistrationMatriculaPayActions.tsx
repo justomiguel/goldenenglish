@@ -84,6 +84,7 @@ export function RegistrationMatriculaPayActions({
       const result = await action();
       if (!result.ok) {
         setError(explainCodedFailure(result.code, labels.failures, labels.error));
+        if (result.code === "bundle_quote_changed") router.refresh();
         return;
       }
       router.refresh();
@@ -118,6 +119,7 @@ export function RegistrationMatriculaPayActions({
               const result = await claimRegistrationEnrollmentCashAction(locale, token, sectionLabel);
               if (!result.ok) {
                 setError(explainCodedFailure(result.code, labels.failures, labels.error));
+                if (result.code === "bundle_quote_changed") router.refresh();
                 return;
               }
               setCashOk(true);
@@ -140,6 +142,7 @@ export function RegistrationMatriculaPayActions({
                 const result = await uploadRegistrationEnrollmentReceiptAction(data);
                 if (!result.ok) {
                   setError(explainCodedFailure(result.code, labels.failures, labels.error));
+                  if (result.code === "bundle_quote_changed") router.refresh();
                   return;
                 }
                 setReceiptOk(true);

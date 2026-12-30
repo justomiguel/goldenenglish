@@ -1,8 +1,9 @@
 // REGRESSION CHECK: AdminRegistrationCreateButton must open the DNI-first RegisterForm and let admins switch the target cohort for the new registration.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import en from "@/dictionaries/en.json";
+import { bundlePlanFixture } from "@/__tests__/helpers/bundlePlanFixture";
 import { AdminRegistrationCreateButton } from "@/components/dashboard/AdminRegistrationCreateButton";
 
 vi.mock("next/navigation", () => ({
@@ -18,8 +19,13 @@ vi.mock("@/app/[locale]/i/actions", () => ({
   submitSectionLinkRegistration: vi.fn(),
 }));
 
+const lookupRegistrationStudentAction = vi.hoisted(() => vi.fn());
 vi.mock("@/app/[locale]/register/lookupRegistrationStudentAction", () => ({
-  lookupRegistrationStudentAction: vi.fn(),
+  lookupRegistrationStudentAction,
+}));
+
+vi.mock("@/hooks/useAppSurface", () => ({
+  useAppSurface: () => "web-desktop",
 }));
 
 const baseProps = {
@@ -33,6 +39,8 @@ const baseProps = {
 describe("AdminRegistrationCreateButton", () => {
   beforeEach(() => {
     sessionStorage.clear();
+    lookupRegistrationStudentAction.mockReset();
+    lookupRegistrationStudentAction.mockResolvedValue({ ok: true, found: false });
     HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
       this.setAttribute("open", "");
     };
@@ -88,5 +96,29 @@ describe("AdminRegistrationCreateButton", () => {
     expect(document.querySelector("[data-extras-pack]")?.getAttribute("data-extras-pack")).toBe(
       "martial_arts_uniform",
     );
+  });
+
+  it("shows the bundle picker after Continue when the plan is active", async () => {
+    const user = userEvent.setup();
+    render(
+      <AdminRegistrationCreateButton
+        {...baseProps}
+        extrasPack={null}
+        sectionOptions={[{ id: "w1", label: "W1" }]}
+        bundleForm={{
+          plan: bundlePlanFixture(),
+          today: "2026-12-30",
+          copy: en.bundlePricing,
+          contact: { email: "hola@example.com", phone: "123" },
+          offeredPlanSectionIds: ["w1"],
+        }}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: en.admin.registrations.createCta }));
+    await user.type(screen.getByLabelText(new RegExp(en.register.dni, "i")), "12345678");
+    await user.click(screen.getByRole("button", { name: en.register.continue }));
+    await waitFor(() => {
+      expect(screen.getByText(en.bundlePricing.picker.title)).toBeInTheDocument();
+    });
   });
 });

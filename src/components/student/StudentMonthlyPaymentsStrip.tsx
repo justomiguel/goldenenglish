@@ -15,6 +15,7 @@ import type { Dictionary, Locale } from "@/types/i18n";
 import type { FileUploadProgressLabels } from "@/types/fileUploadProgressLabels";
 import type { StudentMonthlyPaymentsView } from "@/types/studentMonthlyPayments";
 import { filterMonthlyStripVisibleCells } from "@/lib/billing/filterMonthlyStripVisibleCells";
+import { isIncludedOnlyRow } from "@/lib/billing/bundleStripFocus";
 import { isSectionMonthlyPaymentsFullySettled } from "@/lib/billing/isSectionMonthlyPaymentsFullySettled";
 import { sortMonthlyPaymentSectionRows } from "@/lib/billing/sortMonthlyPaymentSectionRows";
 import { monthlyStripFindCell } from "@/lib/student/studentMonthlyPaymentsStripHelpers";
@@ -166,7 +167,7 @@ export function StudentMonthlyPaymentsStrip({
         const isFocusedSection = focus?.sectionId === row.sectionId;
         const focusMonth =
           isFocusedSection && focus?.month != null && !focus.enrollment ? focus.month : null;
-        const sectionSettled = isSectionMonthlyPaymentsFullySettled(row);
+        const sectionSettled = !isIncludedOnlyRow(row) && isSectionMonthlyPaymentsFullySettled(row);
         const visibleCells = filterMonthlyStripVisibleCells(row.cells, filterOpts);
         const cell = focusMonth != null ? monthlyStripFindCell(row, focusMonth) : null;
         return (

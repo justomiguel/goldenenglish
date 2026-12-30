@@ -2,6 +2,8 @@
 
 import type { ChangeEvent } from "react";
 import { useMemo } from "react";
+import { useOptionalBundleMonthLabels } from "@/components/billing/BundleMonthLabels";
+import { pickerLabelsForChild } from "@/lib/billing/bundlePricePending";
 import { Label } from "@/components/atoms/Label";
 import { formatParentPaymentsPickerOption } from "@/lib/billing/formatParentPaymentsPickerOption";
 import type { FamilyPaymentsSummary } from "@/lib/billing/buildFamilyPaymentsSummary";
@@ -41,6 +43,13 @@ export function ParentPaymentsStudentPicker({
     pending: pwaLabels.childPickerOptionPending,
     settled: pwaLabels.childPickerOptionSettled,
   };
+  const pricePending = useOptionalBundleMonthLabels()?.pricePending;
+  const labelsFor = (studentId: string) =>
+    pickerLabelsForChild(
+      optionLabels,
+      familySummary.children.find((child) => child.studentId === studentId)?.pricePending,
+      pricePending,
+    );
 
   if (options.length === 1) {
     const only = options[0]!;
@@ -49,7 +58,7 @@ export function ParentPaymentsStudentPicker({
       locale,
       only.displayName,
       subtotal,
-      optionLabels,
+      labelsFor(only.studentId),
     );
     return (
       <div className="relative isolate">
@@ -76,7 +85,7 @@ export function ParentPaymentsStudentPicker({
             locale,
             option.displayName,
             subtotal,
-            optionLabels,
+            labelsFor(option.studentId),
           );
           return (
             <option key={option.studentId} value={option.studentId}>

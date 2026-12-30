@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { paymentActionDict, localeFromFormData } from "@/lib/i18n/actionErrors";
 import { resolveTutorStudentLink } from "@/lib/auth/resolveTutorStudentLink";
+import { isBundleMonthFailure } from "@/lib/payments/bundleMonthFailureMessage";
+import { messageForMonthlyReceiptSlotFailure } from "@/lib/payments/messageForMonthlyReceiptSlotFailure";
 import { resolveStudentPaymentSlot } from "@/lib/billing/resolveStudentPaymentSlot";
 import {
   loadParentMonthlyReviewCharge,
@@ -97,7 +99,7 @@ export async function submitTutorMonthlyReviewReceipt(
       if (slot.reason === "month_exempt") return { ok: false, message: pe.monthExempt };
       if (slot.reason === "future_month_not_allowed") return { ok: false, message: pe.futureMonthNotAllowed };
       if (slot.reason === "forbidden") return { ok: false, message: pe.forbidden };
-      return { ok: false, message: pe.slotNotFound };
+      return { ok: false, message: isBundleMonthFailure(slot.reason) ? await messageForMonthlyReceiptSlotFailure(pe, slot.reason, locale) : pe.slotNotFound };
     }
     if (!sharedPath) {
       sharedPath = `${charge.studentId}/${slot.payment.id}-${Date.now()}.${ext}`;

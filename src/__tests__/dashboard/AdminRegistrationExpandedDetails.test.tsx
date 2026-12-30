@@ -175,4 +175,38 @@ describe("AdminRegistrationExpandedDetails", () => {
     expect(screen.queryByText(/privacyPolicyVersion/i)).not.toBeInTheDocument();
     expect(screen.queryByText(labels.privacyPolicyVersion.replace("{version}", "2026-08-29"))).not.toBeInTheDocument();
   });
+
+  // REGRESSION CHECK: A bundle lead must not show the legacy waive or assign controls.
+  it("hides intake actions on a bundle lead", () => {
+    renderInTable(
+      <AdminRegistrationExpandedDetails
+        row={{
+          ...row,
+          bundleSummary: {
+            kind: "bundle",
+            status: "priced",
+            monthlyTotal: 80000,
+            amountDue: 80000,
+            currency: "CLP",
+            reasons: [],
+            notes: null,
+            sectionIds: ["sec-1"],
+            lines: [],
+            agreedTotal: null,
+            capturedAt: null,
+            year: 2027,
+            month: 1,
+          },
+        }}
+        colSpan={9}
+        locale="en"
+        labels={labels}
+        sectionName={null}
+        onBusy={() => {}}
+        onIntakeDone={() => {}}
+      />,
+    );
+    expect(screen.queryByText(labels.intake.waive)).not.toBeInTheDocument();
+    expect(screen.queryByText(labels.intake.assignSection)).not.toBeInTheDocument();
+  });
 });

@@ -26,6 +26,10 @@ import {
   parseOptionalFeeAmount,
   resolveEffectiveMonthlyFee,
 } from "@/lib/billing/resolveCohortFeeDefaults";
+import { loadBundleCharges } from "@/lib/billing/bundlePricing/server/loadBundleCharges";
+import type { BundleChargeIndex } from "@/lib/billing/bundlePricing/bundleChargePlans";
+import { hasBundlePlans } from "@/lib/billing/bundlePricing/bundleChargePlans";
+import { resolveBundleSectionPlanMonthlyAmount } from "@/lib/billing/resolveBundleSectionPlanMonthlyAmount";
 
 /** Matches `buildStudentMonthlyPaymentsRow` / admin Cobranzas matrices. */
 export type ResolveSectionPlanBillingScope = "operational-window" | "plan-year";
@@ -42,6 +46,8 @@ export type ResolveSectionPlanMonthlyAmountOptions = {
    * List / plan price without applying percentage scholarships (annual settlement baseline).
    */
   ignoreScholarships?: boolean;
+  /** Preloaded charges. When omitted, the resolver loads them once for this student and section. */
+  bundleCharges?: BundleChargeIndex;
 };
 
 export type SectionPlanAmountResult =
@@ -58,7 +64,9 @@ export type SectionPlanAmountResult =
    * Nunca hay un monto mensual que resolver: los llamadores deben tratar este código explícitamente en
    * vez de asumir que cualquier resultado que no sea `no_plan` / `out_of_period` es cobrable.
    */
-  | { code: "class_pack_section" };
+  | { code: "class_pack_section" }
+  | { code: "bundle_included" }
+  | { code: "bundle_month_review_pending" };
 
 export async function isStudentActivelyEnrolledInSection(
   supabase: SupabaseClient,
@@ -109,8 +117,35 @@ export async function resolveSectionPlanMonthlyAmount(
     )
     .is("archived_at", null)
     .eq("section_id", sectionId);
-  const plans = ((planRows ?? []) as SectionFeePlanRowDb[]).map(mapSectionFeePlanRow);
+  const sectionPlans = ((planRows ?? []) as SectionFeePlanRowDb[]).map(mapSectionFeePlanRow);
+  const charges =
+    options?.bundleCharges ??
+    (await loadBundleCharges({ studentIds: [studentId], sectionIds: [sectionId] }));
+  const plans = charges.plansFor(studentId, sectionId, sectionPlans);
   const sectionPlan = resolveEffectiveSectionFeePlan(plans, year, month);
+
+  const loadEnrollment = () =>
+    supabase
+      .from("section_enrollments")
+      .select("id, created_at")
+      .eq("section_id", sectionId)
+      .eq("student_id", studentId)
+      .eq("status", "active")
+      .maybeSingle();
+
+  if (hasBundlePlans(plans)) {
+    if (!sectionPlan) return { code: "no_plan" };
+    const { data: bundleEnrollment } = await loadEnrollment();
+    return resolveBundleSectionPlanMonthlyAmount(
+      supabase,
+      sectionPlan,
+      (bundleEnrollment as EnrollmentRow | null)?.id ?? null,
+      year,
+      month,
+      Boolean(options?.ignoreScholarships),
+    );
+  }
+
   const cohortRel = sec?.academic_cohorts;
   const cohort = Array.isArray(cohortRel) ? cohortRel[0] : cohortRel;
   const monthly = resolveEffectiveMonthlyFee({
@@ -127,13 +162,7 @@ export async function resolveSectionPlanMonthlyAmount(
     currency: monthly.currency,
   };
 
-  const { data: enrolment } = await supabase
-    .from("section_enrollments")
-    .select("id, created_at")
-    .eq("section_id", sectionId)
-    .eq("student_id", studentId)
-    .eq("status", "active")
-    .maybeSingle();
+  const { data: enrolment } = await loadEnrollment();
   const enrollmentRow = enrolment as EnrollmentRow | null;
 
   let annualSettlementRows: AnnualSettlementCoverageRow[] = [];

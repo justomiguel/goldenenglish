@@ -13,6 +13,7 @@ import type { Dictionary, Locale } from "@/types/i18n";
 import type { FileUploadProgressLabels } from "@/types/fileUploadProgressLabels";
 import type { StudentMonthlyPaymentSectionRow } from "@/types/studentMonthlyPayments";
 import { filterMonthlyStripVisibleCells } from "@/lib/billing/filterMonthlyStripVisibleCells";
+import { isIncludedOnlyRow } from "@/lib/billing/bundleStripFocus";
 import { isSectionMonthlyPaymentsFullySettled } from "@/lib/billing/isSectionMonthlyPaymentsFullySettled";
 import { monthlyStripFindCell } from "@/lib/student/studentMonthlyPaymentsStripHelpers";
 import type { StudentMonthlyPaymentsStripFocus } from "@/lib/student/studentMonthlyPaymentsStripState";
@@ -93,7 +94,7 @@ export function StudentMonthlyPaymentsPwaAccordionList({
         const isEnrollmentFocus = isFocusedSection && focus?.enrollment === true;
         const focusMonth =
           isFocusedSection && focus?.month != null && !focus.enrollment ? focus.month : null;
-        const sectionSettled = isSectionMonthlyPaymentsFullySettled(row);
+        const sectionSettled = !isIncludedOnlyRow(row) && isSectionMonthlyPaymentsFullySettled(row);
         const visibleCells = filterMonthlyStripVisibleCells(row.cells, filterOpts);
         const cell = focusMonth != null ? monthlyStripFindCell(row, focusMonth) : null;
 

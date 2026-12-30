@@ -24,8 +24,15 @@ export function parseRegistrationInboxFilter(
 const NO_SECTION =
   "and(preferred_section_id.is.null,or(additional_section_ids.is.null,additional_section_ids.eq.{}))";
 
-function feeMatch(chargingSectionIds: readonly string[], openCohortDefaultFee: number): string {
+const BUNDLE_KIND = "fee_snapshot->bundle->>kind.eq.bundle";
+
+function feeMatch(
+  chargingSectionIds: readonly string[],
+  openCohortDefaultFee: number,
+  bundlePlanActive = false,
+): string {
   const parts = ["fee_snapshot->>total.gt.0"];
+  if (bundlePlanActive) parts.push(BUNDLE_KIND);
   if (chargingSectionIds.length > 0) {
     const list = chargingSectionIds.join(",");
     parts.push(`preferred_section_id.in.(${list})`);
@@ -44,9 +51,10 @@ export function applyRegistrationFunnelFilter<T>(
   stage: RegistrationInboxFilter,
   chargingSectionIds: readonly string[],
   openCohortDefaultFee = 0,
+  bundlePlanActive = false,
 ): T {
   const builder = query as unknown as FunnelQuery;
-  const fees = feeMatch(chargingSectionIds, openCohortDefaultFee);
+  const fees = feeMatch(chargingSectionIds, openCohortDefaultFee, bundlePlanActive);
   let next = builder;
   if (stage === "registered") {
     next = unpaid(
@@ -81,6 +89,7 @@ export function applyRegistrationFunnelFilter<T>(
       const list = chargingSectionIds.join(",");
       next = next.or(`preferred_section_id.is.null,preferred_section_id.not.in.(${list})`);
     }
+    if (bundlePlanActive) next = next.or("fee_snapshot->bundle.is.null");
   }
   return next as unknown as T;
 }

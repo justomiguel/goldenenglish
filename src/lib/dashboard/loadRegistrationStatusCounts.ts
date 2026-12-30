@@ -1,5 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { logSupabaseClientError } from "@/lib/logging/serverActionLog";
+import { applyDropInInboxExclusion } from "@/lib/register/registrationDropInInbox";
+import { registrationBundlePlanExists } from "@/lib/dashboard/registrationBundlePlanExists";
 
 export interface RegistrationStatusCounts {
   total: number;
@@ -51,10 +53,13 @@ export async function loadRegistrationStatusCounts(
 
 /** Enrolled leads are outside the open-list chips. The header total still counts them. */
 export async function loadRegistrationEnrolledCount(supabase: SupabaseClient): Promise<number> {
-  const { count, error } = await supabase
+  const planActive = await registrationBundlePlanExists(supabase);
+  const enrolled = supabase
     .from("registrations")
     .select("id", { count: "exact", head: true })
     .eq("status", "enrolled");
+  const query = applyDropInInboxExclusion(enrolled, planActive);
+  const { count, error } = await query;
   if (error) {
     logSupabaseClientError("loadRegistrationEnrolledCount", error);
     return 0;

@@ -5,6 +5,7 @@ import {
   type ScholarshipRow,
 } from "@/lib/billing/scholarshipPeriod";
 import { loadStudentMonthlyPaymentsView } from "@/lib/billing/loadStudentMonthlyPaymentsView";
+import { historyAmountBySlot } from "@/lib/billing/historyAmountBySlot";
 import { buildFamilyPaymentsSummary } from "@/lib/billing/buildFamilyPaymentsSummary";
 import { findStudentPaymentsInitialFocus } from "@/lib/billing/findStudentPaymentsInitialFocus";
 import { studentReceiptSignedUrl } from "@/lib/payments/studentReceiptSignedUrl";
@@ -80,16 +81,7 @@ export async function loadStudentSelfPaymentsPagePayload(
     scholarshipsBySection.set(row.section_id, list);
   }
 
-  const fullMonthAmountByPaymentSlot = new Map<string, number>();
-  for (const section of monthlyView.rows) {
-    for (const cell of section.cells) {
-      if (cell.fullMonthExpectedAmount == null) continue;
-      fullMonthAmountByPaymentSlot.set(
-        `${section.sectionId}:${cell.year}:${cell.month}`,
-        cell.fullMonthExpectedAmount,
-      );
-    }
-  }
+  const fullMonthAmountByPaymentSlot = historyAmountBySlot(monthlyView);
 
   const { data: payments } = await supabase
     .from("payments")

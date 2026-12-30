@@ -1,4 +1,5 @@
 import { registrationFunnelStage, type RegistrationFunnelStage } from "@/lib/register/registrationFunnelStage";
+import { bundleSummaryFromSnapshot } from "@/lib/register/registrationBundleSummary";
 import { registrationFeeFamilyClaim } from "@/lib/register/registrationFeeFamilyClaim";
 import {
   parseRegistrationIntakeState,
@@ -29,6 +30,7 @@ export function countRegistrationInboxFilters(
     enrollment_fee_mail_sent_at?: unknown;
     accepted_student_id?: unknown;
     chargesEnrollmentFee?: boolean;
+    intent?: string | null;
   }>,
 ): RegistrationInboxCounts {
   const counts = emptyRegistrationInboxCounts();
@@ -42,6 +44,7 @@ export function countRegistrationInboxFilters(
       intakeState: parseRegistrationIntakeState(row.intake_state),
       snapshotTotal: snapshotTotalFromUnknown(row.fee_snapshot),
       chargesEnrollmentFee: row.chargesEnrollmentFee,
+      bundleSummary: bundleSummaryFromSnapshot(row.fee_snapshot),
       feeCaptured: row.fee_captured === true,
       enrollmentFeeMailSentAt:
         typeof row.enrollment_fee_mail_sent_at === "string" ? row.enrollment_fee_mail_sent_at : null,

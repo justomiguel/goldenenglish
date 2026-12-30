@@ -216,4 +216,25 @@ describe("proposeRegistrationScheduleCore", () => {
     expect(result).toEqual({ ok: false, code: "section_cohort_mismatch" });
     expect(admin.updated.values).toBeUndefined();
   });
+
+  it("refuses a single-section offer on a bundle lead", async () => {
+    const admin = mockAdmin({
+      row: lead({
+        fee_snapshot: {
+          total: 80,
+          currency: "CLP",
+          bundle: { kind: "bundle", status: "priced", year: 2027, month: 1, lines: [], classDate: null },
+        },
+      }),
+    });
+    const result = await proposeRegistrationScheduleCore({
+      admin,
+      locale: "en",
+      dict: dictEn,
+      registrationId: REG_ID,
+      sectionId: NEW_SEC,
+    });
+    expect(result).toEqual({ ok: false, code: "bundle_not_available" });
+    expect(admin.updated.values).toBeUndefined();
+  });
 });

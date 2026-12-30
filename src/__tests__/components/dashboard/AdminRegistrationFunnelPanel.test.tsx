@@ -59,6 +59,46 @@ const revertEnrolled = vi.hoisted(() => vi.fn());
 vi.mock("@/app/[locale]/dashboard/admin/registrations/revertEnrolledRegistrationAction", () => ({
   revertEnrolledRegistrationAction: (...args: unknown[]) => revertEnrolled(...args),
 }));
+vi.mock("@/hooks/useAdminRegistrationBundleQuote", () => ({
+  useAdminRegistrationBundleQuote: () => ({
+    detail: {
+      summary: {
+        kind: "bundle",
+        status: "needs_review",
+        monthlyTotal: 0,
+        amountDue: 0,
+        currency: "CLP",
+        reasons: ["tier_missing"],
+        notes: null,
+        sectionIds: ["sec-1"],
+        lines: [{ sectionId: "sec-1", sectionName: "A1", amount: 0, state: "needs_review" }],
+        agreedTotal: null,
+        capturedAt: null,
+        year: 2027,
+        month: 1,
+      },
+      sections: [{ id: "sec-1", name: "A1" }],
+      feeCaptured: false,
+      registrationStatus: "contacted",
+    },
+    errorCode: null,
+    busy: false,
+    agreedTotal: "",
+    setAgreedTotal: vi.fn(),
+    sectionIds: ["sec-1"],
+    setSectionIds: vi.fn(),
+    method: "cash",
+    setMethod: vi.fn(),
+    paidOn: "2026-12-30",
+    setPaidOn: vi.fn(),
+    saveAgreedTotal: vi.fn(),
+    saveSections: vi.fn(),
+    resendPayLink: vi.fn(),
+    recordPayment: vi.fn(),
+    confirmEnrollment: vi.fn(),
+    revertCapture: vi.fn(),
+  }),
+}));
 
 // REGRESSION CHECK: The actions popup keeps one header close, a contact hint only on pre-enrolled, and Edit plus Delete on one colored row.
 const labels = dictEn.admin.registrations;
@@ -484,5 +524,47 @@ describe("AdminRegistrationFunnelPanel", () => {
     await user.click(screen.getByRole("button", { name: labels.matricula.saveSection }));
     await user.click(await screen.findByRole("button", { name: labels.moveCarry.confirm }));
     expect(await screen.findByText(/mystery_move/)).toBeInTheDocument();
+  });
+
+  // REGRESSION CHECK: A bundle lead uses the quote block and hides the legacy fee and assign controls.
+  it("shows the quote block and hides legacy fee controls on a bundle lead", () => {
+    render(
+      <AdminRegistrationFunnelPanel
+        locale="en"
+        row={row({
+          status: "contacted",
+          bundleSummary: {
+            kind: "bundle",
+            status: "needs_review",
+            monthlyTotal: 0,
+            amountDue: 0,
+            currency: "CLP",
+            reasons: ["tier_missing"],
+            notes: null,
+            sectionIds: ["sec-1"],
+            lines: [],
+            agreedTotal: null,
+            capturedAt: null,
+            year: 2027,
+            month: 1,
+          },
+        })}
+        labels={labels}
+        busy={false}
+        sections={[{ id: "sec-1", label: "A1" }]}
+        contact={{ isMinor: false, student: null, tutor: null }}
+        onStartEnrollmentFee={vi.fn()}
+        onMarkContacted={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+        onClose={vi.fn()}
+        onWork={quietWork}
+        bundlePricing={dictEn.bundlePricing}
+      />,
+    );
+    expect(screen.getByText(dictEn.bundlePricing.funnel.title)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: labels.matricula.sendMail })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: labels.matricula.markInPerson })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(labels.matricula.assignSection)).not.toBeInTheDocument();
   });
 });

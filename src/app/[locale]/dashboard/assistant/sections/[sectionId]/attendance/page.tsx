@@ -9,6 +9,7 @@ import { resolveStaffAssistantPortal } from "@/lib/dashboard/resolveStaffAssista
 import { SectionAttendancePageBody } from "@/components/organisms/SectionAttendancePageBody";
 import { loadTrialVisitorsForSection } from "@/lib/register/loadTrialVisitorsForSection";
 import type { TeacherAttendanceScope } from "@/components/molecules/TeacherAttendanceScopeLinks";
+import { loadPlanCohortDropIns } from "@/lib/billing/bundlePricing/server/loadPlanCohortDropIns";
 
 interface PageProps {
   params: Promise<{ locale: string; sectionId: string }>;
@@ -66,6 +67,9 @@ export default async function AssistantSectionAttendancePage({ params, searchPar
     loadTrialVisitorsForSection(supabase, sectionId),
   ]);
 
+  const dropInBookings = await loadPlanCohortDropIns(sectionId, prep.matrix?.classDays);
+  const { dropIn, shared, errors } = dict.bundlePricing;
+  const dropInCopy = { dropIn, shared, errors };
   const assistantBase = `/${locale}/dashboard/assistant`;
   const buildScopeHref = (s: TeacherAttendanceScope) => {
     const base = `${assistantBase}/sections/${sectionId}/attendance`;
@@ -84,6 +88,8 @@ export default async function AssistantSectionAttendancePage({ params, searchPar
       backLabel={dAssist.backToAssistantHome}
       buildScopeHref={buildScopeHref}
       trialVisitors={trialVisitors}
+      dropInBookings={dropInBookings}
+      dropInCopy={dropInCopy}
     />
   );
 }

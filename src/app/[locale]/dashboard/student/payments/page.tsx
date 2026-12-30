@@ -5,6 +5,8 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getProfilePermissions } from "@/lib/profile/getProfilePermissions";
 import { formatProfileNameSurnameFirst } from "@/lib/profile/formatProfileDisplayName";
 import { ParentPaymentsEntry } from "@/components/parent/ParentPaymentsEntry";
+import { BundleMonthLabelsProvider } from "@/components/billing/BundleMonthLabels";
+import { bundleMonthLabelsFromDict } from "@/lib/billing/bundleMonthLabelsFromDict";
 import { BillingPortalScreen } from "@/components/billing/BillingPortalScreen";
 import { loadStudentSelfPaymentsPagePayload } from "@/lib/billing/loadStudentSelfPaymentsPagePayload";
 import {
@@ -60,6 +62,7 @@ export default async function StudentPaymentsPage({ params }: PageProps) {
   );
 
   return (
+    <BundleMonthLabelsProvider labels={bundleMonthLabelsFromDict(dict)}>
     <Suspense fallback={<div className="h-32 animate-pulse rounded bg-[var(--color-muted)]" aria-hidden />}>
       <ParentPaymentsEntry
         locale={locale as Locale}
@@ -90,5 +93,6 @@ export default async function StudentPaymentsPage({ params }: PageProps) {
         bankTransferInstructions={payload.bankTransferInstructions}
       />
     </Suspense>
+    </BundleMonthLabelsProvider>
   );
 }

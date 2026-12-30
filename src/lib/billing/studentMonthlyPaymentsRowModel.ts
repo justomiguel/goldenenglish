@@ -33,6 +33,8 @@ export interface BuildStudentMonthlyPaymentsRowInput {
   scholarship: ScholarshipRows;
   todayYear: number;
   todayMonth: number;
+  /** Year of the cells when it differs from `todayYear`. No cell is then the current month. */
+  viewYear?: number;
   /** ISO date (YYYY-MM-DD). Inicio operativo de la sección. */
   sectionStartsOn: string;
   /** ISO date (YYYY-MM-DD). Fin operativo de la sección. */

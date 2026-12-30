@@ -14,7 +14,7 @@ function hasScholarshipReduction(cell: StudentMonthlyPaymentCell): boolean {
 
 /** Exempt with no scholarship. That month is not charged and stays out of the average. */
 function isPlainExemption(cell: StudentMonthlyPaymentCell): boolean {
-  return cell.status === "exempt" && !hasScholarshipReduction(cell);
+  return (cell.status === "exempt" || cell.status === "included" || cell.status === "needs-review") && !hasScholarshipReduction(cell);
 }
 
 function effectiveFullMonthAmount(cell: StudentMonthlyPaymentCell): number {

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { bundleFailureMessage } from "@/lib/billing/bundlePricing/bundleFailureMessage";
 import { getLegalAgeMajorityFromSystem } from "@/lib/brand/legalAge";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -18,8 +19,11 @@ import { resolvePublicRegistrationSections } from "@/lib/register/resolvePublicR
 import { resolveExistingStudentByDni } from "@/lib/register/resolveExistingStudentByDni";
 import { resolveAndStampTenantExtras } from "@/lib/register/packs/resolveAndStampTenantExtras";
 import {
+  insertPublicRegistration,
   notifyPublicRegistrationReceived,
+  publicRegistrationSuccess,
   quotePublicRegistrationFee,
+  rejectBundleTrial,
 } from "@/lib/register/completePublicRegistrationSubmit";
 import { completeTrialRegistrationSubmit } from "@/lib/register/completeTrialRegistrationSubmit";
 import { privacyAcceptanceStamp } from "@/lib/privacy/privacyAcceptanceStamp";
@@ -50,8 +54,12 @@ export async function submitPublicRegistration(
   const supabase = await createClient();
 
   const sections = await resolvePublicRegistrationSections(supabase, d, {
-    invalid: reg.invalidSectionOption,
-    validation: reg.validationError,
+    invalid: d.bundle
+      ? bundleFailureMessage("bundle_section_unavailable", dict.bundlePricing.errors)
+      : reg.invalidSectionOption,
+    validation: d.bundle
+      ? bundleFailureMessage("bundle_section_unavailable", dict.bundlePricing.errors)
+      : reg.validationError,
   });
   if (!sections.ok) return sections;
   const { sectionLabelForRow, preferredSectionId, additionalSectionIds } = sections;
@@ -90,7 +98,10 @@ export async function submitPublicRegistration(
     return { ok: false, message: reg.validationError };
   }
 
+  const sectionIds = [preferredSectionId, ...additionalSectionIds].filter((id): id is string => Boolean(id));
   if (d.intent === "trial") {
+    const blocked = await rejectBundleTrial(await createAdminClient(), sectionIds, { locale, dict, form: d.bundle });
+    if (blocked) return blocked;
     const trial = await completeTrialRegistrationSubmit({
       locale, dict, supabase, admin: await createAdminClient(), parsed: d,
       identity, extras: stamped.extras, age, legal,
@@ -102,14 +113,14 @@ export async function submitPublicRegistration(
   const quote = await quotePublicRegistrationFee({
     supabase,
     admin: await createAdminClient(),
-    sectionIds: [preferredSectionId, ...additionalSectionIds].filter(
-      (id): id is string => Boolean(id),
-    ),
+    sectionIds,
     nowIso: new Date().toISOString(),
     dni: d.dni,
+    bundle: { locale, dict, form: d.bundle, studentId: existingStudent ? identity.studentId : null,
+      requestedIds: [d.preferred_section_id, ...(d.additional_section_ids ?? [])] },
   });
   if (!quote.ok) {
-    return { ok: false, message: reg.sectionFilledUp };
+    return { ok: false, message: quote.message ?? reg.sectionFilledUp, code: quote.code };
   }
 
   const maxMinorEmailAttempts = 16;
@@ -150,7 +161,7 @@ export async function submitPublicRegistration(
       };
     }
 
-    const { error } = await supabase.from("registrations").insert({
+    const { error, failure } = await insertPublicRegistration(supabase, quote.bundle, {
       first_name: d.first_name,
       last_name: d.last_name,
       dni: d.dni,
@@ -190,9 +201,11 @@ export async function submitPublicRegistration(
         snapshotTotal: quote.fields.fee_snapshot.total,
         snapshotCurrency: quote.fields.fee_snapshot.currency,
         feeSnapshot: quote.fields.fee_snapshot,
+        bundle: quote.bundle,
       });
-      return { ok: true };
+      return publicRegistrationSuccess(quote.bundle, quote.fields.pay_token);
     }
+    if (failure) return failure;
 
     const isUniqueViolation = error.code === "23505";
     if (age < legal && isUniqueViolation && attempt < maxAttempts - 1) {

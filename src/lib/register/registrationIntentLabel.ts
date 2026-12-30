@@ -1,6 +1,8 @@
 export function registrationIntentLabel(
-  labels: { intentReserve: string; intentTrial: string },
-  intent?: "reserve" | "trial",
+  labels: { intentReserve: string; intentTrial: string; intentDropIn?: string },
+  intent?: "reserve" | "trial" | "drop_in",
 ): string {
-  return intent === "trial" ? labels.intentTrial : labels.intentReserve;
+  if (intent === "trial") return labels.intentTrial;
+  if (intent === "drop_in") return labels.intentDropIn ?? labels.intentReserve;
+  return labels.intentReserve;
 }

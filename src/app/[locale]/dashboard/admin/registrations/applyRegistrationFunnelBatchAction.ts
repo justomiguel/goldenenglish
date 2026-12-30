@@ -20,6 +20,7 @@ import {
   parseRegistrationIntakeState,
   snapshotTotalFromUnknown,
 } from "@/lib/register/registrationIntake";
+import { bundleSummaryFromSnapshot } from "@/lib/register/registrationBundleSummary";
 import { revalidateRegistrationInbox } from "@/lib/register/registrationIntakeActionSupport";
 import { requestedRegistrationSectionIds } from "@/lib/register/requestedRegistrationSectionIds";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -52,6 +53,7 @@ function funnelRow(row: Record<string, unknown>, charging: ReadonlySet<string>):
     snapshotTotal: snapshotTotalFromUnknown(row.fee_snapshot),
     chargesEnrollmentFee: sectionIds.some((id) => charging.has(id)),
     feeCaptured: row.fee_captured === true,
+    bundleSummary: bundleSummaryFromSnapshot(row.fee_snapshot),
     enrollmentFeeMailSentAt:
       row.enrollment_fee_mail_sent_at == null ? null : String(row.enrollment_fee_mail_sent_at),
     acceptedStudentId: row.accepted_student_id == null ? null : String(row.accepted_student_id),

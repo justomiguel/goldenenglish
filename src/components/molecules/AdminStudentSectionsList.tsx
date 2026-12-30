@@ -8,7 +8,7 @@ import type {
   AdminStudentCurrentCohortSectionOption,
   AdminStudentSectionStaff,
 } from "@/lib/dashboard/loadAdminStudentCurrentCohortAssignment";
-import { adminAcademicSectionHref } from "@/lib/dashboard/loadAdminStudentDirectoryExtras";
+import { adminAcademicSectionHref } from "@/lib/dashboard/adminAcademicSectionHref";
 import { AdminUserNameLink } from "@/components/molecules/AdminUserNameLink";
 
 type UserLabels = Dictionary["admin"]["users"];

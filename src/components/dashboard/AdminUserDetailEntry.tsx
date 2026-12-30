@@ -10,6 +10,7 @@ import { AdminUserDetailDesktop } from "@/components/desktop/organisms/AdminUser
 import { AdminUserDetailPwa } from "@/components/pwa/organisms/AdminUserDetailPwa";
 import type { StudentCareNotes } from "@/lib/students/care/loadStudentCareNotes";
 import type { AcademicProfileCardField } from "@/lib/academic-profile/academicProfileCard";
+import type { ReactNode } from "react";
 
 type UserLabels = Dictionary["admin"]["users"];
 type BillingLabels = Dictionary["admin"]["billing"];
@@ -23,6 +24,7 @@ export interface AdminUserDetailEntryProps {
   fileUploadProgress: FileUploadProgressLabels;
   care?: StudentCareNotes | null;
   academicFields?: AcademicProfileCardField[];
+  agreement?: ReactNode;
 }
 
 export function AdminUserDetailEntry({
@@ -34,6 +36,7 @@ export function AdminUserDetailEntry({
   fileUploadProgress,
   care = null,
   academicFields = [],
+  agreement = null,
 }: AdminUserDetailEntryProps) {
   const surface = useAppSurface();
 
@@ -48,6 +51,7 @@ export function AdminUserDetailEntry({
         fileUploadProgress={fileUploadProgress}
         care={care}
         academicFields={academicFields}
+        agreement={agreement}
       />
     );
   }
@@ -63,6 +67,7 @@ export function AdminUserDetailEntry({
       fileUploadProgress={fileUploadProgress}
       care={care}
       academicFields={academicFields}
+      agreement={agreement}
     />
   );
 }

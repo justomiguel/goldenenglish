@@ -6,6 +6,9 @@ import { loadAdminUserDetail } from "@/lib/dashboard/loadAdminUserDetail";
 import { loadAdminStudentBillingTabData } from "@/lib/dashboard/loadAdminStudentBillingTabData";
 import { createClient } from "@/lib/supabase/server";
 import { AdminUserDetailEntry } from "@/components/dashboard/AdminUserDetailEntry";
+import { StudentBundleAgreementBlock } from "@/components/dashboard/StudentBundleAgreementBlock";
+import { BundleMonthLabelsProvider } from "@/components/billing/BundleMonthLabels";
+import { bundleMonthLabelsFromDict } from "@/lib/billing/bundleMonthLabelsFromDict";
 import { loadStudentCareNotes } from "@/lib/students/care/loadStudentCareNotes";
 import type { Locale } from "@/types/i18n";
 import { formatProfileNameSurnameFirst } from "@/lib/profile/formatProfileDisplayName";
@@ -70,6 +73,7 @@ export default async function AdminUserDetailPage({ params }: PageProps) {
     : [];
 
   return (
+    <BundleMonthLabelsProvider labels={bundleMonthLabelsFromDict(dict)}>
     <AdminUserDetailEntry
       locale={locale as Locale}
       labels={dict.admin.users}
@@ -79,6 +83,12 @@ export default async function AdminUserDetailPage({ params }: PageProps) {
       fileUploadProgress={dict.common.fileUpload}
       care={care}
       academicFields={academicFields}
+      agreement={
+        detail.role === "student" ? (
+          <StudentBundleAgreementBlock locale={locale} studentId={userId} />
+        ) : null
+      }
     />
+    </BundleMonthLabelsProvider>
   );
 }

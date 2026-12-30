@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { Button } from "@/components/atoms/Button";
 import type { Dictionary } from "@/types/i18n";
 import { loadAdminCohortCollectionsOverview } from "@/lib/billing/loadAdminCohortCollectionsOverview";
+import { resolveCollectionsViewPeriod } from "@/lib/billing/resolveCollectionsViewPeriod";
 import { CohortCollectionsOverviewBoard } from "@/components/dashboard/admin/finance/CohortCollectionsOverviewBoard";
 import { SectionCollectionsKpisCard } from "@/components/dashboard/admin/finance/SectionCollectionsKpisCard";
 
@@ -25,13 +26,6 @@ function pickCohort(
   const current = cohorts.find((c) => c.is_current);
   if (current) return current;
   return cohorts.find((c) => c.archived_at == null) ?? cohorts[0]!;
-}
-
-function parseYear(input: string | undefined, fallback: number): number {
-  if (!input) return fallback;
-  const n = Number.parseInt(input, 10);
-  if (!Number.isFinite(n) || n < 2000 || n > 2100) return fallback;
-  return n;
 }
 
 export interface FinanceCollectionsPanelProps {
@@ -59,15 +53,17 @@ export async function FinanceCollectionsPanel({
   const cohorts = (cohortRows ?? []) as CohortLite[];
   const cohort = pickCohort(cohorts, searchParams.cohort);
 
-  const today = new Date();
-  const todayYear = today.getFullYear();
-  const todayMonth = today.getMonth() + 1;
-  const year = parseYear(searchParams.year, todayYear);
+  const period = await resolveCollectionsViewPeriod({
+    supabase,
+    explicitYear: searchParams.year,
+    cohortId: cohort?.id ?? null,
+  });
+  const year = period.year;
 
   const overview = cohort
     ? await loadAdminCohortCollectionsOverview(supabase, cohort.id, {
         todayYear: year,
-        todayMonth: year === todayYear ? todayMonth : 12,
+        todayMonth: period.todayMonth,
       })
     : null;
 

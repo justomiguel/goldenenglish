@@ -3,6 +3,7 @@
  * Display labels may come from dictionaries; keys stay ASCII.
  */
 export const AnalyticsEntity = {
+  bundleRegistrationPaid: "bundle_registration_paid",
   sessionStart: "session:start",
   pageViewPrefix: "route:",
   payments: "section:payments",

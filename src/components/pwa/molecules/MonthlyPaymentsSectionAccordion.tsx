@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
+import { BundleSectionNote } from "@/components/billing/BundleSectionNote";
 import { StudentMonthlyPaymentCell } from "@/components/student/StudentMonthlyPaymentCell";
 import { StudentMonthlyEnrollmentFeeCell } from "@/components/pwa/molecules/StudentMonthlyEnrollmentFeeCell";
 import { StudentMonthlyPaymentFocus } from "@/components/student/StudentMonthlyPaymentFocus";
@@ -83,6 +84,7 @@ export function MonthlyPaymentsSectionAccordion({
               {row.cohortName}
             </span>
           ) : null}
+          <BundleSectionNote row={row} />
           {sectionSettled ? (
             <span className="mt-1 block text-xs font-medium text-[var(--color-success)]">
               {gridLegendLabels.sectionSettled}

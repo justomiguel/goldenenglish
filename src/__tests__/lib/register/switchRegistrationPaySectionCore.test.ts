@@ -193,4 +193,22 @@ describe("switchRegistrationPaySectionCore", () => {
       proposed_section_id: null,
     });
   });
+
+  it("refuses a single-section switch on a bundle lead", async () => {
+    const result = await switchRegistrationPaySectionCore({
+      admin: mockAdmin({
+        row: lead({
+          fee_snapshot: {
+            total: 80,
+            currency: "CLP",
+            bundle: { kind: "bundle", status: "priced", year: 2027, month: 1, lines: [], classDate: null },
+          },
+        }),
+      }),
+      payToken: "tok",
+      sectionId: NEW_SEC,
+      nowIso: "2026-08-28T12:00:00.000Z",
+    });
+    expect(result).toEqual({ ok: false, code: "bundle_not_available" });
+  });
 });

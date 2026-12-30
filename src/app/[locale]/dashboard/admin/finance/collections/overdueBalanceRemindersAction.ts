@@ -6,6 +6,7 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { createClient } from "@/lib/supabase/server";
 import { resolveIsAdminSession } from "@/lib/auth/resolveIsAdminSession";
 import { loadAdminSectionCollectionsView } from "@/lib/billing/loadAdminSectionCollectionsView";
+import { resolveCollectionsViewPeriod } from "@/lib/billing/resolveCollectionsViewPeriod";
 import { notifyOverdueBalance } from "@/lib/email/billingPaymentEmails";
 import { recordSystemAudit } from "@/lib/analytics/server/recordSystemAudit";
 import type { SectionCollectionsStudentRow } from "@/types/sectionCollections";
@@ -50,10 +51,14 @@ export async function sendOverdueBalanceRemindersAction(
   const isAdmin = await resolveIsAdminSession(supabase, user.id);
   if (!isAdmin) return { ok: false, message: errs.forbidden };
 
-  const todayMonth = year === new Date().getFullYear() ? new Date().getMonth() + 1 : 12;
+  const period = await resolveCollectionsViewPeriod({
+    supabase,
+    explicitYear: String(year),
+    sectionId,
+  });
   const view = await loadAdminSectionCollectionsView(supabase, sectionId, {
-    todayYear: year,
-    todayMonth,
+    todayYear: period.year,
+    todayMonth: period.todayMonth,
   });
   if (!view) return { ok: false, message: errs.invalidId };
 

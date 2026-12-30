@@ -5,10 +5,21 @@ import {
 } from "@/lib/register/loadRegistrationPayLeadByToken";
 import { requestedSectionsHaveOpenSeats } from "@/lib/register/requestedSectionsHaveOpenSeats";
 import { logSupabaseClientError } from "@/lib/logging/serverActionLog";
+import { readBundleMarker } from "@/lib/billing/bundlePricing/bundleRows";
+import { touchesBundleCohort } from "@/lib/billing/bundlePricing/server/findBundleRegistration";
+import type { BundleErrorCode } from "@/lib/billing/bundlePricing/bundleErrorCode";
 
 export type SwitchRegistrationPaySectionResult =
   | { ok: true; needsAccept: boolean; intakeState: string; registrationId: string }
-  | { ok: false; code: "not_found" | "enrolled" | "section_full" | "update_failed" };
+  | {
+      ok: false;
+      code:
+        | "not_found"
+        | "enrolled"
+        | "section_full"
+        | "update_failed"
+        | BundleErrorCode;
+    };
 
 export async function switchRegistrationPaySectionCore(input: {
   admin: SupabaseClient;
@@ -19,9 +30,19 @@ export async function switchRegistrationPaySectionCore(input: {
   const lead = await loadRegistrationPayLeadByToken(input.admin, input.payToken);
   if (!lead) return { ok: false, code: "not_found" };
   if (lead.status === "enrolled") return { ok: false, code: "enrolled" };
+  if (readBundleMarker(lead.feeSnapshot)) return { ok: false, code: "bundle_not_available" };
 
   const sectionId = input.sectionId.trim();
   if (!sectionId) return { ok: false, code: "section_full" };
+
+  const nextIds = [sectionId, ...lead.additionalSectionIds.filter((id) => id !== sectionId)];
+  try {
+    if (await touchesBundleCohort(input.admin, nextIds)) {
+      return { ok: false, code: "bundle_not_available" };
+    }
+  } catch {
+    /* A missing plan keeps the legacy switch. */
+  }
 
   const open = await requestedSectionsHaveOpenSeats(input.admin, [sectionId]);
   if (!open) {

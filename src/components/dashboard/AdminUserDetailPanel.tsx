@@ -8,6 +8,7 @@ import type { AdminStudentBillingTabData } from "@/types/adminStudentBilling";
 import { AdminUserProfileFicha } from "@/components/molecules/AdminUserProfileFicha";
 import type { StudentCareNotes } from "@/lib/students/care/loadStudentCareNotes";
 import type { AcademicProfileCardField } from "@/lib/academic-profile/academicProfileCard";
+import type { ReactNode } from "react";
 
 type UserLabels = Dictionary["admin"]["users"];
 type BillingLabels = Dictionary["admin"]["billing"];
@@ -21,6 +22,7 @@ export interface AdminUserDetailPanelProps {
   fileUploadProgress: FileUploadProgressLabels;
   care?: StudentCareNotes | null;
   academicFields?: AcademicProfileCardField[];
+  agreement?: ReactNode;
 }
 
 export function AdminUserDetailPanel({
@@ -32,6 +34,7 @@ export function AdminUserDetailPanel({
   fileUploadProgress,
   care = null,
   academicFields = [],
+  agreement = null,
 }: AdminUserDetailPanelProps) {
   return (
     <AdminUserProfileFicha
@@ -43,6 +46,7 @@ export function AdminUserDetailPanel({
       fileUploadProgress={fileUploadProgress}
       care={care}
       academicFields={academicFields}
+      agreement={agreement}
     />
   );
 }

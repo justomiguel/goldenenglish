@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Pencil, Trash2, Undo2, UserPlus } from "lucide-react";
+import { UserPlus } from "lucide-react";
 import { Button } from "@/components/atoms/Button";
+import { AdminRegistrationBundleQuoteBlock } from "@/components/dashboard/AdminRegistrationBundleQuoteBlock";
 import { AdminRegistrationContactChoice } from "@/components/dashboard/AdminRegistrationContactChoice";
+import { AdminRegistrationFunnelFooter } from "@/components/dashboard/AdminRegistrationFunnelFooter";
 import { AdminRegistrationLaterScene } from "@/components/dashboard/AdminRegistrationLaterScene";
 import { AdminRegistrationPersonCard } from "@/components/dashboard/AdminRegistrationPersonCard";
 import { AdminRegistrationStepBlock } from "@/components/dashboard/AdminRegistrationStepBlock";
@@ -18,10 +20,9 @@ import { revertRegistrationFunnelStageAction } from "@/app/[locale]/dashboard/ad
 import type { JoinBillingDisposition } from "@/lib/billing/joinBillingDispositionSchema";
 import { registrationFunnelRevert } from "@/lib/register/registrationFunnelRevert";
 import { registrationFunnelStage } from "@/lib/register/registrationFunnelStage";
-import {
-  registrationMatriculaFailureMessage,
-  registrationMatriculaLines,
-} from "@/lib/register/registrationMatriculaAlta";
+import { registrationIsBundleLead } from "@/lib/register/registrationBundleSummary";
+import { bundleAwareFailureMessage } from "@/lib/register/bundleAwareFailureMessage";
+import { registrationMatriculaLines } from "@/lib/register/registrationMatriculaAlta";
 import { registrationTelHref } from "@/lib/register/registrationTelHref";
 import type { RegistrationWorkTask } from "@/hooks/useMarkContactedWithLoader";
 import type { RegistrationContactView } from "@/lib/register/resolveRegistrationContact";
@@ -31,7 +32,7 @@ import type { Dictionary } from "@/types/i18n";
 type Labels = Dictionary["admin"]["registrations"];
 
 export function AdminRegistrationFunnelPanel({
-  locale, row, labels, busy, sections, contact, onStartEnrollmentFee, onMarkContacted, onEdit, onDelete, onClose,   onWork, selectedCohortId, cycleStartsOn, cycleEndsOn,
+  locale, row, labels, busy, sections, contact, onStartEnrollmentFee, onMarkContacted, onEdit, onDelete, onClose, onWork, selectedCohortId, cycleStartsOn, cycleEndsOn, bundlePricing,
 }: {
   locale: string;
   row: AdminRegistrationRow;
@@ -48,12 +49,14 @@ export function AdminRegistrationFunnelPanel({
   selectedCohortId?: string;
   cycleStartsOn?: string | null;
   cycleEndsOn?: string | null;
+  bundlePricing?: Dictionary["bundlePricing"];
 }) {
   const router = useRouter();
   const stage = row.status === "enrolled"
     ? "enrolled_in_section"
     : (registrationFunnelStage(row) ?? "registered");
-  const sectionStage = stage === "paid_without_section" || stage === "awaiting_section";
+  const bundleLead = registrationIsBundleLead(row);
+  const sectionStage = (stage === "paid_without_section" || stage === "awaiting_section") && !bundleLead;
   const paymentStage = stage === "contacted" || stage === "awaiting_payment";
   const [sectionId, setSectionId] = useState("");
   const [disposition, setDisposition] = useState<JoinBillingDisposition | null>(null);
@@ -92,7 +95,7 @@ export function AdminRegistrationFunnelPanel({
     onWork(async () => {
       const result = await task();
       if (!result.ok) {
-        return registrationMatriculaFailureMessage(result.code, labels.matricula.errors, labels.matricula.unknownError);
+        return bundleAwareFailureMessage(result.code, labels.matricula.errors, labels.matricula.unknownError, bundlePricing?.errors);
       }
       router.refresh();
       onClose();
@@ -104,7 +107,7 @@ export function AdminRegistrationFunnelPanel({
     onWork(async () => {
       const result = await revertRegistrationFunnelStageAction({ locale, registrationId: row.id });
       if (!result.ok) {
-        return registrationMatriculaFailureMessage(result.code, labels.funnel.errors, labels.funnel.unknownError);
+        return bundleAwareFailureMessage(result.code, labels.funnel.errors, labels.funnel.unknownError, bundlePricing?.errors);
       }
       router.refresh();
       onClose();
@@ -127,10 +130,10 @@ export function AdminRegistrationFunnelPanel({
         onClose={onClose}
         onWork={onWork}
         contact={contact}
+        bundlePricing={bundlePricing}
       />
     );
   }
-  const ghostClass = "min-h-11 justify-start";
   const commitClass = "min-h-11 w-full justify-start";
   const markPaid = () => void run(() => markRegistrationPaidInPersonAction({ locale, registrationId: row.id }));
   return (
@@ -153,7 +156,7 @@ export function AdminRegistrationFunnelPanel({
           ) : null}
         </div>
       ) : null}
-      {stage !== "registered" ? (
+      {stage !== "registered" && !bundleLead ? (
         <AdminRegistrationLaterScene
           stage={stage}
           rowId={row.id}
@@ -172,6 +175,9 @@ export function AdminRegistrationFunnelPanel({
           showReceipt={stage === "awaiting_payment" && Boolean(row.enrollmentFeeReceiptPath)}
           onApproveReceipt={() => void run(() => approveRegistrationReceiptAction({ locale, registrationId: row.id, joinDisposition: { kind: "behind" } }))}
         />
+      ) : null}
+      {bundleLead && bundlePricing ? (
+        <AdminRegistrationBundleQuoteBlock locale={locale} registrationId={row.id} copy={bundlePricing} disabled={disabled} />
       ) : null}
       {stage === "registered" ? (
         <h3 className="text-sm font-medium text-[var(--color-foreground)]">{labels.funnel.afterTalk}</h3>
@@ -198,34 +204,26 @@ export function AdminRegistrationFunnelPanel({
             {labels.matricula.saveSection}
           </Button>
         ) : null}
-        {stage === "contacted" ? (
+        {stage === "contacted" && !bundleLead ? (
           <p className="text-sm font-medium text-[var(--color-foreground)]">{labels.funnel.feeAfter}</p>
         ) : null}
-        {stage === "awaiting_payment" ? (
+        {stage === "awaiting_payment" && !bundleLead ? (
           <p className="text-sm font-medium text-[var(--color-foreground)]">{labels.funnel.payAfter}</p>
         ) : null}
       </AdminRegistrationStepBlock>
-      {paymentStage ? lines.filter((line) => line !== "approved_without_section").map((line) => (
+      {paymentStage && !bundleLead ? lines.filter((line) => line !== "approved_without_section").map((line) => (
         <p key={line} className="text-sm text-[var(--color-foreground)]">{lineText[line]}</p>
       )) : null}
-      <div className="flex flex-col gap-2 border-t border-[var(--color-border)] pt-3">
-        <div className="flex flex-row gap-2">
-          <Button type="button" variant="primary" className="min-h-11 flex-1" disabled={disabled} onClick={() => { onClose(); onEdit(row); }}>
-            <Pencil className="h-4 w-4" aria-hidden />
-            {labels.editTitle}
-          </Button>
-          <Button type="button" variant="destructive" className="min-h-11 flex-1" disabled={disabled} onClick={() => { onClose(); onDelete(row); }}>
-            <Trash2 className="h-4 w-4" aria-hidden />
-            {labels.delete}
-          </Button>
-        </div>
-        {stage !== "registered" ? (
-          <Button type="button" variant="ghost" className={ghostClass} disabled={disabled} onClick={() => setConfirmBack(true)}>
-            <Undo2 className="h-4 w-4" aria-hidden />
-            {labels.funnel.back}
-          </Button>
-        ) : null}
-      </div>
+      <AdminRegistrationFunnelFooter
+        labels={labels}
+        disabled={disabled}
+        row={row}
+        showBack={stage !== "registered" && !(bundleLead && stage === "paid_without_section")}
+        onEdit={onEdit}
+        onDelete={onDelete}
+        onClose={onClose}
+        onBack={() => setConfirmBack(true)}
+      />
       <ConfirmActionModal
         open={confirmBack}
         onOpenChange={setConfirmBack}

@@ -13,6 +13,11 @@ import {
 } from "@/lib/register/registrationIntakeActionSupport";
 import { snapshotTotalFromUnknown } from "@/lib/register/registrationIntake";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { readBundleMarker } from "@/lib/billing/bundlePricing/bundleRows";
+import {
+  applyBundleStaffPayment,
+  isLegacyBundleStaffPayment,
+} from "@/lib/register/applyBundleStaffPayment";
 
 export async function markRegistrationPaidInPersonAction(input: {
   locale: string;
@@ -25,6 +30,22 @@ export async function markRegistrationPaidInPersonAction(input: {
   if (!lead) return { ok: false, code: "not_found" };
   if (lead.fee_captured === true) return { ok: false, code: "already_paid" };
   if (String(lead.status) === "enrolled") return { ok: false, code: "already_enrolled" };
+  if (readBundleMarker(lead.fee_snapshot)) {
+    const paid = await applyBundleStaffPayment({
+      admin,
+      registrationId: input.registrationId,
+      locale: input.locale,
+      snapshot: lead.fee_snapshot,
+      method: "cash",
+      paidOn: todayIsoDate(),
+      actorId: auth.userId,
+    });
+    if (!isLegacyBundleStaffPayment(paid)) {
+      if (!paid.ok) return paid;
+      revalidateRegistrationInbox(input.locale);
+      return { ok: true };
+    }
+  }
 
   const live = await loadRegistrationCashMatriculaAmounts(admin, lead.preferred_section_id);
   const amount = registrationMatriculaAmount({
@@ -62,7 +83,7 @@ export async function markRegistrationPaidInPersonAction(input: {
     feePayment: { method: "cash", amount, paidOn },
     actorId: auth.userId,
   });
-  if (!accepted.ok) return { ok: false, code: "accept_failed" };
+  if (!accepted.ok) return { ok: false, code: accepted.code ?? "accept_failed" };
   revalidateRegistrationInbox(input.locale);
   return { ok: true };
 }

@@ -1,3 +1,4 @@
+import { bundlePricePendingFlag } from "@/lib/billing/bundlePricePending";
 import { periodIndex } from "@/lib/billing/scholarshipPeriod";
 import type { BillingInvoiceRow, BillingInvoiceStatus } from "@/types/billing";
 import type { StudentMonthlyPaymentsView } from "@/types/studentMonthlyPayments";
@@ -28,6 +29,7 @@ export interface FamilyPaymentChildSummary {
   financialAccessActive: boolean;
   subtotal: number;
   lines: FamilyPaymentLine[];
+  pricePending?: true;
 }
 
 export interface FamilyPaymentsSummary {
@@ -213,6 +215,7 @@ export function buildFamilyPaymentsSummary(
       financialAccessActive: child.financialAccessActive,
       subtotal,
       lines,
+      ...bundlePricePendingFlag(child.monthlyView.rows),
     };
   });
 

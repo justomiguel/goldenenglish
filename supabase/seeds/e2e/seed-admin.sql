@@ -201,6 +201,13 @@ BEGIN
   VALUES ('merch_enabled', 'true'::jsonb, now())
   ON CONFLICT (key) DO UPDATE SET value = 'true'::jsonb, updated_at = now();
 
+  -- An interrupted bundle pricing run can leave its plan behind.
+  DELETE FROM public.site_settings
+  WHERE key = 'registration_cohort_id'
+    AND value IN (SELECT to_jsonb(id::text) FROM public.academic_cohorts WHERE slug = 'e2e-bundle-cohort');
+  DELETE FROM public.cohort_bundle_price_plans
+  WHERE cohort_id IN (SELECT id FROM public.academic_cohorts WHERE slug = 'e2e-bundle-cohort');
+
   INSERT INTO public.academic_cohorts (name, slug, starts_on, ends_on, is_current)
   VALUES (
     'E2E Cohort',

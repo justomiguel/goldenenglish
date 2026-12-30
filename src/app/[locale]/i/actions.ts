@@ -20,7 +20,9 @@ import { parseRequestedSectionIds } from "@/lib/register/parseRequestedSectionId
 import { resolveExistingStudentByDni } from "@/lib/register/resolveExistingStudentByDni";
 import { resolveAndStampTenantExtras } from "@/lib/register/packs/resolveAndStampTenantExtras";
 import {
+  insertPublicRegistration,
   notifyPublicRegistrationReceived,
+  publicRegistrationSuccess,
   quotePublicRegistrationFee,
 } from "@/lib/register/completePublicRegistrationSubmit";
 import { privacyAcceptanceStamp } from "@/lib/privacy/privacyAcceptanceStamp";
@@ -73,10 +75,7 @@ export async function submitSectionLinkRegistration(
     return { ok: false, message: reg.sectionLink.unavailableClosed };
   }
 
-  const row = (Array.isArray(resolved) ? resolved[0] : resolved) as
-    | ResolvedRow
-    | null
-    | undefined;
+  const row = (Array.isArray(resolved) ? resolved[0] : resolved) as ResolvedRow | null | undefined;
   if (!row?.section_id) {
     return { ok: false, message: reg.sectionLink.unavailableClosed };
   }
@@ -103,9 +102,7 @@ export async function submitSectionLinkRegistration(
     lockedPreferredId: sectionId,
     allowUndecided: false,
   });
-  if (!parsedSections.ok) {
-    return { ok: false, message: reg.validationError };
-  }
+  if (!parsedSections.ok) return { ok: false, message: reg.validationError };
 
   const identity = await resolveExistingStudentByDni(await createAdminClient(), d.dni);
   if (identity.kind === "occupied") {
@@ -122,9 +119,7 @@ export async function submitSectionLinkRegistration(
     }
   }
 
-  const tenantDomain = !existingStudent && age < legal
-    ? await getRequestMailTenantDomain()
-    : null;
+  const tenantDomain = !existingStudent && age < legal ? await getRequestMailTenantDomain() : null;
   if (!existingStudent && age < legal && !tenantDomain) {
     return { ok: false, message: dict.actionErrors.register.mailTenantMissing };
   }
@@ -134,9 +129,7 @@ export async function submitSectionLinkRegistration(
     isMinor: age < legal,
     nowIso: new Date().toISOString(),
   });
-  if (!stamped.ok) {
-    return { ok: false, message: reg.validationError };
-  }
+  if (!stamped.ok) return { ok: false, message: reg.validationError };
 
   const quote = await quotePublicRegistrationFee({
     supabase,
@@ -144,9 +137,10 @@ export async function submitSectionLinkRegistration(
     sectionIds: [sectionId, ...parsedSections.additionalSectionIds],
     nowIso: new Date().toISOString(),
     dni: d.dni,
+    bundle: { locale, dict, requestedIds: extraCandidates, form: d.bundle, studentId: existingStudent ? identity.studentId : null },
   });
   if (!quote.ok) {
-    return { ok: false, message: reg.sectionFilledUp };
+    return { ok: false, message: quote.message ?? reg.sectionFilledUp, code: quote.code };
   }
 
   const maxMinorEmailAttempts = 16;
@@ -179,7 +173,7 @@ export async function submitSectionLinkRegistration(
       return { ok: false, message: reg.tutorEmailSameAsStudent };
     }
 
-    const { error } = await supabase.from("registrations").insert({
+    const { error, failure } = await insertPublicRegistration(supabase, quote.bundle, {
       first_name: d.first_name,
       last_name: d.last_name,
       dni: d.dni,
@@ -220,9 +214,11 @@ export async function submitSectionLinkRegistration(
         snapshotTotal: quote.fields.fee_snapshot.total,
         snapshotCurrency: quote.fields.fee_snapshot.currency,
         feeSnapshot: quote.fields.fee_snapshot,
+        bundle: quote.bundle,
       });
-      return { ok: true };
+      return publicRegistrationSuccess(quote.bundle, quote.fields.pay_token);
     }
+    if (failure) return failure;
 
     const isUniqueViolation = error.code === "23505";
     if (age < legal && isUniqueViolation && attempt < maxAttempts - 1) {

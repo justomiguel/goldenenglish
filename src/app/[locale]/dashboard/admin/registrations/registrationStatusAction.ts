@@ -14,6 +14,7 @@ import {
   REGISTRATION_PENDING_STATUSES,
   registrationIsActionable,
 } from "@/lib/register/registrationIsActionable";
+import { readBundleMarker } from "@/lib/billing/bundlePricing/bundleRows";
 import { snapshotTotalFromUnknown } from "@/lib/register/registrationIntake";
 import { requestedRegistrationSectionIds } from "@/lib/register/requestedRegistrationSectionIds";
 
@@ -111,6 +112,8 @@ async function promoteZeroFeeContact(
     .eq("id", registrationId)
     .maybeSingle();
   if (!data || !registrationIsActionable(String(data.status ?? ""))) return { ok: true };
+  // Staff confirm a bundle lead from its quote.
+  if (readBundleMarker(data.fee_snapshot)) return { ok: true };
   const sectionIds = requestedRegistrationSectionIds({
     preferred_section_id: data.preferred_section_id ? String(data.preferred_section_id) : null,
     additionalSectionIds: Array.isArray(data.additional_section_ids)

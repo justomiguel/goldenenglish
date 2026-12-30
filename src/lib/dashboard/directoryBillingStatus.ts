@@ -73,6 +73,8 @@ const MONTHLY_APPLICABLE_CELL_STATUSES = new Set([
   "pending",
   "rejected",
   "exempt",
+  "included",
+  "needs-review",
 ]);
 
 export function monthlyAppliesFromPaymentCells(

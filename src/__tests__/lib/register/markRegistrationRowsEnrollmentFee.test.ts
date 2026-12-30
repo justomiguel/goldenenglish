@@ -47,6 +47,32 @@ describe("markRegistrationRowsEnrollmentFee", () => {
     expect(rows[0]?.chargesEnrollmentFee).toBe(true);
   });
 
+  // REGRESSION CHECK: An unquoted or needs_review bundle lead charges even with total 0.
+  it("flags a bundle lead whose snapshot total is 0", () => {
+    const rows = markRegistrationRowsEnrollmentFee(
+      [
+        {
+          preferred_section_id: A,
+          additionalSectionIds: [],
+          snapshotTotal: 0,
+          feeSnapshot: {
+            total: 0,
+            bundle: {
+              kind: "bundle",
+              status: "needs_review",
+              year: 2027,
+              month: 1,
+              lines: [],
+              classDate: null,
+            },
+          },
+        },
+      ],
+      new Set(),
+    );
+    expect(rows[0]?.chargesEnrollmentFee).toBe(true);
+  });
+
   it("collects section ids whose effective enrollment fee is above zero", async () => {
     const inFn = vi.fn().mockResolvedValue({
       data: [

@@ -1,3 +1,5 @@
+import type { BundleChargeState } from "@/types/bundlePricing";
+
 export interface SectionFeePlan {
   id: string;
   sectionId: string;
@@ -7,6 +9,8 @@ export interface SectionFeePlan {
   /** ISO 4217 (3 letras mayúsculas), p.ej. "USD", "ARS", "CLP". */
   currency: string;
   archivedAt: string | null;
+  /** Set when this entry carries one student's bundle charge for exactly one month. */
+  bundleState?: BundleChargeState;
 }
 
 export interface SectionFeePlanRowDb {

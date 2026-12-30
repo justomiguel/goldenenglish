@@ -41,6 +41,7 @@ export function AdminRegistrationsTableDesktop({
   cycleEndsOn,
   openCohortId,
   cohortHasMatricula = false,
+  bundlePricing,
 }: AdminRegistrationsTableDesktopProps) {
   const u = useAdminRegistrationsList({
     locale,
@@ -189,6 +190,7 @@ export function AdminRegistrationsTableDesktop({
                 cycleEndsOn={cycleEndsOn}
                 rowSelected={selection?.selectedIds.includes(r.id)}
                 onToggleSelected={selection ? (id) => selection.toggle(id) : undefined}
+                bundlePricing={bundlePricing}
               />
               {u.expandedId === r.id ? (
                 <AdminRegistrationExpandedDetails

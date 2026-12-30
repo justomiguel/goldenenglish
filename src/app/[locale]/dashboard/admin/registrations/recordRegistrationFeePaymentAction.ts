@@ -12,6 +12,11 @@ import {
   revalidateRegistrationInbox,
 } from "@/lib/register/registrationIntakeActionSupport";
 import { requestedRegistrationSectionIds } from "@/lib/register/requestedRegistrationSectionIds";
+import { readBundleMarker } from "@/lib/billing/bundlePricing/bundleRows";
+import {
+  applyBundleStaffPayment,
+  isLegacyBundleStaffPayment,
+} from "@/lib/register/applyBundleStaffPayment";
 import {
   parsePaidOn,
   parseStaffFeeAmount,
@@ -45,8 +50,10 @@ export async function recordRegistrationFeePaymentAction(input: {
   if (!auth.ok) return auth;
   const admin = await createAdminClient();
   const lead = await loadRegistrationIntakeLead(admin, input.registrationId);
-  const state = parseRegistrationIntakeState(lead?.intake_state);
-  if (!lead || (state !== "awaiting_fee" && state !== "receipt_pending")) {
+  if (!lead) return { ok: false, code: "not_found" };
+  const marker = readBundleMarker(lead.fee_snapshot);
+  const state = parseRegistrationIntakeState(lead.intake_state);
+  if (!marker && state !== "awaiting_fee" && state !== "receipt_pending") {
     return { ok: false, code: "not_found" };
   }
   const sectionIds = requestedRegistrationSectionIds({
@@ -54,6 +61,34 @@ export async function recordRegistrationFeePaymentAction(input: {
     additionalSectionIds: lead.additional_section_ids ?? [],
   });
   if (sectionIds.length === 0) return { ok: false, code: "needs_section" };
+  if (marker) {
+    const paid = await applyBundleStaffPayment({
+      admin,
+      registrationId: input.registrationId,
+      locale: input.locale,
+      snapshot: lead.fee_snapshot,
+      method: method.data,
+      amount,
+      paidOn,
+      actorId: auth.userId,
+    });
+    if (!isLegacyBundleStaffPayment(paid)) {
+      if (!paid.ok) return paid;
+      void recordSystemAudit({
+        action: "registration_fee_payment_recorded",
+        resourceType: "registration",
+        resourceId: input.registrationId,
+        payload: {
+          student_id: paid.studentId,
+          method: method.data,
+          amount,
+          note: input.note?.trim().slice(0, 200) ?? null,
+        },
+      });
+      revalidateRegistrationInbox(input.locale);
+      return { ok: true };
+    }
+  }
 
   const { error } = await admin
     .from("registrations")
@@ -78,7 +113,7 @@ export async function recordRegistrationFeePaymentAction(input: {
     joinDisposition: disposition,
     actorId: auth.userId,
   });
-  if (!result.ok) return { ok: false, code: "accept_failed" };
+  if (!result.ok) return { ok: false, code: result.code ?? "accept_failed" };
   void recordSystemAudit({
     action: "registration_fee_payment_recorded",
     resourceType: "registration",

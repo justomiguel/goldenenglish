@@ -10,6 +10,8 @@ import {
 } from "@/lib/billing/sectionCollectionsMonthCellClasses";
 import { SECTION_COLLECTIONS_MONTH_STATUS_ICONS } from "@/lib/billing/sectionCollectionsMonthStatusIcons";
 import type { StudentMonthlyPaymentCell } from "@/types/studentMonthlyPayments";
+import { bundleMonthStatusLabel } from "@/lib/billing/bundleMonthStatusLabels";
+import { useOptionalBundleMonthLabels } from "@/components/billing/BundleMonthLabels";
 
 const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
 
@@ -107,6 +109,7 @@ export function AdminRecordPaymentMonthlyMatrixCells({
   disabled,
   stacked = false,
 }: AdminRecordPaymentMonthlyMatrixCellsProps) {
+  const bundleLabels = useOptionalBundleMonthLabels();
   const stateByMonth = new Map(monthStates.map((s) => [s.month, s]));
   const scholarshipMarks = recordPaymentMatrixScholarshipMarks(
     monthStates,
@@ -130,7 +133,8 @@ export function AdminRecordPaymentMonthlyMatrixCells({
           vis.isOverdue,
           showScholarshipMark,
         );
-        const statusText = monthGridStatusLine(state, vis, labels);
+        const statusText =
+          bundleMonthStatusLabel(vis.status, bundleLabels) ?? monthGridStatusLine(state, vis, labels);
         const receiptTrimmed =
           vis.status === "pending" && coll?.receiptSignedUrl != null
             ? String(coll.receiptSignedUrl).trim()
@@ -231,5 +235,8 @@ function monthGridStatusLine(
   if (vis.status === "pending") return labels.statusPending;
   if (vis.status === "rejected") return labels.statusRejected;
   if (vis.status === "exempt") return labels.statusExempt;
+  if (vis.status === "included" || vis.status === "needs-review") {
+    return labels.statusNoPlan;
+  }
   return labels.statusUnpaid;
 }

@@ -7,7 +7,7 @@ import { AcademicSectionRosterTable } from "@/components/organisms/AcademicSecti
 import { AcademicSectionPageHeader } from "@/components/organisms/AcademicSectionPageHeader";
 import { AcademicSectionShellWorkspace } from "@/components/organisms/AcademicSectionShellWorkspace";
 import { AcademicSectionConfigurationPanel } from "@/components/organisms/AcademicSectionConfigurationPanel";
-import { AcademicSectionFeesPanel } from "@/components/organisms/AcademicSectionFeesPanel";
+import { AcademicSectionFeesSlot } from "@/components/organisms/AcademicSectionFeesSlot";
 import { AcademicSectionTeachersPanel } from "@/components/organisms/AcademicSectionTeachersPanel";
 import { AcademicSectionLearningRoutePanel } from "@/components/organisms/AcademicSectionLearningRoutePanel";
 import { AcademicSectionStudentsPanel } from "@/components/organisms/AcademicSectionStudentsPanel";
@@ -33,7 +33,6 @@ export interface AcademicSectionPageShellBodyProps {
   data: AdminSectionPageData;
   routeOptions: LearningRouteContentTemplateOption[];
   learningRouteWorkspace: LearningRouteWorkspace;
-  /** System-wide billing currency from Finance > Settings. */
   systemCurrency: string;
   /** Institute calendar month used for “current” fee plan in the Fees summary. */
   feesAsOfYear: number;
@@ -188,7 +187,8 @@ export function AcademicSectionPageShellBody({
           ) : null
         }
         fees={
-          <AcademicSectionFeesPanel
+          <AcademicSectionFeesSlot
+            cohortId={cohortId}
             dict={feesPanelDict}
             locale={locale}
             sectionId={sectionId}

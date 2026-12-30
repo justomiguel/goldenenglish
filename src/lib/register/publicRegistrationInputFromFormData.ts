@@ -1,3 +1,4 @@
+import { readBundleFormData } from "@/lib/billing/bundlePricing/bundleFormInput";
 import type { PublicRegistrationFormDraft } from "@/lib/register/publicRegistrationSchema";
 import type { RegistrationExtrasPackId } from "@/lib/register/packs/extrasPackForTemplateKind";
 import { readNagoExtrasFromFormData } from "@/variants/owned/nago/pieces/readNagoExtrasFromFormData";
@@ -30,6 +31,7 @@ export function publicRegistrationInputFromFormData(
           ? readMozarthitosExtrasFromFormData(fd)
           : undefined,
     intent,
+    ...readBundleFormData(fd),
     privacy_accepted: fd.get("privacy_accepted") === "yes",
   };
 }

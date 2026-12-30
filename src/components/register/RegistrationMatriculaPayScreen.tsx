@@ -6,8 +6,12 @@ import {
   RegistrationMatriculaPayActions,
   type RegistrationMatriculaPayActionLabels,
 } from "@/components/register/RegistrationMatriculaPayActions";
-import { RegistrationMatriculaPayDue } from "@/components/register/RegistrationMatriculaPayDue";
+import { RegistrationMatriculaPayContact } from "@/components/register/RegistrationMatriculaPayContact";
+import { RegistrationMatriculaPayQuoteBlock } from "@/components/register/RegistrationMatriculaPayQuoteBlock";
+import { bundlePayView, type BundlePayLabels } from "@/lib/register/bundlePayView";
+import type { BundlePayPageQuote } from "@/lib/register/loadBundlePayPageQuote";
 import type { RegistrationPublicPayMethod } from "@/lib/register/resolveRegistrationPublicPayMethods";
+import { readBundleMarker } from "@/lib/billing/bundlePricing/bundleRows";
 
 export type RegistrationMatriculaPayLabels = {
   title: string;
@@ -66,38 +70,6 @@ function Shell({
   );
 }
 
-function Contact({
-  labels,
-  whatsappUrl,
-  contactEmail,
-}: {
-  labels: RegistrationMatriculaPayLabels;
-  whatsappUrl: string;
-  contactEmail: string;
-}) {
-  return (
-    <p className="mt-4 text-sm">
-      {labels.contact}
-      {whatsappUrl ? (
-        <>
-          {" "}
-          <a className="underline" href={whatsappUrl}>
-            {labels.whatsapp}
-          </a>
-        </>
-      ) : null}
-      {contactEmail ? (
-        <>
-          {" "}
-          <a className="underline" href={`mailto:${contactEmail}`}>
-            {contactEmail}
-          </a>
-        </>
-      ) : null}
-    </p>
-  );
-}
-
 export function RegistrationMatriculaPayScreen({
   locale,
   studentName,
@@ -109,6 +81,8 @@ export function RegistrationMatriculaPayScreen({
   payUi,
   result,
   homeHref,
+  bundlePay,
+  bundleLabels,
 }: {
   locale: string;
   studentName: string;
@@ -120,6 +94,8 @@ export function RegistrationMatriculaPayScreen({
   payUi?: RegistrationMatriculaPayUi;
   result?: string;
   homeHref?: string;
+  bundlePay?: BundlePayPageQuote | null;
+  bundleLabels?: BundlePayLabels;
 }) {
   const hasProposed = Boolean(context.proposedSectionId);
   const kind = registrationPayPageKind({
@@ -132,13 +108,17 @@ export function RegistrationMatriculaPayScreen({
     proposedIsFull: !hasProposed && context.intakeState === "offer_pending",
     familyClaim: context.familyClaim,
   });
+  const bundle =
+    bundlePay || readBundleMarker(context.feeSnapshot) ? bundlePayView(kind, bundlePay ?? null) : null;
   const showSwitch =
-    kind === "section_full" ||
-    kind === "captured_full" ||
-    kind === "no_fee" ||
-    kind === "offer";
-  const showPay = kind === "pay";
+    !bundle &&
+    (kind === "section_full" ||
+      kind === "captured_full" ||
+      kind === "no_fee" ||
+      kind === "offer");
+  const showPay = bundle ? bundle.showPay : kind === "pay";
   const showContact =
+    Boolean(bundle?.showContact) ||
     (showPay && (!payUi || payUi.methods.length === 0)) ||
     (showSwitch && (!payUi || payUi.alternatives.length === 0));
 
@@ -181,27 +161,22 @@ export function RegistrationMatriculaPayScreen({
       <p className="mt-3">
         {studentName} · {sectionLabel}
       </p>
-      {kind === "pay" ? null : (
+      {kind === "pay" || bundle?.hideLead ? null : (
         <p className="mt-3 text-[var(--color-muted-foreground)]">
           {kind === "offer" ? <OfferLeadText text={leadCopy} /> : leadCopy}
         </p>
       )}
-      <RegistrationMatriculaPayDue
+      <RegistrationMatriculaPayQuoteBlock
         locale={locale}
-        showAmount={kind === "pay"}
-        total={context.snapshotTotal}
-        currency={context.snapshotCurrency}
-        feeSnapshot={context.feeSnapshot}
-        enrollmentKind={labels.enrollmentKind}
-        amountLabel={labels.amount}
+        kind={kind}
+        context={context}
+        labels={labels}
         result={result}
-        rejectedLabel={labels.gatewayRejected}
-        pendingLabel={labels.gatewayPending}
+        homeHref={homeHref}
         errorLabel={payUi?.actionLabels.error}
         failures={payUi?.actionLabels.failures}
-        homeHref={homeHref}
-        leavingLabel={labels.leaving}
-        leave={result === "paid" || kind === "receipt_pending" || kind === "cash_claimed"}
+        bundlePay={bundlePay}
+        bundleLabels={bundleLabels}
       />
       {showPay && payUi && payUi.methods.length === 0 && !payUi.actionLabels.cash ? (
         <p className="mt-4">{labels.noMethods}</p>
@@ -230,7 +205,7 @@ export function RegistrationMatriculaPayScreen({
         />
       ) : null}
       {showContact && payUi ? (
-        <Contact
+        <RegistrationMatriculaPayContact
           labels={labels}
           whatsappUrl={payUi.whatsappUrl}
           contactEmail={payUi.contactEmail}

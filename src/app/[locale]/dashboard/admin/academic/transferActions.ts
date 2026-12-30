@@ -10,6 +10,7 @@ import { revalidateAcademicSurfaces } from "@/app/[locale]/dashboard/admin/acade
 import { logServerException } from "@/lib/logging/serverActionLog";
 import { cancelReminderJobsForEnrollmentId } from "@/lib/notifications/cancelReminderJobsAdmin";
 import { formatProfileNameSurnameFirst } from "@/lib/profile/formatProfileDisplayName";
+import { syncBundleChargesAfterEnrollment } from "@/lib/billing/bundlePricing/server/syncBundleChargesAfterEnrollment";
 
 export type AcademicTransferNotificationDict = {
   emailSubject: string;
@@ -160,6 +161,7 @@ export async function approveSectionTransferRequestAction(
       });
     }
 
+    await syncBundleChargesAfterEnrollment([req.student_id]);
     if (!opts?.suppressRevalidate) revalidateAcademicSurfaces(input.locale);
     return { ok: true };
   } catch (err) {

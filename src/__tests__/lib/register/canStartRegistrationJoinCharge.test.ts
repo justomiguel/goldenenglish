@@ -17,4 +17,9 @@ describe("canStartRegistrationJoinCharge", () => {
       false,
     );
   });
+
+  // REGRESSION CHECK: A drop-in booking must not start the join-pay flow.
+  it("is false for a drop-in booking", () => {
+    expect(canStartRegistrationJoinCharge({ intent: "drop_in", status: "new" })).toBe(false);
+  });
 });

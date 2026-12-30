@@ -11,6 +11,8 @@ import { resolveActiveRegistrationExtrasPack } from "@/lib/register/packs/resolv
 import { getPublicCtaMode } from "@/lib/settings/getPublicCtaMode";
 import { resolveRegisterIntent } from "@/lib/settings/resolveRegisterIntent";
 import { RegisterSurfaceByTemplate } from "@/components/organisms/RegisterSurfaceByTemplate";
+import { BundleRegisterFormProvider } from "@/components/register/BundleRegisterFormProvider";
+import { loadBundleRegisterFormContext } from "@/lib/billing/bundlePricing/server/loadBundleRegisterFormContext";
 import { PublicExperienceShell } from "@/components/organisms/PublicExperienceShell";
 import { TrialRescheduleForm } from "@/components/register/TrialRescheduleForm";
 import { loadRegistrationSectionPickerOptions } from "@/lib/register/loadRegistrationSectionPickerOptions";
@@ -83,6 +85,10 @@ export default async function RegisterPage({ params, searchParams }: PageProps) 
   );
 
   const sectionOptions = await loadRegistrationSectionPickerOptions();
+  const bundleForm = await loadBundleRegisterFormContext({
+    offeredSectionIds: sectionOptions.map((section) => section.id),
+    locale,
+  });
 
   if (rescheduleToken) {
     if (siteMode === "reserve") redirect(`/${locale}/register`);
@@ -134,12 +140,14 @@ export default async function RegisterPage({ params, searchParams }: PageProps) 
       templateKind={templateKind}
       sessionEmail={sessionEmail}
     >
-      <RegisterSurfaceByTemplate
-        templateKind={templateKind}
-        mediaMap={mediaMap}
-        guide={guide}
-        {...shellProps}
-      />
+      <BundleRegisterFormProvider value={bundleForm}>
+        <RegisterSurfaceByTemplate
+          templateKind={templateKind}
+          mediaMap={mediaMap}
+          guide={guide}
+          {...shellProps}
+        />
+      </BundleRegisterFormProvider>
     </PublicExperienceShell>
   );
 }

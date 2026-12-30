@@ -12,6 +12,9 @@ import {
 } from "@/lib/register/registrationIntakeActionSupport";
 import { parseJoinDispositionInput, type JoinBillingDisposition } from "@/lib/billing/joinBillingDispositionSchema";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { touchesBundleCohort } from "@/lib/billing/bundlePricing/server/findBundleRegistration";
+import { readBundleMarker } from "@/lib/billing/bundlePricing/bundleRows";
+import { finishPaidBundleSections } from "@/lib/register/bundleAdminRegistration";
 
 export async function assignRegistrationCohortSectionAction(input: {
   locale: string;
@@ -25,7 +28,7 @@ export async function assignRegistrationCohortSectionAction(input: {
   const { data, error } = await admin
     .from("registrations")
     .select(
-      "id, status, accepted_student_id, preferred_section_id, enrollment_fee_paid_method, enrollment_fee_paid_amount, enrollment_fee_paid_on",
+      "id, status, accepted_student_id, preferred_section_id, enrollment_fee_paid_method, enrollment_fee_paid_amount, enrollment_fee_paid_on, fee_snapshot",
     )
     .eq("id", input.registrationId)
     .maybeSingle();
@@ -43,8 +46,22 @@ export async function assignRegistrationCohortSectionAction(input: {
     enrollment_fee_paid_method?: string | null;
     enrollment_fee_paid_amount?: number | null;
     enrollment_fee_paid_on?: string | null;
+    fee_snapshot?: unknown;
   };
   const studentId = row.accepted_student_id ? String(row.accepted_student_id) : "";
+  const marker = readBundleMarker(row.fee_snapshot);
+  if (marker?.kind === "drop_in") return { ok: false, code: "bundle_not_available" };
+  if (marker) {
+    const settled = await finishPaidBundleSections({
+      admin,
+      registrationId: input.registrationId,
+      locale: input.locale,
+      actorId: auth.userId,
+    });
+    if (!settled.ok) return { ok: false, code: settled.code };
+    revalidateRegistrationInbox(input.locale);
+    return { ok: true };
+  }
   if (!studentId) return { ok: false, code: "not_approved" };
   if (String(row.status ?? "") === "enrolled") return { ok: false, code: "already_enrolled" };
   const preferredId = row.preferred_section_id ? String(row.preferred_section_id) : "";
@@ -56,6 +73,7 @@ export async function assignRegistrationCohortSectionAction(input: {
     sectionCohortId: cohort.ids.get(input.sectionId) ?? null,
   });
   if (!assignCohort.ok) return assignCohort;
+  if (await touchesBundleCohort(admin, [input.sectionId])) return { ok: false, code: "bundle_not_available" };
 
   const disposition = input.joinDisposition
     ? parseJoinDispositionInput(input.joinDisposition)

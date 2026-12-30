@@ -23,6 +23,8 @@ import {
   loadActiveSectionFacts,
   loadSectionCohortById,
 } from "@/lib/dashboard/registrationCohortFacts";
+import { keepRegistrationInboxIntent } from "@/lib/register/registrationDropInInbox";
+import { registrationBundlePlanExists } from "@/lib/dashboard/registrationBundlePlanExists";
 
 export type { RegistrationInboxCounts };
 export type { RegistrationCohortCardCounts };
@@ -36,7 +38,7 @@ const PAGE = 1000;
 const COLUMNS = [
   "status", "intake_state", "fee_snapshot", "fee_captured",
   "enrollment_fee_mail_sent_at", "preferred_section_id",
-  "additional_section_ids", "accepted_student_id",
+  "additional_section_ids", "accepted_student_id", "intent",
 ].join(", ");
 
 type CountRow = {
@@ -48,6 +50,7 @@ type CountRow = {
   preferred_section_id?: string | null;
   additional_section_ids?: string[] | null;
   accepted_student_id?: unknown;
+  intent?: string | null;
 };
 
 export type RegistrationCohortScope = {
@@ -97,22 +100,24 @@ export async function loadRegistrationInboxCounts(
   supabase: SupabaseClient,
   scope?: RegistrationCohortScope,
 ): Promise<RegistrationInboxLoad> {
-  const [chargingIds, cohortFee, rows] = await Promise.all([
+  const [chargingIds, cohortFee, rows, planActive] = await Promise.all([
     loadAllChargingSectionIds(supabase),
     scope
       ? loadCohortEnrollmentFeeAmount(supabase, scope.selectedCohortId)
       : loadOpenCohortEnrollmentDefault(supabase).then((row) => row?.amount ?? 0),
     readRows(supabase, !scope),
+    registrationBundlePlanExists(supabase),
   ]);
   const charging = new Set(chargingIds);
   const openCohortFee = cohortFee;
   if (!rows) {
     return { inbox: emptyRegistrationInboxCounts(), cards: emptyRegistrationCohortCardCounts() };
   }
+  const visible = planActive ? rows.filter((row) => keepRegistrationInboxIntent(row.intent)) : rows;
   if (!scope) {
     return {
-      inbox: countRows(rows, charging, openCohortFee),
-      cards: registrationCohortCardCounts(rows),
+      inbox: countRows(visible, charging, openCohortFee),
+      cards: registrationCohortCardCounts(visible),
     };
   }
 
@@ -125,7 +130,7 @@ export async function loadRegistrationInboxCounts(
       ),
     ),
   ]);
-  const kept = rows.filter((row) => {
+  const kept = visible.filter((row) => {
     const studentId = typeof row.accepted_student_id === "string" ? row.accepted_student_id : null;
     const preferredId = row.preferred_section_id ?? null;
     return registrationBelongsToCohort({

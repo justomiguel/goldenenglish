@@ -8,6 +8,8 @@ import {
   applyRegistrationFunnelFilter,
   parseRegistrationInboxFilter,
 } from "@/lib/register/registrationInboxFilter";
+import { applyDropInInboxExclusion } from "@/lib/register/registrationDropInInbox";
+import { registrationBundlePlanExists } from "@/lib/dashboard/registrationBundlePlanExists";
 
 const SORT_COLUMN_MAP: Record<RegistrationSortKey, string> = {
   name: "last_name",
@@ -73,24 +75,29 @@ export async function openRegistrationListQueries(
     dataQuery = dataQuery.or(filter);
     countQuery = countQuery.or(filter);
   }
-  const [chargingSectionIds, cohortFee] = await Promise.all([
+  const [chargingSectionIds, cohortFee, bundlePlanActive] = await Promise.all([
     loadAllChargingSectionIds(supabase),
     params.cohortId
       ? loadCohortEnrollmentFeeAmount(supabase, params.cohortId)
       : loadOpenCohortEnrollmentDefault(supabase).then((row) => row?.amount ?? 0),
+    registrationBundlePlanExists(supabase),
   ]);
   const openCohortFee = cohortFee;
+  dataQuery = applyDropInInboxExclusion(dataQuery, bundlePlanActive);
+  countQuery = applyDropInInboxExclusion(countQuery, bundlePlanActive);
   dataQuery = applyRegistrationFunnelFilter(
     dataQuery,
     inbox,
     chargingSectionIds,
     openCohortFee,
+    bundlePlanActive,
   ) as unknown as ListQuery;
   countQuery = applyRegistrationFunnelFilter(
     countQuery,
     inbox,
     chargingSectionIds,
     openCohortFee,
+    bundlePlanActive,
   ) as unknown as ListQuery;
   const sectionId = params.sectionId?.trim() ?? "";
   if (sectionId) {

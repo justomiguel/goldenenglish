@@ -303,4 +303,95 @@ describe("RegistrationMatriculaPayScreen", () => {
     expect(screen.queryByRole("button", { name: "Flow" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "C1 Noche" })).toBeInTheDocument();
   });
+
+  it("lists bundle lines and hides pay when the quote needs review", () => {
+    render(
+      <RegistrationMatriculaPayScreen
+        locale="en"
+        studentName="Ana Pérez"
+        sectionLabel="W1, W2"
+        context={base}
+        sectionIsFull={false}
+        labels={labels}
+        bundlePay={{
+          kind: "bundle",
+          status: "needs_review",
+          amountDue: 0,
+          currency: "CLP",
+          classDate: null,
+          lines: [
+            { sectionId: "w1", sectionName: "W1", amount: 0, state: "needs_review" },
+            { sectionId: "w4", sectionName: "W4", amount: 0, state: "included" },
+          ],
+        }}
+        bundleLabels={{
+          linesTitle: "Classes",
+          included: "Included",
+          pricePending: "Pending price",
+          amountDue: "Amount due now",
+          review: "Wait for our email.",
+          nothingDue: "Nothing to pay now.",
+          dropInDate: "Class date: {date}",
+        }}
+        payUi={{
+          token: "tok",
+          methods: ["flow"],
+          transferInstructions: null,
+          alternatives: [{ id: "sec-3", label: "C1 Noche" }],
+          whatsappUrl: "",
+          contactEmail: "",
+          actionLabels: {
+            flow: "Flow",
+            mercadoPago: "MP",
+            transfer: "T",
+            transferHint: "",
+            uploadButton: "Enviar",
+            pickSection: "Elegí",
+            error: "Error",
+            receiptOk: "Ok",
+          },
+        }}
+      />,
+    );
+    expect(screen.getByText("W1")).toBeInTheDocument();
+    expect(screen.getByText("Included")).toBeInTheDocument();
+    expect(screen.getByText("Wait for our email.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Flow" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "C1 Noche" })).not.toBeInTheDocument();
+  });
+
+  it("keeps a rejected gateway message on a priced bundle quote", () => {
+    render(
+      <RegistrationMatriculaPayScreen
+        locale="en"
+        studentName="Ana Pérez"
+        sectionLabel="W1"
+        context={base}
+        sectionIsFull={false}
+        result="rejected"
+        labels={{
+          ...labels,
+          gatewayRejected: "The payment was not confirmed.",
+        }}
+        bundlePay={{
+          kind: "bundle",
+          status: "priced",
+          amountDue: 30000,
+          currency: "CLP",
+          classDate: null,
+          lines: [{ sectionId: "w1", sectionName: "W1", amount: 30000, state: "priced" }],
+        }}
+        bundleLabels={{
+          linesTitle: "Classes",
+          included: "Included",
+          pricePending: "Pending price",
+          amountDue: "Amount due",
+          review: "Wait for our email.",
+          nothingDue: "Nothing to pay now.",
+          dropInDate: "Class date: {date}",
+        }}
+      />,
+    );
+    expect(screen.getByText("The payment was not confirmed.")).toBeInTheDocument();
+  });
 });

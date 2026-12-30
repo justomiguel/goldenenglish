@@ -15,6 +15,7 @@ import {
 import { loadOpenCohortEnrollmentDefault } from "@/lib/register/loadOpenCohortEnrollmentDefault";
 import { attachTrialSeatsToRegistrationRows } from "@/lib/register/attachTrialSeatsToRegistrationRows";
 import { attachRegistrationPreferredCohorts } from "@/lib/dashboard/attachRegistrationPreferredCohorts";
+import { attachRegistrationBundleSummaries } from "@/lib/dashboard/attachRegistrationBundleSummaries";
 import { loadRegistrationCohortPage } from "@/lib/dashboard/loadRegistrationCohortPage";
 import {
   mapRegistrationSelectRows,
@@ -55,12 +56,15 @@ async function decorateRegistrationRows(supabase: SupabaseClient, rows: AdminReg
     attachTrialSeatsToRegistrationRows(supabase, rows),
     loadOpenCohortEnrollmentDefault(supabase),
   ]);
-  return attachRegistrationPreferredCohorts(
+  return attachRegistrationBundleSummaries(
     supabase,
-    markRegistrationRowsEnrollmentFee(
-      markRegistrationRowsClosedSections(withSeats, closedIds),
-      chargingIds,
-      inherited?.amount ?? 0,
+    await attachRegistrationPreferredCohorts(
+      supabase,
+      markRegistrationRowsEnrollmentFee(
+        markRegistrationRowsClosedSections(withSeats, closedIds),
+        chargingIds,
+        inherited?.amount ?? 0,
+      ),
     ),
   );
 }

@@ -87,6 +87,9 @@ export async function submitRegistrationForm(
     resetOutcome: () => void;
     setSuccessOpen: (value: boolean) => void;
     onRegistered?: () => void;
+    /** Opens the pay page. Without it, the form shows the success dialog. */
+    navigate?: (path: string) => void;
+    setSuccessMessage?: (value: string | null) => void;
   },
 ): Promise<void> {
   e.preventDefault();
@@ -104,13 +107,20 @@ export async function submitRegistrationForm(
     input.extrasPack,
     input.intent,
   );
+  let leaving = false;
   try {
     const res = input.enrollmentLink
       ? await submitSectionLinkRegistration(input.locale, input.enrollmentLink.token, raw)
       : await submitPublicRegistration(input.locale, raw);
     if (res.ok) {
+      if (res.payPath && input.navigate) {
+        leaving = true;
+        input.navigate(res.payPath);
+        return;
+      }
       input.form?.reset();
       input.resetOutcome();
+      input.setSuccessMessage?.(res.message ?? null);
       input.setSuccessOpen(true);
       input.onRegistered?.();
       return;
@@ -119,6 +129,6 @@ export async function submitRegistrationForm(
     input.setMsgTone(closed ? "muted" : "error");
     input.setMsg(closed ? input.dict.closed : res.message?.trim() || input.dict.error);
   } finally {
-    input.setBusy(false);
+    if (!leaving) input.setBusy(false);
   }
 }

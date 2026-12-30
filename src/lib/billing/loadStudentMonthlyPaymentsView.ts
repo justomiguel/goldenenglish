@@ -12,6 +12,7 @@ import { buildStudentMonthlyPaymentsRow } from "@/lib/billing/buildStudentMonthl
 import { loadStudentYearSectionPaymentsMap } from "@/lib/billing/loadStudentYearSectionPaymentsMap";
 import { type ScholarshipRow } from "@/lib/billing/scholarshipPeriod";
 import { loadSectionBillingModes } from "@/lib/billing/loadSectionBillingModes";
+import { loadStudentBundleBilling } from "@/lib/billing/loadStudentBundleBilling";
 import {
   mapEnrollmentRowToSectionMeta,
   type EnrollmentRow,
@@ -129,14 +130,19 @@ export async function loadStudentMonthlyPaymentsView(
     sectionIds,
     opts.todayYear,
   );
+  const billingFor = await loadStudentBundleBilling(supabase, {
+    studentId,
+    sectionIds,
+    todayYear: opts.todayYear,
+    payments: paymentsBySection,
+  });
 
   const rows: StudentMonthlyPaymentSectionRow[] = sections.map((s) =>
     buildStudentMonthlyPaymentsRow({
       sectionId: s.sectionId,
       sectionName: s.sectionName,
       cohortName: s.cohortName,
-      plans: plansBySection.get(s.sectionId) ?? [],
-      payments: paymentsBySection.get(s.sectionId) ?? [],
+      ...billingFor(s.sectionId, plansBySection.get(s.sectionId) ?? []),
       scholarship: s.scholarships.length > 0 ? s.scholarships : scholarship ?? [],
       todayYear: opts.todayYear,
       todayMonth: opts.todayMonth,

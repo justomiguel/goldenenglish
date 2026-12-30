@@ -10,9 +10,14 @@ import {
   parseRegistrationIntakeState,
   snapshotTotalFromUnknown,
 } from "@/lib/register/registrationIntake";
+import { bundleSummaryFromSnapshot } from "@/lib/register/registrationBundleSummary";
 import { revalidateRegistrationInbox } from "@/lib/register/registrationIntakeActionSupport";
 import { requestedRegistrationSectionIds } from "@/lib/register/requestedRegistrationSectionIds";
 import { createAdminClient } from "@/lib/supabase/admin";
+import {
+  isLegacyBundleRevert,
+  revertCapturedBundleIfNeeded,
+} from "@/lib/register/bundleAdminRegistration";
 
 const idZ = z.string().uuid();
 
@@ -28,8 +33,9 @@ export async function revertEnrolledRegistrationAction(input: {
   registrationId: string;
   cohortId: string;
 }): Promise<{ ok: true } | { ok: false; code: string }> {
+  let actorId = "";
   try {
-    await assertAdmin();
+    actorId = (await assertAdmin()).user.id;
   } catch {
     logServerAuthzDenied("revertEnrolledRegistration");
     return { ok: false, code: "forbidden" };
@@ -68,11 +74,30 @@ export async function revertEnrolledRegistrationAction(input: {
     snapshotTotal: snapshotTotalFromUnknown(row.fee_snapshot),
     chargesEnrollmentFee: requested.some((id) => charging.has(id)),
     feeCaptured: row.fee_captured === true,
+    bundleSummary: bundleSummaryFromSnapshot(row.fee_snapshot),
     enrollmentFeeMailSentAt:
       row.enrollment_fee_mail_sent_at == null ? null : String(row.enrollment_fee_mail_sent_at),
     acceptedStudentId: row.accepted_student_id == null ? null : String(row.accepted_student_id),
   });
   if (!step.ok) return { ok: false, code: step.code };
+  const bundleRevert = await revertCapturedBundleIfNeeded({
+    admin,
+    registrationId: registrationId.data,
+    actorId,
+    snapshot: row.fee_snapshot,
+    feeCaptured: row.fee_captured === true,
+  });
+  if (!isLegacyBundleRevert(bundleRevert)) {
+    if (!bundleRevert.ok) return bundleRevert;
+    await recordSystemAudit({
+      action: "registration_funnel_revert",
+      resourceType: "registration",
+      resourceId: registrationId.data,
+      payload: { from_stage: "enrolled_in_section", bundle: true },
+    });
+    revalidateRegistrationInbox(input.locale);
+    return { ok: true };
+  }
 
   const studentId = typeof row.accepted_student_id === "string" ? row.accepted_student_id : "";
   if (studentId) {

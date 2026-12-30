@@ -3,6 +3,7 @@
 import { SurfaceMountGate } from "@/components/molecules/SurfaceMountGate";
 import { AdminBackLink } from "@/components/dashboard/AdminBackLink";
 import { AdminStudentBillingClient } from "@/components/dashboard/AdminStudentBillingClient";
+import { adminStudentBillingDefaultYear } from "@/lib/billing/adminStudentBillingDefaultYear";
 import type { Locale } from "@/types/i18n";
 import type { Dictionary } from "@/types/i18n";
 import type {
@@ -59,7 +60,7 @@ export function AdminStudentBillingEntry({
         enrollmentFeeExempt={enrollmentFeeExempt}
         enrollmentExemptReason={enrollmentExemptReason}
         lastEnrollmentPaidAt={lastEnrollmentPaidAt}
-        defaultYear={defaultYear}
+        defaultYear={adminStudentBillingDefaultYear(sectionBenefits, defaultYear)}
       />
     </>
   );

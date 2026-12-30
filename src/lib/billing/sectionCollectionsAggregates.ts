@@ -39,7 +39,9 @@ export function aggregateCells(
     const isInPeriod =
       cell.status !== "out-of-period" &&
       cell.status !== "no-plan" &&
-      cell.status !== "exempt";
+      cell.status !== "exempt" &&
+      cell.status !== "included" &&
+      cell.status !== "needs-review";
     if (isInPeriod) expectedYear += expected;
 
     switch (cell.status) {

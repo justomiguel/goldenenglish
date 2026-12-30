@@ -85,5 +85,31 @@ describe("canStartRegistrationEnrollmentFeeFlow", () => {
   it("is false for a trial lead so the row shows the join-pay action instead", () => {
     expect(canStartRegistrationEnrollmentFeeFlow(row({ intent: "trial" }))).toBe(false);
   });
+
+  // REGRESSION CHECK: Bundle and drop-in leads must not start the legacy fee flow.
+  it("is false for a bundle lead and a drop-in booking", () => {
+    expect(
+      canStartRegistrationEnrollmentFeeFlow(
+        row({
+          bundleSummary: {
+            kind: "bundle",
+            status: "priced",
+            monthlyTotal: 80,
+            amountDue: 80,
+            currency: "CLP",
+            reasons: [],
+            notes: null,
+            sectionIds: [SEC],
+            lines: [],
+            agreedTotal: null,
+            capturedAt: null,
+            year: 2027,
+            month: 1,
+          },
+        }),
+      ),
+    ).toBe(false);
+    expect(canStartRegistrationEnrollmentFeeFlow(row({ intent: "drop_in" }))).toBe(false);
+  });
 });
 

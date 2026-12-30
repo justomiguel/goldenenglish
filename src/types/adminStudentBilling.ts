@@ -76,6 +76,8 @@ export type AdminStudentBillingSectionBenefit = {
   cohortId?: string;
   /** Enrollment status for this section. Absent on older fixtures. */
   enrollmentStatus?: string | null;
+  /** True when this section belongs to the active combined-price cohort. */
+  bundleCovered?: boolean;
 };
 
 export type AdminStudentBillingTabData = {

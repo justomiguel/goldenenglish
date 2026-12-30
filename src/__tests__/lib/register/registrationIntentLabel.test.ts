@@ -13,4 +13,12 @@ describe("registrationIntentLabel", () => {
     expect(registrationIntentLabel(labels, "reserve")).toBe("Pre-enrollment");
     expect(registrationIntentLabel(labels)).toBe("Pre-enrollment");
   });
+
+  // REGRESSION CHECK: A drop-in label falls back when the copy is missing.
+  it("labels a drop-in when the copy is present and falls back otherwise", () => {
+    expect(
+      registrationIntentLabel({ ...labels, intentDropIn: "Drop-in class" }, "drop_in"),
+    ).toBe("Drop-in class");
+    expect(registrationIntentLabel(labels, "drop_in")).toBe("Pre-enrollment");
+  });
 });

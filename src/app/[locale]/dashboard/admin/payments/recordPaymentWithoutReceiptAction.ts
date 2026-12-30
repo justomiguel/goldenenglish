@@ -70,7 +70,10 @@ export async function recordPaymentWithoutReceipt(
   });
 
   if (!r.success) {
-    return { ok: false, message: messageForRecordPaymentCode(k, r.code) };
+    return {
+      ok: false,
+      message: messageForRecordPaymentCode(k, r.code, ad),
+    };
   }
 
   revalidateStudentBillingPaths(p.locale, p.studentId);
@@ -172,7 +175,11 @@ export async function recordPaymentsWithoutReceiptBulk(
         }
       })();
     } else {
-      results.push({ month, ok: false, message: messageForRecordPaymentCode(k, r.code) });
+      results.push({
+        month,
+        ok: false,
+        message: messageForRecordPaymentCode(k, r.code, ad),
+      });
     }
   }
 

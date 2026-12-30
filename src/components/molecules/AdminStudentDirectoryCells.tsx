@@ -1,10 +1,8 @@
 import Link from "next/link";
 import type { Dictionary } from "@/types/i18n";
 import type { AdminUserRow } from "@/lib/dashboard/adminUsersTableHelpers";
-import {
-  adminAcademicSectionHref,
-  type AdminStudentDirectorySection,
-} from "@/lib/dashboard/loadAdminStudentDirectoryExtras";
+import { adminAcademicSectionHref } from "@/lib/dashboard/adminAcademicSectionHref";
+import type { AdminStudentDirectorySection } from "@/lib/dashboard/loadAdminStudentDirectoryExtras";
 import { formatMonthlyDueTotals } from "@/lib/billing/sumDiscountedMonthlyDue";
 import { DirectoryBillingMark } from "@/components/molecules/DirectoryBillingMark";
 import {

@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { auditFinanceAction } from "@/lib/audit";
 import { todayIsoDate } from "@/lib/billing/paymentMethod";
-import { resolveSectionPlanMonthlyAmount } from "@/lib/billing/resolveSectionPlanMonthlyAmount";
+import { resolveGatewayMonthlyAmount } from "@/lib/billing/resolveGatewayMonthlyAmount";
 import type { MercadoPagoPaymentPayload } from "@/lib/payment-gateways/mercadopago/mercadoPagoGetPayment";
 import { mercadoPagoGetPayment } from "@/lib/payment-gateways/mercadopago/mercadoPagoGetPayment";
 import { notifyMonthlyPaymentDecision } from "@/lib/email/billingPaymentEmails";
@@ -120,13 +120,10 @@ export async function finalizeMercadoPagoPayment(input: {
   const month = Number(payRow.month);
   const year = Number(payRow.year);
 
-  const plan = await resolveSectionPlanMonthlyAmount(
-    input.admin,
-    studentId,
-    sectionId,
-    year,
-    month,
-  );
+  const plan = await resolveGatewayMonthlyAmount(input.admin, studentId, sectionId, year, month, {
+    amount: snapshot.transaction_amount,
+    currency: snapshot.currency_id,
+  });
   if (plan.code !== "ok") return { ok: true, skipped: `plan_${plan.code}` };
 
   const curPlan = plan.currency.trim().toUpperCase();

@@ -1,3 +1,4 @@
+import { isBundleRow, pickBundleFocus } from "@/lib/billing/bundleStripFocus";
 import { periodIndex } from "@/lib/billing/scholarshipPeriod";
 import type { StudentMonthlyPaymentsView } from "@/types/studentMonthlyPayments";
 
@@ -28,5 +29,7 @@ export function findStudentPaymentsInitialFocus(
   }
 
   const first = view.rows[0]!;
+  const bundleFocus = isBundleRow(first) ? pickBundleFocus(view.rows) : null;
+  if (bundleFocus) return bundleFocus;
   return { sectionId: first.sectionId, month: view.todayMonth };
 }

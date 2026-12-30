@@ -14,6 +14,8 @@ import { StudentMonthlyPaymentFocusPayMethods } from "@/components/student/Stude
 import { isAdvanceMonthlyPaymentAllowedForCell } from "@/lib/billing/assertAdvanceMonthlyPaymentAllowed";
 import type { PaymentGatewayProvider } from "@/types/paymentGateway";
 import { deriveMonthlyPaymentFocusState } from "@/lib/student/monthlyPaymentFocusDerived";
+import { isBundleMonthStatus } from "@/lib/billing/bundleMonthStatusLabels";
+import { BundleMonthNotice } from "@/components/billing/BundleMonthNotice";
 
 type Labels = Dictionary["dashboard"]["student"]["monthly"];
 
@@ -95,6 +97,7 @@ export function StudentMonthlyPaymentFocus({
     showOnlinePay,
   } = derived;
 
+  const bundleNotice = isBundleMonthStatus(cell.status);
   const todayYear = new Date().getFullYear();
   const todayMonth = new Date().getMonth() + 1;
   const advanceAllowedFixed = isAdvanceMonthlyPaymentAllowedForCell(
@@ -168,20 +171,22 @@ export function StudentMonthlyPaymentFocus({
           )}
         </div>
       )}
-      <StudentMonthlyPaymentFocusAmounts
-        locale={locale}
-        section={section}
-        cell={cell}
-        labels={labels}
-        paymentLabels={paymentLabels}
-        expected={expected}
-        originalExpected={originalExpected}
-        hasDiscountedExpected={hasDiscountedExpected}
-        recordedDisplayAmount={recordedDisplayAmount}
-        pwaNestedHierarchy={pwaNestedHierarchy}
-      />
+      {bundleNotice ? <BundleMonthNotice status={cell.status} fallback={labels.lockedNoPlan} /> : (
+        <StudentMonthlyPaymentFocusAmounts
+          locale={locale}
+          section={section}
+          cell={cell}
+          labels={labels}
+          paymentLabels={paymentLabels}
+          expected={expected}
+          originalExpected={originalExpected}
+          hasDiscountedExpected={hasDiscountedExpected}
+          recordedDisplayAmount={recordedDisplayAmount}
+          pwaNestedHierarchy={pwaNestedHierarchy}
+        />
+      )}
 
-      {isLocked ? (
+      {isLocked && !bundleNotice ? (
         <p className="mt-4 rounded-[var(--layout-border-radius)] border border-[var(--color-border)] bg-[var(--color-muted)] px-3 py-2 text-sm text-[var(--color-muted-foreground)]">
           {cell.status === "out-of-period" ? labels.lockedOutOfPeriod : labels.lockedNoPlan}
         </p>

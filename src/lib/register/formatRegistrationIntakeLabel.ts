@@ -10,6 +10,8 @@ export function formatRegistrationIntakeLabel(input: {
   snapshotTotal?: number;
   snapshotCurrency?: string;
   feeSnapshot?: unknown;
+  /** Set only when staff must confirm the price. */
+  pricePendingLabel?: string;
   locale: string;
   labels: {
     awaitingFee: string;
@@ -46,6 +48,7 @@ export function formatRegistrationIntakeLabel(input: {
       .replace("{{breakdown}}", breakdown)
       .replace("{{amount}}", amount);
   }
+  if (input.pricePendingLabel) return input.pricePendingLabel;
   if (input.intakeState === "none" && !(input.snapshotTotal ?? 0)) {
     return input.labels.readyToEnrol;
   }

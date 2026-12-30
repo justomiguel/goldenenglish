@@ -22,8 +22,6 @@ import { useRegisterDniDraft } from "@/hooks/useRegisterDniDraft";
 const PUBLIC_FORM_CLASS =
   "w-full min-w-0 space-y-4 rounded-[var(--layout-border-radius)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8 shadow-[var(--shadow-card)] ring-1 ring-[var(--color-primary)]/[0.06]";
 const EMBEDDED_FORM_CLASS = "w-full min-w-0 space-y-4";
-type RegisterStep = "dni" | "details" | "extras";
-
 interface RegisterFormProps {
   locale: string;
   dict: Dictionary["register"];
@@ -60,6 +58,7 @@ export function RegisterForm({
   const [msgTone, setMsgTone] = useState<"error" | "muted">("error");
   const [busy, setBusy] = useState(false);
   const [successOpen, setSuccessOpen] = useState(false);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [birthDate, setBirthDate] = useState("");
@@ -139,6 +138,8 @@ export function RegisterForm({
       resetOutcome,
       setSuccessOpen,
       onRegistered,
+      navigate: embedded ? undefined : (path) => window.location.assign(path),
+      setSuccessMessage,
     });
   }
 
@@ -156,6 +157,7 @@ export function RegisterForm({
         onOpenChange={setSuccessOpen}
         dict={dict}
         onHome={onLeave}
+        message={successMessage}
       />
       <form
         ref={formRef}

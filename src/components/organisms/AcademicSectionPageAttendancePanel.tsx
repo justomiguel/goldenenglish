@@ -6,6 +6,11 @@ import type { Dictionary } from "@/types/i18n";
 import type { TrialVisitorRow } from "@/lib/register/loadTrialVisitorsForSection";
 import { TrialClassVisitorsPanel } from "@/components/organisms/TrialClassVisitorsPanel";
 import { ADMIN_TOUR_ANCHORS } from "@/lib/admin-tutorials/selectors";
+import {
+  DropInAttendanceStaffList,
+  type DropInStaffCopy,
+} from "@/components/organisms/DropInAttendanceStaffList";
+import type { DropInBooking } from "@/types/bundlePricing";
 
 type TeacherAttendanceDict = Dictionary["dashboard"]["teacherSectionAttendance"];
 
@@ -22,6 +27,8 @@ export function AcademicSectionPageAttendancePanel({
   editableByDate,
   dTeacherAttendance,
   trialVisitors = [],
+  dropInBookings = null,
+  dropInCopy,
 }: {
   locale: string;
   sectionId: string;
@@ -35,6 +42,8 @@ export function AcademicSectionPageAttendancePanel({
   editableByDate: Record<string, boolean>;
   dTeacherAttendance: TeacherAttendanceDict;
   trialVisitors?: TrialVisitorRow[];
+  dropInBookings?: DropInBooking[] | null;
+  dropInCopy?: DropInStaffCopy;
 }) {
   return (
     <div data-tour={ADMIN_TOUR_ANCHORS.sectionAttendanceRoot}>
@@ -78,6 +87,9 @@ export function AcademicSectionPageAttendancePanel({
           visitors={trialVisitors}
           labels={dTeacherAttendance.trialVisitors}
         />
+        {dropInBookings && dropInCopy ? (
+          <DropInAttendanceStaffList locale={locale} bookings={dropInBookings} copy={dropInCopy} />
+        ) : null}
       </AcademicSectionAreaBlock>
     </div>
   );

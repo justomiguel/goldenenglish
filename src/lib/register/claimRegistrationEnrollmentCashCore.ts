@@ -7,6 +7,11 @@ import {
   loadRegistrationPayLeadByToken,
 } from "@/lib/register/loadRegistrationPayLeadByToken";
 import {
+  checkoutChargeFromPrepared,
+  prepareBundleCheckout,
+} from "@/lib/register/prepareBundleCheckout";
+import type { BundleErrorCode } from "@/lib/billing/bundlePricing/bundleErrorCode";
+import {
   registrationFeeFamilyClaim,
   withRegistrationFeeCashClaim,
 } from "@/lib/register/registrationFeeFamilyClaim";
@@ -15,7 +20,16 @@ import type { Locale } from "@/types/i18n";
 
 export type ClaimRegistrationEnrollmentCashResult =
   | { ok: true }
-  | { ok: false; code: "not_found" | "enrolled" | "already_captured" | "no_amount" | "update_failed" };
+  | {
+      ok: false;
+      code:
+        | "not_found"
+        | "enrolled"
+        | "already_captured"
+        | "no_amount"
+        | "update_failed"
+        | BundleErrorCode;
+    };
 
 export async function claimRegistrationEnrollmentCashCore(input: {
   admin: SupabaseClient;
@@ -27,7 +41,10 @@ export async function claimRegistrationEnrollmentCashCore(input: {
   if (!lead) return { ok: false, code: "not_found" };
   if (lead.status === "enrolled") return { ok: false, code: "enrolled" };
   if (lead.feeCaptured) return { ok: false, code: "already_captured" };
-  if (!(lead.snapshotTotal > 0)) return { ok: false, code: "no_amount" };
+  const prepared = await prepareBundleCheckout(input.admin, lead);
+  if (!prepared.ok) return prepared;
+  const charge = checkoutChargeFromPrepared(lead, prepared);
+  if (!(charge.amount > 0)) return { ok: false, code: "no_amount" };
   if (registrationFeeFamilyClaim(lead.feeSnapshot) === "cash") return { ok: true };
 
   const { error } = await input.admin
@@ -47,7 +64,7 @@ export async function claimRegistrationEnrollmentCashCore(input: {
     code: "cash_claimed",
   });
   await notifyCashClaim({
-    lead,
+    lead: { ...lead, snapshotTotal: charge.amount, snapshotCurrency: charge.currency },
     locale: input.locale as Locale,
     sectionLabel: input.sectionLabel,
   });

@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { loadRegistrationStatusCounts } from "@/lib/dashboard/loadRegistrationStatusCounts";
+import {
+  loadRegistrationEnrolledCount,
+  loadRegistrationStatusCounts,
+} from "@/lib/dashboard/loadRegistrationStatusCounts";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 function clientReturning(data: unknown, error: unknown = null) {
@@ -45,5 +48,40 @@ describe("loadRegistrationStatusCounts", () => {
       new: 0,
       contacted: 0,
     });
+  });
+});
+
+describe("loadRegistrationEnrolledCount", () => {
+  function enrolledClient(plan: unknown, count: number) {
+    const calls: string[] = [];
+    const chain: Record<string, unknown> = {};
+    const self = () => chain;
+    chain.select = vi.fn(self);
+    chain.eq = vi.fn(self);
+    chain.limit = vi.fn(() => Promise.resolve({ data: plan, error: null }));
+    chain.or = vi.fn((filters: string) => {
+      calls.push(filters);
+      return Promise.resolve({ count, error: null });
+    });
+    chain.then = (onfulfilled: (value: { count: number; error: null }) => unknown) =>
+      Promise.resolve({ count, error: null }).then(onfulfilled);
+    return { client: { from: vi.fn(() => chain) } as unknown as SupabaseClient, calls };
+  }
+
+  // REGRESSION CHECK: Enrolled drop-ins leave the header count only when a plan is active.
+  it("keeps null intent and drops drop-in when a plan is active", async () => {
+    const { client, calls } = enrolledClient(
+      [{ id: "p1", cohort_id: "c1", is_active: true }],
+      4,
+    );
+    expect(await loadRegistrationEnrolledCount(client)).toBe(4);
+    expect(calls[0]).toContain("intent.is.null");
+    expect(calls[0]).toContain("intent.neq.drop_in");
+  });
+
+  it("does not filter intent when no plan exists", async () => {
+    const { client, calls } = enrolledClient([], 2);
+    expect(await loadRegistrationEnrolledCount(client)).toBe(2);
+    expect(calls).toEqual([]);
   });
 });

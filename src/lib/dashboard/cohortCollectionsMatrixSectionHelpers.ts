@@ -16,9 +16,28 @@ export function formatCohortCollectionsPercent(ratio: number, locale: string): s
   }).format(ratio);
 }
 
+function viewHasBundleCharges(view: SectionCollectionsView): boolean {
+  return view.students.some(
+    (student) =>
+      Boolean(student.row.currentPlan?.bundleState) ||
+      student.row.cells.some((cell) => cell.bundleState != null),
+  );
+}
+
 export function sectionBillingSummary(view: SectionCollectionsView) {
   const firstRow = view.students[0]?.row ?? null;
   const currentPlan = firstRow?.currentPlan ?? null;
+  if (viewHasBundleCharges(view)) {
+    return {
+      monthlyFee: view.referenceMonthlyFeeAmount,
+      enrollmentFee: firstRow?.enrollmentFeeAmount ?? 0,
+      currency:
+        view.referenceMonthlyFeeCurrency ??
+        currentPlan?.currency ??
+        firstRow?.enrollmentFeeCurrency ??
+        "USD",
+    };
+  }
   const currency =
     currentPlan?.currency ?? firstRow?.enrollmentFeeCurrency ?? "USD";
   return {

@@ -51,7 +51,9 @@ export type StudentPaymentSlotResult =
         | "already_processed"
         | "upload_failed"
         | "select_failed"
-        | "future_month_not_allowed";
+        | "future_month_not_allowed"
+        | "bundle_included"
+        | "bundle_month_review_pending";
     };
 
 export type StudentPaymentSlotFailureReason = Extract<

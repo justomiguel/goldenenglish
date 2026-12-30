@@ -95,4 +95,17 @@ describe("applyRegistrationFunnelFilter", () => {
     expect(text).not.toContain("fee_snapshot");
     expect(text).not.toContain("or ");
   });
+
+  // REGRESSION CHECK: A bundle marker with total 0 must count as a charging lead.
+  it("treats a bundle marker as a fee lead when a plan is active", () => {
+    const { query, calls } = capture();
+    applyRegistrationFunnelFilter(query, "contacted", [], 0, true);
+    expect(calls.join("\n")).toContain("fee_snapshot->bundle->>kind.eq.bundle");
+  });
+
+  it("keeps a bundle lead out of waiting for a section when a plan is active", () => {
+    const { query, calls } = capture();
+    applyRegistrationFunnelFilter(query, "awaiting_section", [], 0, true);
+    expect(calls.join("\n")).toContain("fee_snapshot->bundle.is.null");
+  });
 });

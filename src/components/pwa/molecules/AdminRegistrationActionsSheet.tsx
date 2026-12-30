@@ -26,6 +26,7 @@ export function AdminRegistrationActionsSheet({
   onMarkContacted,
   onStartEnrollmentFee,
   onWork,
+  bundlePricing,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -43,6 +44,7 @@ export function AdminRegistrationActionsSheet({
   onMarkContacted: (row: AdminRegistrationRow) => void;
   onStartEnrollmentFee: (row: AdminRegistrationRow) => void;
   onWork: (task: RegistrationWorkTask) => void;
+  bundlePricing?: Dictionary["bundlePricing"];
 }) {
   return (
     <Modal
@@ -68,6 +70,7 @@ export function AdminRegistrationActionsSheet({
         onDelete={onDelete}
         onClose={() => onOpenChange(false)}
         onWork={onWork}
+        bundlePricing={open ? bundlePricing : undefined}
       />
     </Modal>
   );

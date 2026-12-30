@@ -58,6 +58,7 @@ export interface AdminRegistrationsPwaListProps {
     onPageChange: (page: number) => void;
   };
   selection?: RegistrationPageSelection;
+  bundlePricing?: Dictionary["bundlePricing"];
 }
 
 export function AdminRegistrationsPwaList({
@@ -93,6 +94,7 @@ export function AdminRegistrationsPwaList({
   emptyMessage,
   pagination,
   selection,
+  bundlePricing,
 }: AdminRegistrationsPwaListProps) {
   if (listEmpty) {
     return (
@@ -142,6 +144,7 @@ export function AdminRegistrationsPwaList({
             onIntakeDone={onIntakeDone}
             rowSelected={selection?.selectedIds.includes(r.id)}
             onToggleSelected={selection ? (id) => selection.toggle(id) : undefined}
+            bundlePricing={bundlePricing}
           />
         ))}
       </ul>

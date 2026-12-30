@@ -3,6 +3,8 @@ import { revalidatePath } from "next/cache";
 import { todayIsoDate } from "@/lib/billing/paymentMethod";
 import { amountsMatchForCurrency } from "@/lib/billing/upsertApprovedMonthlyPaymentSupport";
 import { logSupabaseClientError } from "@/lib/logging/serverActionLog";
+import { readBundleMarker } from "@/lib/billing/bundlePricing/bundleRows";
+import { applyBundleEnrollmentGatewayCapture } from "@/lib/register/applyBundleEnrollmentGatewayCapture";
 
 export type ApplyEnrollmentGatewayCaptureResult =
   | { ok: true; skipped?: string; studentId?: string }
@@ -31,6 +33,17 @@ export async function applyEnrollmentGatewayCapture(input: {
   if (!data) return { ok: true, skipped: "not_found" };
 
   const row = data as Record<string, unknown>;
+  if (readBundleMarker(row.fee_snapshot)) {
+    return applyBundleEnrollmentGatewayCapture({
+      admin: input.admin,
+      registrationId: input.registrationId,
+      gatewayAmount: input.gatewayAmount,
+      gatewayCurrency: input.gatewayCurrency,
+      locale: input.locale,
+      acceptedStudentId:
+        row.accepted_student_id == null ? undefined : String(row.accepted_student_id),
+    });
+  }
   if (String(row.status ?? "") === "enrolled") {
     const studentId =
       row.accepted_student_id == null ? undefined : String(row.accepted_student_id);

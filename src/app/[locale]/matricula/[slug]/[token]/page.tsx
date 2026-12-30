@@ -1,5 +1,6 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { bundlePayLabels, bundlePayScreenLabels } from "@/lib/register/bundlePayView";
 import { loadRegistrationMatriculaPayPage } from "@/lib/register/loadRegistrationMatriculaPayPage";
 import { buildMatriculaPayPath } from "@/lib/site/publicSharePaths";
 import { getBrandForRequest } from "@/lib/brand/server";
@@ -53,6 +54,32 @@ export default async function MatriculaPayPage({
   const r = dict.register;
   const studentName = `${page.context.firstName} ${page.context.lastName}`.trim();
 
+  const bundleScreen = page.bundlePay ? bundlePayScreenLabels(dict.bundlePricing, page.bundlePay) : {};
+  const labels = {
+    title: r.enrollmentPayTitle,
+    lead: r.enrollmentPayLead,
+    full: r.enrollmentPayFull,
+    alreadyIn: r.enrollmentPayAlreadyIn,
+    amount: r.enrollmentPayAmount,
+    enrollmentKind: dict.admin.registrations.intake.enrollmentKind,
+    noFee: r.enrollmentPayNoFee,
+    needsSection: r.enrollmentPayNeedsSection,
+    receiptPending: r.enrollmentPayReceiptPending,
+    captured: r.enrollmentPayCaptured,
+    capturedFull: r.enrollmentPayCapturedFull,
+    noMethods: r.enrollmentPayNoMethods,
+    contact: r.enrollmentPayContact,
+    whatsapp: r.enrollmentPayWhatsapp,
+    noAlternatives: r.enrollmentPayNoAlternatives,
+    offerLead: r.enrollmentPayOfferLead,
+    offerAccept: r.enrollmentPayOfferAccept,
+    offerGone: r.enrollmentPayOfferGone,
+    leaving: r.enrollmentPayLeaving,
+    gatewayRejected: r.enrollmentPayGatewayRejected,
+    gatewayPending: r.enrollmentPayGatewayPending,
+    cashOk: r.enrollmentPayCashOk,
+  };
+
   return (
     <RegistrationMatriculaPayScreen
       locale={locale}
@@ -63,30 +90,9 @@ export default async function MatriculaPayPage({
       sectionIsFull={page.sectionIsFull}
       result={result}
       homeHref={`/${locale}`}
-      labels={{
-        title: r.enrollmentPayTitle,
-        lead: r.enrollmentPayLead,
-        full: r.enrollmentPayFull,
-        alreadyIn: r.enrollmentPayAlreadyIn,
-        amount: r.enrollmentPayAmount,
-        enrollmentKind: dict.admin.registrations.intake.enrollmentKind,
-        noFee: r.enrollmentPayNoFee,
-        needsSection: r.enrollmentPayNeedsSection,
-        receiptPending: r.enrollmentPayReceiptPending,
-        captured: r.enrollmentPayCaptured,
-        capturedFull: r.enrollmentPayCapturedFull,
-        noMethods: r.enrollmentPayNoMethods,
-        contact: r.enrollmentPayContact,
-        whatsapp: r.enrollmentPayWhatsapp,
-        noAlternatives: r.enrollmentPayNoAlternatives,
-        offerLead: r.enrollmentPayOfferLead,
-        offerAccept: r.enrollmentPayOfferAccept,
-        offerGone: r.enrollmentPayOfferGone,
-        leaving: r.enrollmentPayLeaving,
-        gatewayRejected: r.enrollmentPayGatewayRejected,
-        gatewayPending: r.enrollmentPayGatewayPending,
-        cashOk: r.enrollmentPayCashOk,
-      }}
+      bundlePay={page.bundlePay}
+      bundleLabels={page.bundlePay ? bundlePayLabels(dict.bundlePricing) : undefined}
+      labels={{ ...labels, ...bundleScreen }}
       payUi={{
         token,
         methods: page.methods,
@@ -103,7 +109,7 @@ export default async function MatriculaPayPage({
           chooseFile: r.enrollmentPayChooseFile,
           pickSection: r.enrollmentPayPickSection,
           error: r.enrollmentPayError,
-          failures: r.payFailure,
+          failures: { ...dict.bundlePricing.errors.codes, ...r.payFailure },
           receiptOk: r.enrollmentPayReceiptOk,
           acceptOffer: r.enrollmentPayOfferAccept,
           cash: r.enrollmentPayCash,

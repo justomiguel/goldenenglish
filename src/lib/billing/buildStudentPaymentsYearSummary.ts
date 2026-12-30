@@ -1,3 +1,4 @@
+import { bundleSummaryYear } from "@/lib/billing/bundleStripFocus";
 import { periodIndex } from "@/lib/billing/scholarshipPeriod";
 import type { StudentMonthlyPaymentsView } from "@/types/studentMonthlyPayments";
 
@@ -38,7 +39,7 @@ export function buildStudentPaymentsYearSummary(
     for (const cell of row.cells) {
       const expected = cell.expectedAmount ?? 0;
       const recorded = cell.recordedAmount ?? 0;
-      const displayedRecorded = cell.fullMonthExpectedAmount ?? recorded;
+      const displayedRecorded = cell.bundleState ? recorded : (cell.fullMonthExpectedAmount ?? recorded);
 
       switch (cell.status) {
         case "approved": {
@@ -75,7 +76,7 @@ export function buildStudentPaymentsYearSummary(
   const totalDebt = Math.max(0, totalDebtRaw);
 
   return {
-    year: view.todayYear,
+    year: bundleSummaryYear(view),
     paid: round2(paid),
     pendingReview: round2(pendingReview),
     overdue: round2(overdue),

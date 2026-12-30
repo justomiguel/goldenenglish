@@ -12,9 +12,14 @@ import {
   parseRegistrationIntakeState,
   snapshotTotalFromUnknown,
 } from "@/lib/register/registrationIntake";
+import { bundleSummaryFromSnapshot } from "@/lib/register/registrationBundleSummary";
 import { revalidateRegistrationInbox } from "@/lib/register/registrationIntakeActionSupport";
 import { requestedRegistrationSectionIds } from "@/lib/register/requestedRegistrationSectionIds";
 import { createAdminClient } from "@/lib/supabase/admin";
+import {
+  isLegacyBundleRevert,
+  revertCapturedBundleIfNeeded,
+} from "@/lib/register/bundleAdminRegistration";
 
 const idZ = z.string().uuid();
 
@@ -68,6 +73,7 @@ export async function revertRegistrationFunnelStageAction(input: {
       additionalSectionIds: additional,
     }).some((id) => charging.has(id)),
     feeCaptured: row.fee_captured === true,
+    bundleSummary: bundleSummaryFromSnapshot(row.fee_snapshot),
     enrollmentFeeMailSentAt:
       row.enrollment_fee_mail_sent_at == null ? null : String(row.enrollment_fee_mail_sent_at),
     acceptedStudentId: row.accepted_student_id == null ? null : String(row.accepted_student_id),
@@ -75,6 +81,24 @@ export async function revertRegistrationFunnelStageAction(input: {
   const fromStage = registrationFunnelStage(funnelRow);
   const step = registrationFunnelRevert(funnelRow);
   if (!step.ok || !fromStage) return { ok: false, code: "funnel_revert_not_allowed" };
+  const bundleRevert = await revertCapturedBundleIfNeeded({
+    admin,
+    registrationId: parsed.data,
+    actorId,
+    snapshot: row.fee_snapshot,
+    feeCaptured: row.fee_captured === true,
+  });
+  if (!isLegacyBundleRevert(bundleRevert)) {
+    if (!bundleRevert.ok) return bundleRevert;
+    await recordSystemAudit({
+      action: "registration_funnel_revert",
+      resourceType: "registration",
+      resourceId: parsed.data,
+      payload: { bundle: true },
+    });
+    revalidateRegistrationInbox(input.locale);
+    return { ok: true };
+  }
 
   const patch = { ...step.patch };
   if (patch.status === "contacted") {

@@ -3,7 +3,6 @@ import { useState } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/atoms/Button";
 import { RegistrationPageCheckbox } from "@/components/molecules/RegistrationPageCheckbox";
-import { RegistrationContactCell } from "@/components/dashboard/RegistrationContactCell";
 import type { Dictionary } from "@/types/i18n";
 import type { AdminRegistrationRow } from "@/types/adminRegistration";
 import { RegistrationExistingStudentBadge } from "@/components/dashboard/RegistrationExistingStudentBadge";
@@ -12,9 +11,9 @@ import { formatProfileNameSurnameFirst } from "@/lib/profile/formatProfileDispla
 import { formatCivilIsoDateForDisplay } from "@/lib/calendar/civilGregorianDate";
 import { AdminRegistrationActionsSheet } from "@/components/pwa/molecules/AdminRegistrationActionsSheet";
 import { AdminRegistrationMarkingDialog } from "@/components/dashboard/AdminRegistrationMarkingDialog";
-import { AdminRegistrationReceiptLink } from "@/components/dashboard/AdminRegistrationReceiptLink";
+import { AdminRegistrationPwaBundleLine } from "@/components/pwa/molecules/AdminRegistrationPwaBundleLine";
+import { AdminRegistrationPwaCardFacts } from "@/components/pwa/molecules/AdminRegistrationPwaCardFacts";
 import { useMarkContactedWithLoader } from "@/hooks/useMarkContactedWithLoader";
-import { registrationIntentLabel } from "@/lib/register/registrationIntentLabel";
 import type { CurrentCohortSection } from "@/lib/academics/currentCohort";
 import { AdminRegistrationUniformExtras } from "@/components/dashboard/AdminRegistrationUniformExtras";
 import { AdminRegistrationFamilyGuide } from "@/components/dashboard/AdminRegistrationFamilyGuide";
@@ -47,6 +46,7 @@ export interface AdminRegistrationPwaCardProps {
   onIntakeDone?: () => void;
   rowSelected?: boolean;
   onToggleSelected?: (id: string) => void;
+  bundlePricing?: Dictionary["bundlePricing"];
 }
 
 export function AdminRegistrationPwaCard({
@@ -67,6 +67,7 @@ export function AdminRegistrationPwaCard({
   cycleEndsOn,
   rowSelected = false,
   onToggleSelected,
+  bundlePricing,
 }: AdminRegistrationPwaCardProps) {
   const [actionsOpen, setActionsOpen] = useState(false);
   const marking = useMarkContactedWithLoader(onMarkContacted, () => setActionsOpen(false));
@@ -108,85 +109,17 @@ export function AdminRegistrationPwaCard({
             </span>
           ) : null}
         </p>
-        <div className="grid gap-2 text-sm sm:grid-cols-2">
-          <div>
-            <p className="text-xs uppercase tracking-wide text-[var(--color-muted-foreground)]">
-              {labels.phoneStudent}
-            </p>
-            <RegistrationContactCell
-              entry={contact.student}
-              contactName={r.first_name}
-              instituteName={instituteName}
-              labels={labels}
-            />
-          </div>
-          <div>
-            <p className="text-xs uppercase tracking-wide text-[var(--color-muted-foreground)]">
-              {labels.phoneTutor}
-            </p>
-            <RegistrationContactCell
-              entry={contact.tutor}
-              contactName={r.tutor_name ?? r.first_name}
-              instituteName={instituteName}
-              labels={labels}
-            />
-          </div>
-        </div>
-        <dl className="grid gap-1 text-sm text-[var(--color-muted-foreground)]">
-          <div className="flex flex-wrap gap-x-2 gap-y-0.5">
-            <dt className="sr-only">{labels.email}</dt>
-            <dd className="break-all">{r.email}</dd>
-          </div>
-          <div className="flex flex-wrap gap-x-3">
-            <span>
-              <span className="text-[var(--color-foreground)]">{labels.dni}: </span>
-              {r.dni}
-            </span>
-            <span>
-              <span className="text-[var(--color-foreground)]">{labels.intentColumn}: </span>
-              {registrationIntentLabel(labels, r.intent)}
-            </span>
-            <span>
-              <span className="text-[var(--color-foreground)]">{labels.level}: </span>
-              {r.status === "enrolled"
-                ? (r.activeSectionNames ?? []).join(", ") || labels.emptyValue
-                : formatRegistrationLevelInterestDisplay(labels, r.level_interest)}
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-x-3">
-            <span>
-              <span className="text-[var(--color-foreground)]">{labels.birthDate}: </span>
-              {birthDisplay}
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-x-3">
-            <span>
-              <span className="text-[var(--color-foreground)]">{labels.status}: </span>
-              {r.status === "new" ? (
-                <span className="rounded-full bg-[var(--color-accent)] px-2 py-0.5 text-[0.7rem] font-bold text-[var(--color-accent-foreground)]">
-                  {labels.new}
-                </span>
-              ) : (
-                statusLabel(r.status)
-              )}
-            </span>
-            <span>
-              <span className="text-[var(--color-foreground)]">{labels.received}: </span>
-              {receivedDisplay}
-            </span>
-            {r.enrollmentFeeFamilyClaim === "cash" ? (
-              <span className="inline-flex w-fit items-center rounded-full bg-[var(--color-accent)]/15 px-2 py-0.5 text-xs font-medium text-[var(--color-foreground)]">
-                {labels.intake.cashClaimed}
-              </span>
-            ) : null}
-            {r.enrollmentFeeReceiptPath ? (
-              <AdminRegistrationReceiptLink
-                registrationId={r.id}
-                label={labels.intake.viewReceipt}
-              />
-            ) : null}
-          </div>
-        </dl>
+        <AdminRegistrationPwaCardFacts
+          r={r}
+          labels={labels}
+          statusLabel={statusLabel}
+          contact={contact}
+          instituteName={instituteName}
+          birthDisplay={birthDisplay}
+          receivedDisplay={receivedDisplay}
+          intentDropIn={bundlePricing?.funnel.intentDropIn}
+        />
+        <AdminRegistrationPwaBundleLine locale={locale} summary={r.bundleSummary} copy={bundlePricing?.funnel} />
         <AdminRegistrationUniformExtras
           tenantExtras={r.tenantExtras}
           locale={locale}
@@ -232,6 +165,7 @@ export function AdminRegistrationPwaCard({
           onMarkContacted={marking.mark}
           onStartEnrollmentFee={onStartEnrollmentFee}
           onWork={marking.track}
+          bundlePricing={bundlePricing}
         />
         <AdminRegistrationMarkingDialog
           open={marking.open}

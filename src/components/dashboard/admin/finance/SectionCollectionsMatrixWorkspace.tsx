@@ -9,6 +9,7 @@ import { useSectionCollectionsCellSelection } from "@/hooks/useSectionCollection
 import { sectionCollectionsHasParticularScholarshipMonth } from "@/lib/billing/resolveMatrixScholarshipMarks";
 import { runSectionCellBulkAction } from "@/lib/billing/runSectionCellBulkAction";
 import { SECTION_COLLECTIONS_ENROLLMENT_FEE_CELL_MONTH } from "@/lib/billing/sectionCollectionsEnrollmentFeeCellMonth";
+import { collectionsActionReferenceFee } from "@/lib/billing/collectionsActionReferenceFee";
 import { SectionCollectionsKpisCard } from "./SectionCollectionsKpisCard";
 import { SectionCollectionsMatrixTable } from "./SectionCollectionsMatrixTable";
 import { SectionCollectionsBulkMessageModal } from "./SectionCollectionsBulkMessageModal";
@@ -43,9 +44,7 @@ export function SectionCollectionsMatrixWorkspace({
   const [cellActionModalAction, setCellActionModalAction] = useState<SectionCellBulkAction | null>(null);
   const [cellActionNotice, setCellActionNotice] = useState<string | null>(null);
 
-  const showEnrollmentFeeColumn = view.students.some(
-    (s) => (s.enrollmentFee?.amount ?? 0) > 0,
-  );
+  const showEnrollmentFeeColumn = view.students.some((s) => (s.enrollmentFee?.amount ?? 0) > 0);
 
   const cellSelection = useSectionCollectionsCellSelection({
     students: view.students,
@@ -97,6 +96,8 @@ export function SectionCollectionsMatrixWorkspace({
 
   const selectionCount = selectedIds.size;
   const recipientIds = useMemo(() => Array.from(selectedIds), [selectedIds]);
+  const actionIds = cellSelection.selectedStudents.size > 0 ? [...cellSelection.selectedStudents] : recipientIds;
+  const actionReference = collectionsActionReferenceFee(view, actionIds);
 
   const selectedOverdueIds = useMemo(
     () => recipientIds.filter((id) => view.students.find((r) => r.studentId === id)?.hasOverdue),
@@ -179,8 +180,8 @@ export function SectionCollectionsMatrixWorkspace({
         overdueNotice={overdueNotice}
         cellActionNotice={cellActionNotice}
         overdueBusy={overdueBusy}
-        referenceMonthlyAmount={view.referenceMonthlyFeeAmount}
-        referenceMonthlyCurrency={view.referenceMonthlyFeeCurrency}
+        referenceMonthlyAmount={actionReference.amount}
+        referenceMonthlyCurrency={actionReference.currency}
         onSelectOverdue={selectOverdue}
         onClearSelection={clearSelection}
         onOpenMessageModal={() => setModalOpen(true)}
@@ -240,8 +241,8 @@ export function SectionCollectionsMatrixWorkspace({
         dict={dict}
         billingLabels={billingLabels}
         locale={locale as Locale}
-        referenceMonthlyAmount={view.referenceMonthlyFeeAmount}
-        referenceMonthlyCurrency={view.referenceMonthlyFeeCurrency}
+        referenceMonthlyAmount={actionReference.amount}
+        referenceMonthlyCurrency={actionReference.currency}
       />
     </div>
   );

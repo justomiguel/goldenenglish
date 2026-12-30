@@ -14,9 +14,12 @@ import { FinanceSettingsPanel } from "@/components/dashboard/admin/finance/Finan
 import { loadFlowChileGatewayAdminRow } from "@/app/[locale]/dashboard/admin/finance/flowGatewaySettingsActions";
 import { loadMercadoPagoGatewayAdminRows } from "@/app/[locale]/dashboard/admin/finance/mercadoPagoGatewaySettingsActions";
 import { CohortCollectionsMatrixClient } from "@/components/dashboard/admin/finance/CohortCollectionsMatrixClient";
+import { BundleMonthLabelsProvider } from "@/components/billing/BundleMonthLabels";
+import { bundleMonthLabelsFromDict } from "@/lib/billing/bundleMonthLabelsFromDict";
 import { FinanceHubCohortSelector } from "@/components/dashboard/admin/finance/FinanceHubCohortSelector";
 import { FinanceHubKpiStrip } from "@/components/dashboard/admin/finance/FinanceHubKpiStrip";
 import { loadAdminCohortCollectionsBulk } from "@/lib/billing/loadAdminCohortCollectionsBulk";
+import { resolveCollectionsViewPeriod } from "@/lib/billing/resolveCollectionsViewPeriod";
 import { loadBillingCurrencySetting } from "@/lib/billing/loadBillingCurrencySetting";
 import { loadBankTransferInstructionsSetting } from "@/lib/billing/loadBankTransferInstructionsSetting";
 import { loadEventsBankTransferEnabledSetting } from "@/lib/events/server/loadEventsBankTransferEnabledSetting";
@@ -29,7 +32,6 @@ import { loadEventPaymentsForFinanceKpis } from "@/lib/billing/financeSources/lo
 import { FinanceEventsPaymentsPanel } from "@/components/dashboard/admin/finance/FinanceEventsPaymentsPanel";
 import {
   loadFinanceHubPendingCounts,
-  parseFinanceHubYear,
   pickFinanceHubCohort,
 } from "@/lib/dashboard/finance/loadFinanceHubPendingCounts";
 import type { Locale } from "@/types/i18n";
@@ -80,16 +82,18 @@ export default async function AdminFinanceHubPage({
   const cohorts = cohortRows ?? [];
   const cohort = pickFinanceHubCohort(cohorts, search.cohort);
 
-  const today = new Date();
-  const todayYear = today.getFullYear();
-  const todayMonth = today.getMonth() + 1;
-  const year = parseFinanceHubYear(search.year, todayYear);
+  const period = await resolveCollectionsViewPeriod({
+    supabase,
+    explicitYear: search.year,
+    cohortId: cohort?.id ?? null,
+  });
+  const year = period.year;
 
   const matrix =
     needsCohortBillingMatrix && cohort
       ? await loadAdminCohortCollectionsBulk(supabase, cohort.id, {
           todayYear: year,
-          todayMonth: year === todayYear ? todayMonth : 12,
+          todayMonth: period.todayMonth,
         })
       : null;
 
@@ -157,6 +161,7 @@ export default async function AdminFinanceHubPage({
         dict={financeDict.hub}
       >
         {tab === "collections" && matrix ? (
+          <BundleMonthLabelsProvider labels={bundleMonthLabelsFromDict(dict)}>
           <CohortCollectionsMatrixClient
             matrix={matrix}
             overviewDict={financeDict.overview}
@@ -165,6 +170,7 @@ export default async function AdminFinanceHubPage({
             sectionHrefBase={`${baseHref}/collections`}
             totalsCurrency={billingCurrency.currency}
           />
+          </BundleMonthLabelsProvider>
         ) : null}
         {tab === "collections" && !matrix && cohort ? (
           <p className="rounded-2xl border border-dashed border-[var(--color-border)] bg-[var(--color-background)] p-6 text-center text-sm text-[var(--color-muted-foreground)]">

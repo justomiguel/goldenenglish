@@ -29,6 +29,8 @@ import {
 } from "@/lib/billing/monthlyFeeChargeMode";
 import { resolveEffectiveSectionFeePlan } from "@/lib/billing/resolveEffectiveSectionFeePlan";
 import { sectionIsClassPackBilled } from "@/lib/billing/sectionBillingMode";
+import { bundleSectionReferenceFee } from "@/lib/billing/bundleSectionReferenceFee";
+import type { BundleChargeIndex } from "@/lib/billing/bundlePricing/bundleChargePlans";
 
 export interface SectionCollectionsStudentInput {
   studentId: string;
@@ -73,6 +75,8 @@ export interface BuildSectionCollectionsViewInput {
   sectionBillingMode?: string | null;
   /** Live cohort default when the section has no plan in effect. */
   cohortDefaultMonthlyFee?: number | null;
+  /** Preloaded bundle charges. When omitted, every student keeps the section plans. */
+  bundleCharges?: BundleChargeIndex;
 }
 
 function enrollmentFeeAmount(input: BuildSectionCollectionsViewInput): number {
@@ -115,13 +119,25 @@ export function buildSectionCollectionsView(
   const referencePlan = sectionIsClassPackBilled(input.sectionBillingMode)
     ? null
     : resolveEffectiveSectionFeePlan(input.plans, input.todayYear, input.todayMonth);
+  const bundleReference =
+    !sectionIsClassPackBilled(input.sectionBillingMode) && input.bundleCharges
+      ? bundleSectionReferenceFee({
+          charges: input.bundleCharges,
+          sectionId: input.sectionId,
+          year: input.todayYear,
+          month: input.todayMonth,
+          studentIds: input.students.map((student) => student.studentId),
+        })
+      : null;
   const studentRows: SectionCollectionsStudentRow[] = input.students.map((s) => {
     const studentEnrollmentFee = s.enrollmentFeeExempt ? 0 : enrollmentFee;
     const row: StudentMonthlyPaymentSectionRow = buildStudentMonthlyPaymentsRow({
       sectionId: input.sectionId,
       sectionName: input.sectionName,
       cohortName: input.cohortName,
-      plans: input.plans,
+      plans: input.bundleCharges
+        ? input.bundleCharges.plansFor(s.studentId, input.sectionId, input.plans)
+        : input.plans,
       payments: s.payments,
       scholarship: s.scholarships,
       todayYear: input.todayYear,
@@ -189,8 +205,12 @@ export function buildSectionCollectionsView(
     sectionEndsOn: input.sectionEndsOn,
     monthlyFeeChargeMode,
     allowAdvanceMonthlyPayment: input.allowAdvanceMonthlyPayment === true,
-    referenceMonthlyFeeAmount: referencePlan?.monthlyFee ?? null,
-    referenceMonthlyFeeCurrency: referencePlan?.currency ?? null,
+    referenceMonthlyFeeAmount: bundleReference
+      ? bundleReference.amount
+      : (referencePlan?.monthlyFee ?? null),
+    referenceMonthlyFeeCurrency: bundleReference
+      ? bundleReference.currency
+      : (referencePlan?.currency ?? null),
     students: studentRows,
     kpis: buildSectionCollectionsKpis(studentRows),
   };

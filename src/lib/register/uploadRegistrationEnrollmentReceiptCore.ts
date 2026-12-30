@@ -9,8 +9,12 @@ import { buildRegistrationEnrollmentReceiptPath } from "@/lib/register/buildRegi
 import {
   familyEmailFromPayLead,
   loadRegistrationPayLeadByToken,
-  requestedSectionIdsFromLead,
 } from "@/lib/register/loadRegistrationPayLeadByToken";
+import {
+  checkoutChargeFromPrepared,
+  prepareBundleCheckout,
+} from "@/lib/register/prepareBundleCheckout";
+import type { BundleErrorCode } from "@/lib/billing/bundlePricing/bundleErrorCode";
 import { requestedSectionsHaveOpenSeats } from "@/lib/register/requestedSectionsHaveOpenSeats";
 import { absoluteUrlForRequest } from "@/lib/site/requestPublicUrl";
 import type { Locale } from "@/types/i18n";
@@ -29,7 +33,8 @@ export type UploadRegistrationEnrollmentReceiptResult =
         | "already_captured"
         | "no_amount"
         | "storage_failed"
-        | "update_failed";
+        | "update_failed"
+        | BundleErrorCode;
     };
 
 export async function uploadRegistrationEnrollmentReceiptCore(input: {
@@ -58,13 +63,15 @@ export async function uploadRegistrationEnrollmentReceiptCore(input: {
   if (lead.status === "enrolled") return { ok: false, code: "enrolled" };
   if (lead.intakeState === "offer_pending") return { ok: false, code: "section_full" };
   if (lead.feeCaptured) return { ok: false, code: "already_captured" };
-  if (!(lead.snapshotTotal > 0)) return { ok: false, code: "no_amount" };
+  const prepared = await prepareBundleCheckout(input.admin, lead);
+  if (!prepared.ok) return prepared;
+  const charge = checkoutChargeFromPrepared(lead, prepared);
+  if (!(charge.amount > 0)) return { ok: false, code: "no_amount" };
 
-  const open = await requestedSectionsHaveOpenSeats(
-    input.admin,
-    requestedSectionIdsFromLead(lead),
-  );
-  if (!open) return { ok: false, code: "section_full" };
+  if (charge.sectionIds.length > 0) {
+    const open = await requestedSectionsHaveOpenSeats(input.admin, charge.sectionIds);
+    if (!open) return { ok: false, code: "section_full" };
+  }
 
   const path = buildRegistrationEnrollmentReceiptPath({
     registrationId: lead.id,
@@ -99,7 +106,7 @@ export async function uploadRegistrationEnrollmentReceiptCore(input: {
 
   revalidatePath(`/${input.locale}/dashboard/admin/registrations`, "page");
   await notifyReceiptUploaded({
-    lead,
+    lead: { ...lead, snapshotTotal: charge.amount, snapshotCurrency: charge.currency },
     locale: input.locale as Locale,
     sectionLabel: input.sectionLabel,
   });

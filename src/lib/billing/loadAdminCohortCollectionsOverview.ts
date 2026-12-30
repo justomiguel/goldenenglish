@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadAdminSectionCollectionsView } from "@/lib/billing/loadAdminSectionCollectionsView";
+import { loadBundleCharges } from "@/lib/billing/bundlePricing/server/loadBundleCharges";
 import { toCohortCollectionsSectionSummary } from "@/lib/billing/buildSectionCollectionsView";
 import {
   SECTION_COLLECTIONS_HEALTH_THRESHOLDS,
@@ -132,11 +133,15 @@ export async function loadAdminCohortCollectionsOverview(
     };
   }
 
+  const bundleCharges = await loadBundleCharges({
+    sectionIds: sectionRows.map((s) => s.id),
+  });
   const summaries = await Promise.all(
     sectionRows.map(async (s) => {
       const view = await loadAdminSectionCollectionsView(supabase, s.id, {
         todayYear: opts.todayYear,
         todayMonth: opts.todayMonth,
+        bundleCharges,
       });
       if (!view) return null;
       return toCohortCollectionsSectionSummary(view, s.archived_at);

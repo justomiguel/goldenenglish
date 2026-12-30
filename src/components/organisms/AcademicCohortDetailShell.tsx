@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, type ReactNode } from "react";
 import { usePersistentPageTab } from "@/hooks/usePersistentPageTab";
-import { Inbox, LayoutDashboard, Layers, TriangleAlert } from "lucide-react";
+import { Inbox, LayoutDashboard, Layers, Tags, TriangleAlert } from "lucide-react";
 import {
   UnderlineTabBar,
   underlinePanelId,
@@ -14,7 +14,12 @@ import {
   ADMIN_TUTORIAL_ACTIVATE_COHORT_SECTIONS_TAB_EVENT,
 } from "@/lib/admin-tutorials/selectors";
 
-export type AcademicCohortDetailTabId = "overview" | "sections" | "retention" | "transfers";
+export type AcademicCohortDetailTabId =
+  | "overview"
+  | "sections"
+  | "retention"
+  | "transfers"
+  | "pricing";
 
 export interface AcademicCohortDetailShellLabels {
   tablistAria: string;
@@ -25,6 +30,8 @@ export interface AcademicCohortDetailShellLabels {
   retentionLead: string;
   transfers: string;
   transfersLead: string;
+  pricing?: string;
+  pricingLead?: string;
 }
 
 export interface AcademicCohortDetailShellProps {
@@ -34,9 +41,10 @@ export interface AcademicCohortDetailShellProps {
   sections: ReactNode;
   retention: ReactNode;
   transferInbox: ReactNode;
+  pricing?: ReactNode;
 }
 
-const ORDER: AcademicCohortDetailTabId[] = ["overview", "sections", "retention", "transfers"];
+const BASE_ORDER: AcademicCohortDetailTabId[] = ["overview", "sections", "retention", "transfers"];
 
 export function AcademicCohortDetailShell({
   labels,
@@ -45,11 +53,14 @@ export function AcademicCohortDetailShell({
   sections,
   retention,
   transferInbox,
+  pricing,
 }: AcademicCohortDetailShellProps) {
   const idPrefix = useId().replace(/:/g, "");
+  const order = pricing ? [...BASE_ORDER, "pricing" as const] : BASE_ORDER;
+  const fallback = order.includes(defaultTab) ? defaultTab : "overview";
   const { value: tab, setValue: setTab } = usePersistentPageTab<AcademicCohortDetailTabId>({
-    allowed: ORDER,
-    fallback: defaultTab,
+    allowed: order,
+    fallback,
   });
 
   useEffect(() => {
@@ -58,7 +69,7 @@ export function AcademicCohortDetailShell({
     return () => {
       window.removeEventListener(ADMIN_TUTORIAL_ACTIVATE_COHORT_SECTIONS_TAB_EVENT, onActivateSections);
     };
-  }, []);
+  }, [setTab]);
 
   const items: UnderlineTabItem[] = useMemo(
     () => [
@@ -86,8 +97,11 @@ export function AcademicCohortDetailShell({
         Icon: Inbox,
         tourId: ADMIN_TOUR_ANCHORS.cohortDetailTabTransfers,
       },
+      ...(pricing && labels.pricing
+        ? [{ id: "pricing", label: labels.pricing, Icon: Tags }]
+        : []),
     ],
-    [labels.overview, labels.sections, labels.retention, labels.transfers],
+    [labels.overview, labels.sections, labels.retention, labels.transfers, labels.pricing, pricing],
   );
 
   const panelContent: Record<AcademicCohortDetailTabId, ReactNode> = {
@@ -110,6 +124,14 @@ export function AcademicCohortDetailShell({
         {transferInbox}
       </div>
     ),
+    pricing: pricing ? (
+      <div className="space-y-4">
+        {labels.pricingLead ? (
+          <p className="text-sm text-[var(--color-muted-foreground)]">{labels.pricingLead}</p>
+        ) : null}
+        {pricing}
+      </div>
+    ) : null,
   };
 
   return (
@@ -127,7 +149,7 @@ export function AcademicCohortDetailShell({
           dense
         />
       </div>
-      {ORDER.map((t) => {
+      {order.map((t) => {
         const selected = tab === t;
         return (
           <div

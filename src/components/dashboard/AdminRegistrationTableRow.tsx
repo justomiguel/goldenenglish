@@ -47,6 +47,7 @@ export interface AdminRegistrationTableRowProps {
   cycleEndsOn?: string | null;
   rowSelected?: boolean;
   onToggleSelected?: (id: string) => void;
+  bundlePricing?: Dictionary["bundlePricing"];
 }
 
 export function AdminRegistrationTableRow({
@@ -72,6 +73,7 @@ export function AdminRegistrationTableRow({
   cycleEndsOn,
   rowSelected = false,
   onToggleSelected,
+  bundlePricing,
 }: AdminRegistrationTableRowProps) {
   void _onAccept;
   void _onRevertToNew;
@@ -84,6 +86,7 @@ export function AdminRegistrationTableRow({
     snapshotTotal: r.snapshotTotal,
     snapshotCurrency: r.snapshotCurrency,
     feeSnapshot: r.feeSnapshot,
+    pricePendingLabel: r.bundleSummary && r.bundleSummary.status !== "priced" ? bundlePricing?.funnel.cardReview : undefined,
     locale,
     labels: labels.intake,
   });
@@ -145,7 +148,7 @@ export function AdminRegistrationTableRow({
         ) : null}
       </td>
       <td className="min-w-0 max-w-0 break-words px-3 py-2 align-top">
-        {registrationIntentLabel(labels, r.intent)}
+        {registrationIntentLabel({ ...labels, intentDropIn: bundlePricing?.funnel.intentDropIn }, r.intent)}
       </td>
       <td className="min-w-0 max-w-0 break-words px-3 py-2 align-top">{r.dni}</td>
       <td className="min-w-0 max-w-0 px-3 py-2 align-top">
@@ -218,6 +221,7 @@ export function AdminRegistrationTableRow({
             onDelete={onDelete}
             onClose={() => setActionsOpen(false)}
             onWork={marking.track}
+            bundlePricing={actionsOpen ? bundlePricing : undefined}
           />
         </Modal>
         <AdminRegistrationMarkingDialog

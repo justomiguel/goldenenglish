@@ -29,6 +29,7 @@ import { loadTrialVisitorsForSection } from "@/lib/register/loadTrialVisitorsFor
 import { SectionEnrollmentLinkPanel } from "@/components/molecules/SectionEnrollmentLinkPanel";
 import { resolveIsAdminSession } from "@/lib/auth/resolveIsAdminSession";
 import type { AdminSectionHealthLearningRoute } from "@/types/adminSectionHealth";
+import { loadPlanCohortDropIns } from "@/lib/billing/bundlePricing/server/loadPlanCohortDropIns";
 
 interface PageProps {
   params: Promise<{ locale: string; cohortId: string; sectionId: string }>;
@@ -115,6 +116,9 @@ export default async function AcademicSectionPage({ params, searchParams }: Page
   const editableByDate = Object.fromEntries(
     (attendanceMatrix?.classDays ?? []).map((day) => [day, day <= todayIso]),
   );
+  const dropInBookings = await loadPlanCohortDropIns(sectionId, attendanceMatrix?.classDays);
+  const { dropIn, shared, errors, setup } = dict.bundlePricing;
+  const dropInCopy = { dropIn, shared, errors, setup };
   const attendancePanel = (
     <AcademicSectionPageAttendancePanel
       locale={locale}
@@ -129,6 +133,8 @@ export default async function AcademicSectionPage({ params, searchParams }: Page
       editableByDate={editableByDate}
       dTeacherAttendance={dTeacherAttendance}
       trialVisitors={trialVisitors}
+      dropInBookings={dropInBookings}
+      dropInCopy={dropInCopy}
     />
   );
 

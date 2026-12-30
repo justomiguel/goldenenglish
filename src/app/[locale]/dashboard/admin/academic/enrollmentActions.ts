@@ -13,6 +13,7 @@ import { cancelReminderJobsForEnrollmentId } from "@/lib/notifications/cancelRem
 import { parseJoinDispositionInput } from "@/lib/billing/joinBillingDispositionSchema";
 import { runJoinBillingDisposition } from "@/lib/billing/runJoinBillingDisposition";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { syncBundleChargesAfterEnrollment } from "@/lib/billing/bundlePricing/server/syncBundleChargesAfterEnrollment";
 
 const uuid = z.string().uuid();
 
@@ -116,6 +117,7 @@ export async function enrollStudentInSectionAction(input: {
       },
     });
 
+    await syncBundleChargesAfterEnrollment([studentId.data]);
     revalidateAcademicSurfaces(input.locale);
     revalidatePath(`/${input.locale}/dashboard/admin`, "page");
     return { ok: true, enrollmentId: r.enrollmentId };
@@ -186,6 +188,7 @@ export async function adminDirectSectionMoveAction(input: {
       },
     });
 
+    await syncBundleChargesAfterEnrollment([sid.data]);
     revalidateAcademicSurfaces(input.locale);
     return { ok: true };
   } catch (err) {

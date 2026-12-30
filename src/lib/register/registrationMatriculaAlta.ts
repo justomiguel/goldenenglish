@@ -10,8 +10,12 @@ export function matriculaBlocksManualAlta(row: {
   chargesEnrollmentFee?: boolean;
   snapshotTotal?: number;
   feeCaptured?: boolean;
+  bundleSummary?: { kind?: string } | null;
 }): boolean {
-  const due = row.chargesEnrollmentFee === true || (row.snapshotTotal ?? 0) > 0;
+  const due =
+    row.bundleSummary?.kind === "bundle" ||
+    row.chargesEnrollmentFee === true ||
+    (row.snapshotTotal ?? 0) > 0;
   return due && row.feeCaptured !== true;
 }
 

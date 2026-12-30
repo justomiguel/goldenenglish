@@ -21,9 +21,13 @@ import { isPubliclyReachableUrl } from "@/lib/site/isPubliclyReachableUrl";
 import { logServerActionInvariantViolation } from "@/lib/logging/serverActionLog";
 import { requestedSectionsHaveOpenSeats } from "@/lib/register/requestedSectionsHaveOpenSeats";
 import {
+  checkoutChargeFromPrepared,
+  prepareBundleCheckout,
+} from "@/lib/register/prepareBundleCheckout";
+import type { BundleErrorCode } from "@/lib/billing/bundlePricing/bundleErrorCode";
+import {
   familyEmailFromPayLead,
   loadRegistrationPayLeadByToken,
-  requestedSectionIdsFromLead,
 } from "@/lib/register/loadRegistrationPayLeadByToken";
 
 export type RegistrationEnrollmentGatewayMethod = "mercadopago" | "flow";
@@ -42,7 +46,8 @@ export type StartRegistrationEnrollmentGatewayResult =
         | "currency_unsupported"
         | "method_unavailable"
         | "no_public_url"
-        | "gateway_error";
+        | "gateway_error"
+        | BundleErrorCode;
     };
 
 export async function startRegistrationEnrollmentGatewayCore(input: {
@@ -57,19 +62,21 @@ export async function startRegistrationEnrollmentGatewayCore(input: {
   if (lead.status === "enrolled") return { ok: false, code: "enrolled" };
   if (lead.intakeState === "offer_pending") return { ok: false, code: "section_full" };
   if (lead.feeCaptured) return { ok: false, code: "already_captured" };
-  if (!(lead.snapshotTotal > 0)) return { ok: false, code: "no_amount" };
+  const prepared = await prepareBundleCheckout(input.admin, lead);
+  if (!prepared.ok) return prepared;
+  const charge = checkoutChargeFromPrepared(lead, prepared);
+  if (!(charge.amount > 0)) return { ok: false, code: "no_amount" };
 
-  const open = await requestedSectionsHaveOpenSeats(
-    input.admin,
-    requestedSectionIdsFromLead(lead),
-  );
-  if (!open) return { ok: false, code: "section_full" };
+  if (charge.sectionIds.length > 0) {
+    const open = await requestedSectionsHaveOpenSeats(input.admin, charge.sectionIds);
+    if (!open) return { ok: false, code: "section_full" };
+  }
 
   const payerEmail = await familyEmailFromPayLead(lead);
   if (!payerEmail) return { ok: false, code: "no_payer_email" };
 
   const billing = await loadBillingCurrencySetting(input.admin);
-  const currency = enrollmentFeeChargeCurrency(lead.snapshotCurrency, billing.currency);
+  const currency = enrollmentFeeChargeCurrency(charge.currency, billing.currency);
   const country = gatewayCountryForBillingCurrency(currency);
   if (!country) return { ok: false, code: "currency_unsupported" };
   if (!gatewaySupportsBillingCurrency(input.method, currency)) {
@@ -79,7 +86,7 @@ export async function startRegistrationEnrollmentGatewayCore(input: {
   const origin = await getRequestPublicSiteUrl();
   if (!origin) return { ok: false, code: "no_public_url" };
   const originStr = origin.toString();
-  const amount = Math.round(lead.snapshotTotal);
+  const amount = Math.round(charge.amount);
   const title = `Matrícula ${lead.firstName} ${lead.lastName}`.trim();
   const returnUrl = new URL("/api/register/enrollment-pay-return", originStr);
   returnUrl.searchParams.set("locale", input.locale);

@@ -77,4 +77,19 @@ describe("validateStudentSectionMonthlySlot", () => {
     const r = await validateStudentSectionMonthlySlot(supabase, input);
     expect(r).toEqual({ ok: true, effectiveAmount: 50000, currency: "CLP" });
   });
+
+  it("forwards bundle_included and bundle_month_review_pending", async () => {
+    mockEnrolled.mockResolvedValue(true);
+    mockPlan.mockResolvedValueOnce({ code: "bundle_included" });
+    await expect(validateStudentSectionMonthlySlot(supabase, input)).resolves.toEqual({
+      ok: false,
+      reason: "bundle_included",
+    });
+    mockPlan.mockResolvedValueOnce({ code: "bundle_month_review_pending" });
+    await expect(validateStudentSectionMonthlySlot(supabase, input)).resolves.toEqual({
+      ok: false,
+      reason: "bundle_month_review_pending",
+    });
+    expect(mockAdvance).not.toHaveBeenCalled();
+  });
 });

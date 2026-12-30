@@ -127,7 +127,7 @@ export async function startStudentFlowMonthlyPayment(
     if (core.code === "slot") {
       return {
         ok: false,
-        message: messageForFlowMonthlySlotFailure(pe, core.slotReason),
+        message: messageForFlowMonthlySlotFailure(pe, core.slotReason, dict),
       };
     }
     return { ok: false, message: pe.slotNotFound };

@@ -4,9 +4,12 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { createClient } from "@/lib/supabase/server";
 import { resolveIsAdminSession } from "@/lib/auth/resolveIsAdminSession";
 import { loadAdminSectionCollectionsView } from "@/lib/billing/loadAdminSectionCollectionsView";
+import { resolveCollectionsViewPeriod } from "@/lib/billing/resolveCollectionsViewPeriod";
 import { loadBillingCurrencySetting } from "@/lib/billing/loadBillingCurrencySetting";
 import { loadSectionCollectionsScholarshipsList } from "@/lib/billing/loadSectionCollectionsScholarshipsList";
 import { SectionCollectionsClient } from "@/components/dashboard/admin/finance/SectionCollectionsClient";
+import { BundleMonthLabelsProvider } from "@/components/billing/BundleMonthLabels";
+import { bundleMonthLabelsFromDict } from "@/lib/billing/bundleMonthLabelsFromDict";
 import { ADMIN_TOUR_ANCHORS } from "@/lib/admin-tutorials/selectors";
 import { AdminBackLink } from "@/components/dashboard/AdminBackLink";
 import { AdminPageHeader } from "@/components/dashboard/AdminPageHeader";
@@ -18,13 +21,6 @@ export const metadata: Metadata = {
 interface PageProps {
   params: Promise<{ locale: string; sectionId: string }>;
   searchParams: Promise<{ year?: string }>;
-}
-
-function parseYear(input: string | undefined, fallback: number): number {
-  if (!input) return fallback;
-  const n = Number.parseInt(input, 10);
-  if (!Number.isFinite(n) || n < 2000 || n > 2100) return fallback;
-  return n;
 }
 
 export default async function AdminCollectionsSectionPage({
@@ -44,14 +40,17 @@ export default async function AdminCollectionsSectionPage({
   const isAdmin = await resolveIsAdminSession(supabase, user.id);
   if (!isAdmin) redirect(`/${locale}/dashboard`);
 
-  const today = new Date();
-  const todayYear = today.getFullYear();
-  const year = parseYear(search.year, todayYear);
+  const period = await resolveCollectionsViewPeriod({
+    supabase,
+    explicitYear: search.year,
+    sectionId,
+  });
+  const year = period.year;
 
   const [view, billingCurrency, sectionScholarships] = await Promise.all([
     loadAdminSectionCollectionsView(supabase, sectionId, {
       todayYear: year,
-      todayMonth: year === todayYear ? today.getMonth() + 1 : 12,
+      todayMonth: period.todayMonth,
     }),
     loadBillingCurrencySetting(supabase),
     loadSectionCollectionsScholarshipsList(supabase, sectionId),
@@ -71,6 +70,7 @@ export default async function AdminCollectionsSectionPage({
           tourAnchor={ADMIN_TOUR_ANCHORS.sectionCollectionsTitle}
         />
       </div>
+      <BundleMonthLabelsProvider labels={bundleMonthLabelsFromDict(dict)}>
       <SectionCollectionsClient
         view={view}
         sectionScholarships={sectionScholarships}
@@ -81,6 +81,7 @@ export default async function AdminCollectionsSectionPage({
         monthlyFeeChargeEditorDict={dict.dashboard.academicSectionPage.monthlyFeeChargeMode}
         advancePaymentEditorDict={dict.dashboard.academicSectionPage.allowAdvanceMonthlyPayment}
       />
+      </BundleMonthLabelsProvider>
     </div>
   );
 }

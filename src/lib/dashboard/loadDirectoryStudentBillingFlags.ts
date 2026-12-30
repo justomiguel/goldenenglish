@@ -1,30 +1,23 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { parseSectionScheduleSlots } from "@/lib/academics/sectionScheduleSlots";
-import { buildStudentMonthlyPaymentsRow } from "@/lib/billing/buildStudentMonthlyPaymentsRow";
-import type { StudentMonthlyPaymentRecord } from "@/lib/billing/studentMonthlyPaymentsRowModel";
 import { loadSectionBillingModes } from "@/lib/billing/loadSectionBillingModes";
-import { parseMonthlyFeeChargeMode } from "@/lib/billing/monthlyFeeChargeMode";
-import {
-  parseOptionalFeeAmount,
-  resolveEffectiveEnrollmentFeeAmount,
-} from "@/lib/billing/resolveCohortFeeDefaults";
+import { loadBundleCharges } from "@/lib/billing/bundlePricing/server/loadBundleCharges";
 import type { ScholarshipRow } from "@/lib/billing/scholarshipPeriod";
 import {
   directoryFlagsFromEnrollmentFacts,
-  monthlyAppliesFromPaymentCells,
   type DirectoryStudentBillingFlags,
 } from "@/lib/dashboard/directoryBillingStatus";
+import {
+  directoryEnrollmentFeeAmount,
+  monthlySignalForStudent,
+  type DirectoryFlagEnrollmentRow,
+  type DirectoryFlagPaymentRow,
+} from "@/lib/dashboard/directoryMonthlySignal";
 import { logSupabaseClientError } from "@/lib/logging/serverActionLog";
-import { studentMonthlyPaymentsViewHasOverdueBalance } from "@/lib/parent/parentPaymentOverdueSignals";
 import {
   mapSectionFeePlanRow,
   type SectionFeePlan,
   type SectionFeePlanRowDb,
 } from "@/types/sectionFeePlan";
-import type { EnrollmentRow } from "@/lib/billing/loadStudentMonthlyPaymentsViewSupport";
-import type { StudentMonthlyPaymentsView } from "@/types/studentMonthlyPayments";
-
-type FlagEnrollmentRow = EnrollmentRow & { student_id: string };
 
 type ScholarshipDbRow = {
   enrollment_id: string;
@@ -37,93 +30,8 @@ type ScholarshipDbRow = {
   is_active: boolean;
 };
 
-type PaymentDbRow = {
-  id: string;
-  student_id: string;
-  section_id: string | null;
-  month: number;
-  year: number;
-  amount: number | string | null;
-  status: StudentMonthlyPaymentRecord["status"];
-};
-
 const ENROLLMENT_SELECT =
   "id, student_id, section_id, created_at, enrollment_fee_exempt, enrollment_fee_receipt_status, last_enrollment_paid_at, academic_sections(id, name, starts_on, ends_on, schedule_slots, enrollment_fee_amount, monthly_fee_charge_mode, allow_advance_monthly_payment, academic_cohorts(name, default_enrollment_fee_amount, default_monthly_fee))";
-
-function enrollmentFeeAmount(row: FlagEnrollmentRow): number {
-  const raw = row.academic_sections;
-  const sec = Array.isArray(raw) ? raw[0] : raw;
-  const cohort = sec
-    ? Array.isArray(sec.academic_cohorts)
-      ? sec.academic_cohorts[0]
-      : sec.academic_cohorts
-    : null;
-  return resolveEffectiveEnrollmentFeeAmount(
-    parseOptionalFeeAmount(sec?.enrollment_fee_amount),
-    parseOptionalFeeAmount(cohort?.default_enrollment_fee_amount),
-  );
-}
-
-function monthlySignalForStudent(
-  studentId: string,
-  enrollments: FlagEnrollmentRow[],
-  plansBySection: Map<string, SectionFeePlan[]>,
-  payments: PaymentDbRow[],
-  scholarshipsByEnrollment: Map<string, ScholarshipRow[]>,
-  billingModes: Map<string, string | null>,
-  todayYear: number,
-  todayMonth: number,
-): { applies: boolean; overdue: boolean } {
-  try {
-    const rows = enrollments.map((row) => {
-      const raw = row.academic_sections;
-      const sec = Array.isArray(raw) ? raw[0] : raw;
-      const cohort = sec
-        ? Array.isArray(sec.academic_cohorts)
-          ? sec.academic_cohorts[0]
-          : sec.academic_cohorts
-        : null;
-      const sectionPayments = payments
-        .filter((p) => p.student_id === studentId && p.section_id === row.section_id)
-        .map((p) => ({
-          id: p.id,
-          sectionId: p.section_id,
-          month: Number(p.month),
-          year: Number(p.year),
-          amount: p.amount == null ? null : Number(p.amount),
-          status: p.status,
-          receiptSignedUrl: null,
-        }));
-      return buildStudentMonthlyPaymentsRow({
-        sectionId: row.section_id,
-        sectionName: sec?.name ?? "",
-        cohortName: cohort?.name ?? "",
-        plans: plansBySection.get(row.section_id) ?? [],
-        payments: sectionPayments,
-        scholarship: scholarshipsByEnrollment.get(row.id) ?? [],
-        todayYear,
-        todayMonth,
-        sectionStartsOn: sec?.starts_on ?? "",
-        sectionEndsOn: sec?.ends_on ?? "",
-        studentEnrolledAt: row.created_at ?? null,
-        scheduleSlots: parseSectionScheduleSlots(sec?.schedule_slots ?? []),
-        sectionEnrollmentFeeAmount: enrollmentFeeAmount(row),
-        sectionEnrollmentFeeExempt: Boolean(row.enrollment_fee_exempt),
-        monthlyFeeChargeMode: parseMonthlyFeeChargeMode(sec?.monthly_fee_charge_mode),
-        allowAdvanceMonthlyPayment: sec?.allow_advance_monthly_payment === true,
-        sectionBillingMode: billingModes.get(row.section_id) ?? null,
-        cohortDefaultMonthlyFee: parseOptionalFeeAmount(cohort?.default_monthly_fee),
-      });
-    });
-    const view: StudentMonthlyPaymentsView = { todayYear, todayMonth, rows };
-    return {
-      applies: monthlyAppliesFromPaymentCells(rows.flatMap((row) => row.cells)),
-      overdue: studentMonthlyPaymentsViewHasOverdueBalance(view),
-    };
-  } catch {
-    return { applies: false, overdue: false };
-  }
-}
 
 export async function loadDirectoryStudentBillingFlags(
   admin: SupabaseClient,
@@ -156,9 +64,9 @@ export async function loadDirectoryStudentBillingFlags(
     });
   }
 
-  const enrollments = (enrollResult.data ?? []) as FlagEnrollmentRow[];
+  const enrollments = (enrollResult.data ?? []) as DirectoryFlagEnrollmentRow[];
   const sectionIds = [...new Set(enrollments.map((row) => row.section_id))];
-  const [billingModes, planResult] = await Promise.all([
+  const [billingModes, planResult, charges] = await Promise.all([
     loadSectionBillingModes(admin, sectionIds),
     sectionIds.length === 0
       ? Promise.resolve({ data: [], error: null })
@@ -169,6 +77,7 @@ export async function loadDirectoryStudentBillingFlags(
           )
           .in("section_id", sectionIds)
           .is("archived_at", null),
+    loadBundleCharges({ studentIds: ids, sectionIds }),
   ]);
 
   const plansBySection = new Map<string, SectionFeePlan[]>();
@@ -195,8 +104,8 @@ export async function loadDirectoryStudentBillingFlags(
     scholarshipsByEnrollment.set(raw.enrollment_id, list);
   }
 
-  const payments = (paymentResult.data ?? []) as PaymentDbRow[];
-  const enrollmentsByStudent = new Map<string, FlagEnrollmentRow[]>();
+  const payments = (paymentResult.data ?? []) as DirectoryFlagPaymentRow[];
+  const enrollmentsByStudent = new Map<string, DirectoryFlagEnrollmentRow[]>();
   for (const row of enrollments) {
     const list = enrollmentsByStudent.get(row.student_id) ?? [];
     list.push(row);
@@ -216,6 +125,7 @@ export async function loadDirectoryStudentBillingFlags(
         billingModes,
         todayYear,
         todayMonth,
+        charges,
       ),
     );
   }
@@ -225,7 +135,7 @@ export async function loadDirectoryStudentBillingFlags(
     enrollments: enrollments.map((row) => ({
       studentId: row.student_id,
       createdAt: row.created_at,
-      amount: enrollmentFeeAmount(row),
+      amount: directoryEnrollmentFeeAmount(row),
       exempt: Boolean(row.enrollment_fee_exempt),
       lastEnrollmentPaidAt: row.last_enrollment_paid_at ?? null,
       receiptStatus: row.enrollment_fee_receipt_status ?? null,

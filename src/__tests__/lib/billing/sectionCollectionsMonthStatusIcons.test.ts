@@ -8,4 +8,10 @@ describe("SECTION_COLLECTIONS_MONTH_STATUS_ICONS", () => {
       SECTION_COLLECTIONS_MONTH_STATUS_ICONS["out-of-period"],
     );
   });
+
+  it("uses a distinct icon for a price pending confirmation", () => {
+    expect(SECTION_COLLECTIONS_MONTH_STATUS_ICONS["needs-review"]).not.toBe(
+      SECTION_COLLECTIONS_MONTH_STATUS_ICONS.pending,
+    );
+  });
 });

@@ -201,6 +201,7 @@ export function StudentPaymentsEntry({
                   year={summary.year}
                   totalDebt={summary.totalDebt}
                   isSettled={summary.totalDebt <= 0}
+                  rows={monthlyView.rows}
                 />
                 <StudentMonthlyPaymentsStrip
                   locale={locale}

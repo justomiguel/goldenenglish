@@ -10,6 +10,7 @@ import { AdminUserDetailPanel } from "@/components/dashboard/AdminUserDetailPane
 import { adminPersonRecordListHref } from "@/lib/dashboard/adminPersonRecordListHref";
 import type { StudentCareNotes } from "@/lib/students/care/loadStudentCareNotes";
 import type { AcademicProfileCardField } from "@/lib/academic-profile/academicProfileCard";
+import type { ReactNode } from "react";
 
 type UserLabels = Dictionary["admin"]["users"];
 type BillingLabels = Dictionary["admin"]["billing"];
@@ -23,6 +24,7 @@ export interface AdminUserDetailDesktopProps {
   fileUploadProgress: FileUploadProgressLabels;
   care?: StudentCareNotes | null;
   academicFields?: AcademicProfileCardField[];
+  agreement?: ReactNode;
 }
 
 export function AdminUserDetailDesktop({
@@ -34,6 +36,7 @@ export function AdminUserDetailDesktop({
   fileUploadProgress,
   care = null,
   academicFields = [],
+  agreement = null,
 }: AdminUserDetailDesktopProps) {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -53,6 +56,7 @@ export function AdminUserDetailDesktop({
         fileUploadProgress={fileUploadProgress}
         care={care}
         academicFields={academicFields}
+        agreement={agreement}
       />
     </div>
   );

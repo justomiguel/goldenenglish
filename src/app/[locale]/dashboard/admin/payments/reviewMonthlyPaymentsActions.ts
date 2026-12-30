@@ -12,7 +12,7 @@ import {
 } from "@/lib/logging/serverActionLog";
 import { auditFinanceAction } from "@/lib/audit";
 import { revalidateStudentBillingPaths } from "@/app/[locale]/dashboard/admin/users/[userId]/billing/revalidateStudentBilling";
-import { resolveSectionPlanMonthlyAmount } from "@/lib/billing/resolveSectionPlanMonthlyAmount";
+import { resolveMonthlyPaymentCurrency } from "@/lib/billing/resolveMonthlyPaymentCurrency";
 import { notifyMonthlyPaymentDecision } from "@/lib/email/billingPaymentEmails";
 import type { Locale } from "@/types/i18n";
 import { resolvePaymentActionLocale } from "@/app/[locale]/dashboard/admin/payments/paymentActionLocale";
@@ -116,14 +116,13 @@ export async function reviewPayment(
       try {
         let currency = "USD";
         if (sectionId) {
-          const plan = await resolveSectionPlanMonthlyAmount(
+          currency = await resolveMonthlyPaymentCurrency(
             supabase,
             studentId,
             sectionId,
             year,
             month,
           );
-          if (plan.code === "ok") currency = plan.currency;
         }
         await notifyMonthlyPaymentDecision({
           studentId,

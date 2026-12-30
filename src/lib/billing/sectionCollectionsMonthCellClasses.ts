@@ -43,6 +43,14 @@ export function sectionCollectionsMonthCellClasses(
       statusClasses =
         "border-[var(--color-info)] bg-[var(--color-info)]/15 text-[var(--color-info)]";
       break;
+    case "included":
+      statusClasses =
+        "border-[var(--color-info)] bg-[var(--color-surface)] text-[var(--color-foreground)]";
+      break;
+    case "needs-review":
+      statusClasses =
+        "border-dashed border-[var(--color-warning)] bg-[var(--color-surface)] text-[var(--color-foreground)]";
+      break;
     case "due":
       statusClasses = isOverdue
         ? "border-[var(--color-error)] bg-[var(--color-error)]/10 text-[var(--color-error)]"

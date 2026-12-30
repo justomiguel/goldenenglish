@@ -7,6 +7,7 @@ import { resolveExistingStudentByDni } from "@/lib/register/resolveExistingStude
 import { logSupabaseClientError } from "@/lib/logging/serverActionLog";
 import { recordTrialCreditApplied } from "@/lib/billing/recordTrialCreditApplied";
 import { grantConvertClassPack } from "@/lib/register/grantConvertClassPack";
+import { rejectTrialIntoBundleCohort } from "@/lib/register/bundleAdminRegistration";
 
 export async function applyTrialConvertGatewayCapture(input: {
   admin: SupabaseClient;
@@ -14,7 +15,7 @@ export async function applyTrialConvertGatewayCapture(input: {
   gatewayAmount: number;
   gatewayCurrency: string;
   locale: string;
-}): Promise<{ ok: true; skipped?: string; studentId?: string } | { ok: false }> {
+}): Promise<{ ok: true; skipped?: string; studentId?: string } | { ok: false; code?: string }> {
   const { data, error } = await input.admin
     .from("registrations")
     .select(
@@ -59,6 +60,9 @@ export async function applyTrialConvertGatewayCapture(input: {
     ? snapshot.sectionIds.map(String).filter(Boolean)
     : [];
   if (sectionIds.length === 0) return { ok: true, skipped: "no_section" };
+  if (await rejectTrialIntoBundleCohort(input.admin, sectionIds)) {
+    return { ok: false, code: "bundle_not_available" };
+  }
 
   const { error: secErr } = await input.admin
     .from("registrations")

@@ -1,4 +1,5 @@
 import type { RegistrationIntakeState } from "@/lib/register/registrationIntake";
+import type { RegistrationBundleSummary } from "@/lib/register/registrationBundleSummary";
 
 export const REGISTRATION_FUNNEL_STAGES = [
   "registered",
@@ -19,12 +20,15 @@ export type RegistrationFunnelRow = {
   feeCaptured?: boolean;
   enrollmentFeeMailSentAt?: string | null;
   acceptedStudentId?: string | null;
+  bundleSummary?: RegistrationBundleSummary | null;
 };
 
 export function registrationHasMatricula(row: {
   chargesEnrollmentFee?: boolean;
   snapshotTotal?: number;
+  bundleSummary?: RegistrationBundleSummary | null;
 }): boolean {
+  if (row.bundleSummary?.kind === "bundle") return true;
   return row.chargesEnrollmentFee === true || (row.snapshotTotal ?? 0) > 0;
 }
 

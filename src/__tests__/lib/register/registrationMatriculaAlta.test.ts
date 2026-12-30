@@ -23,6 +23,15 @@ describe("registrationMatriculaAlta", () => {
     expect(matriculaBlocksManualAlta({ chargesEnrollmentFee: false, snapshotTotal: 0 })).toBe(
       false,
     );
+    // REGRESSION CHECK: A bundle lead with total 0 still blocks a free alta.
+    expect(
+      matriculaBlocksManualAlta({
+        chargesEnrollmentFee: false,
+        snapshotTotal: 0,
+        feeCaptured: false,
+        bundleSummary: { kind: "bundle" },
+      }),
+    ).toBe(true);
   });
 
   it("uses the cohort matrícula before the section and the snapshot", () => {

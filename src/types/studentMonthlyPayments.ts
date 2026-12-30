@@ -1,4 +1,5 @@
 import type { SectionFeePlan } from "@/types/sectionFeePlan";
+import type { BundleChargeState } from "@/types/bundlePricing";
 
 export type StudentMonthlyPaymentCellStatus =
   | "approved"
@@ -7,7 +8,9 @@ export type StudentMonthlyPaymentCellStatus =
   | "exempt"
   | "due"
   | "out-of-period"
-  | "no-plan";
+  | "no-plan"
+  | "included"
+  | "needs-review";
 
 export interface StudentMonthlyPaymentProration {
   /** Clases disponibles para el alumno en el mes (numerador). */
@@ -48,6 +51,8 @@ export interface StudentMonthlyPaymentCell {
   paidOn?: string | null;
   /** True for the month that matches "today" (in the locale's calendar). */
   isCurrent: boolean;
+  /** Set when the month amount comes from a bundle charge. */
+  bundleState?: BundleChargeState;
 }
 
 export type EnrollmentFeeReceiptStatus = "pending" | "approved" | "rejected";

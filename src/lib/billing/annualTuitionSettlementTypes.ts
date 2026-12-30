@@ -4,7 +4,8 @@ export type AnnualTuitionSettlementErrorCode =
   | "allocation_failed"
   | "payment_preflight_failed"
   | "settlement_insert_failed"
-  | "fee_update_failed";
+  | "fee_update_failed"
+  | "bundle_annual_blocked";
 
 export type AnnualTuitionSettlementApplyResult =
   | {

@@ -107,7 +107,8 @@ export function createJoinBillingDispositionPort(
       if (
         result.code === "already_approved" ||
         result.code === "exempt_or_zero" ||
-        result.code === "class_pack_section"
+        result.code === "class_pack_section" ||
+        result.code === "bundle_included"
       ) {
         return { ok: true };
       }

@@ -316,4 +316,73 @@ describe("buildStudentMonthlyPaymentsRow", () => {
     expect(row.cells.every((cell) => cell.status === "due")).toBe(true);
     expect(row.cells.reduce((sum, cell) => sum + (cell.expectedAmount ?? 0), 0)).toBe(1200);
   });
+
+  it("uses the tagged bundle charge as a full-month amount and skips proration", () => {
+    // REGRESSION CHECK: a bundle charge is already a full-month amount. Class
+    // proration must not shrink it, and a scholarship still applies after.
+    const tagged: SectionFeePlan = {
+      id: "bundle:stu:sec1:2026-5",
+      sectionId: "sec1",
+      effectiveFromYear: 2026,
+      effectiveFromMonth: 5,
+      monthlyFee: 30000,
+      currency: "CLP",
+      archivedAt: null,
+      bundleState: "priced",
+    };
+    const row = buildStudentMonthlyPaymentsRow(
+      baseInput({
+        plans: [tagged],
+        todayMonth: 5,
+        scholarship: {
+          discount_percent: 50,
+          valid_from_year: 2026,
+          valid_from_month: 5,
+          valid_until_year: 2026,
+          valid_until_month: 5,
+          is_active: true,
+        },
+      }),
+    );
+    expect(row.cells[4].status).toBe("due");
+    expect(row.cells[4].bundleState).toBe("priced");
+    expect(row.cells[4].originalExpectedAmount).toBe(30000);
+    expect(row.cells[4].expectedAmount).toBe(15000);
+    expect(row.cells[4].proration).toBeNull();
+    expect(row.cells[3].status).toBe("no-plan");
+  });
+
+  it("shows an included bundle month as included, not as an exemption", () => {
+    const tagged: SectionFeePlan = {
+      id: "bundle:stu:sec1:2026-5",
+      sectionId: "sec1",
+      effectiveFromYear: 2026,
+      effectiveFromMonth: 5,
+      monthlyFee: 0,
+      currency: "CLP",
+      archivedAt: null,
+      bundleState: "included",
+    };
+    const row = buildStudentMonthlyPaymentsRow(baseInput({ plans: [tagged], todayMonth: 5 }));
+    expect(row.cells[4].status).toBe("included");
+    expect(row.cells[4].bundleState).toBe("included");
+    expect(row.cells[4].expectedAmount).toBe(0);
+  });
+
+  it("shows a needs_review bundle month as price pending and not payable", () => {
+    const tagged: SectionFeePlan = {
+      id: "bundle:stu:sec1:2026-5",
+      sectionId: "sec1",
+      effectiveFromYear: 2026,
+      effectiveFromMonth: 5,
+      monthlyFee: 0,
+      currency: "CLP",
+      archivedAt: null,
+      bundleState: "needs_review",
+    };
+    const row = buildStudentMonthlyPaymentsRow(baseInput({ plans: [tagged], todayMonth: 5 }));
+    expect(row.cells[4].status).toBe("needs-review");
+    expect(row.cells[4].bundleState).toBe("needs_review");
+    expect(row.cells[4].expectedAmount).toBeNull();
+  });
 });

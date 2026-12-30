@@ -40,12 +40,13 @@ export async function applyAnnualTuitionSettlement(
   const enrollmentFeeList =
     input.includesEnrollmentFee && !enr.enrollment_fee_exempt ? Math.max(0, feeListRaw) : 0;
 
-  const { months: billableMonths, currency } = await collectBillableMonthsForSettlementYear(
+  const { months: billableMonths, currency, bundleCovered } = await collectBillableMonthsForSettlementYear(
     supabase,
     enr.student_id,
     enr.section_id,
     input.coverageYear,
   );
+  if (bundleCovered) return { ok: false, code: "bundle_annual_blocked" };
 
   const allocation = computeAnnualTuitionSettlementAllocations({
     billableMonths,

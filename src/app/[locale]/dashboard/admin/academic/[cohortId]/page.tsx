@@ -16,6 +16,7 @@ const COHORT_TABS: readonly AcademicCohortDetailTabId[] = [
   "sections",
   "retention",
   "transfers",
+  "pricing",
 ];
 
 interface PageProps {

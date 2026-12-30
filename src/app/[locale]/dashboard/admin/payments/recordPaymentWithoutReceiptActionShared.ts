@@ -1,3 +1,4 @@
+import { bundleMonthFailureMessage, type BundleMonthFailureSource } from "@/lib/payments/bundleMonthFailureMessage";
 import { z } from "zod";
 import { paymentMethodSchema } from "@/lib/billing/paymentMethod";
 import type { RecordPaymentWithoutReceiptErrorCode } from "@/lib/billing/recordPaymentWithoutReceiptCore";
@@ -36,7 +37,10 @@ export function resolveRecordPaymentLocale(s: string): Locale {
 export function messageForRecordPaymentCode(
   d: Dictionary["actionErrors"]["recordPaymentAdmin"],
   code: RecordPaymentWithoutReceiptErrorCode,
+  bundle?: BundleMonthFailureSource,
 ): string {
+  const bundleMessage = bundleMonthFailureMessage(code, bundle);
+  if (bundleMessage) return bundleMessage;
   switch (code) {
     case "not_a_student":
       return d.notAStudent;

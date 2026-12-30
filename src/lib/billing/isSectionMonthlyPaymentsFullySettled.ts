@@ -13,7 +13,7 @@ export function isPayableMonthlyCell(cell: StudentMonthlyPaymentCell): boolean {
 }
 
 export function isMonthlyCellSettled(cell: StudentMonthlyPaymentCell): boolean {
-  return cell.status === "approved" || cell.status === "exempt";
+  return cell.status === "approved" || cell.status === "exempt" || cell.status === "included";
 }
 
 /** Billable month that still requires payment or review. */

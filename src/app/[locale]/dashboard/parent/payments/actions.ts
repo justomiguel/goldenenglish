@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { paymentActionDict, localeFromFormData } from "@/lib/i18n/actionErrors";
 import { resolveTutorStudentLink } from "@/lib/auth/resolveTutorStudentLink";
 import { resolveStudentPaymentSlot } from "@/lib/billing/resolveStudentPaymentSlot";
+import { messageForMonthlyReceiptSlotFailure } from "@/lib/payments/messageForMonthlyReceiptSlotFailure";
 import { logServerException } from "@/lib/logging/serverActionLog";
 import { defaultLocale } from "@/lib/i18n/dictionaries";
 import { notifyPaymentReceiptPending } from "@/lib/email/billingPaymentEmails";
@@ -92,18 +93,10 @@ export async function submitTutorPaymentReceipt(
     actingParentIdForInsert: user.id,
   });
   if (!slot.ok) {
-    if (slot.reason === "forbidden") return { ok: false, message: pe.forbidden };
-    if (slot.reason === "already_processed") {
-      return { ok: false, message: pe.alreadyProcessed };
-    }
-    if (slot.reason === "month_exempt") return { ok: false, message: pe.monthExempt };
-    if (slot.reason === "future_month_not_allowed") {
-      return { ok: false, message: pe.futureMonthNotAllowed };
-    }
-    if (slot.reason === "upload_failed") {
-      return { ok: false, message: pe.paymentSlotSaveFailed };
-    }
-    return { ok: false, message: pe.slotNotFound };
+    return {
+      ok: false,
+      message: await messageForMonthlyReceiptSlotFailure(pe, slot.reason, localeFromFormData(formData)),
+    };
   }
   const pay = slot.payment;
   const effectiveAmount = slot.effectiveAmount;

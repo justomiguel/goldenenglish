@@ -6,6 +6,9 @@ import { registrationIsActionable } from "@/lib/register/registrationIsActionabl
 import { loadRegistrationIntakeLead } from "@/lib/register/registrationIntakeActionSupport";
 import { assertSectionInInscriptionsCohort } from "@/lib/register/assertSectionInInscriptionsCohort";
 import { requestedSectionsHaveOpenSeats } from "@/lib/register/requestedSectionsHaveOpenSeats";
+import { readBundleMarker } from "@/lib/billing/bundlePricing/bundleRows";
+import { touchesBundleCohort } from "@/lib/billing/bundlePricing/server/findBundleRegistration";
+import type { BundleErrorCode } from "@/lib/billing/bundlePricing/bundleErrorCode";
 import type { Dictionary } from "@/types/i18n";
 
 export async function proposeRegistrationScheduleCore(input: {
@@ -24,12 +27,22 @@ export async function proposeRegistrationScheduleCore(input: {
         | "section_full"
         | "same_section"
         | "save_failed"
-        | "section_cohort_mismatch";
+        | "section_cohort_mismatch"
+        | BundleErrorCode;
     }
 > {
   const lead = await loadRegistrationIntakeLead(input.admin, input.registrationId);
   if (!lead) return { ok: false, code: "not_found" };
   if (!registrationIsActionable(lead.status)) return { ok: false, code: "not_actionable" };
+  if (readBundleMarker(lead.fee_snapshot)) return { ok: false, code: "bundle_not_available" };
+  try {
+    const ids = [input.sectionId, lead.preferred_section_id].filter((id): id is string => Boolean(id));
+    if (await touchesBundleCohort(input.admin, ids)) {
+      return { ok: false, code: "bundle_not_available" };
+    }
+  } catch {
+    /* A missing plan keeps the legacy offer. */
+  }
   if (input.sectionId === lead.preferred_section_id) return { ok: false, code: "same_section" };
 
   const cohort = await assertSectionInInscriptionsCohort(input.admin, input.sectionId);

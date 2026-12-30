@@ -24,6 +24,7 @@ import {
 } from "@/lib/register/markRegistrationRowsEnrollmentFee";
 import { loadCohortEnrollmentFeeAmount } from "@/lib/register/loadCohortEnrollmentFeeAmount";
 import { attachTrialSeatsToRegistrationRows } from "@/lib/register/attachTrialSeatsToRegistrationRows";
+import { attachRegistrationBundleSummaries } from "@/lib/dashboard/attachRegistrationBundleSummaries";
 import type { AdminRegistrationRow } from "@/types/adminRegistration";
 
 const PAGE = 1000;
@@ -40,10 +41,13 @@ async function decorate(
     attachTrialSeatsToRegistrationRows(supabase, rows),
     loadCohortEnrollmentFeeAmount(supabase, cohortId),
   ]);
-  return markRegistrationRowsEnrollmentFee(
-    markRegistrationRowsClosedSections(withSeats, closedIds),
-    chargingIds,
-    cohortFee,
+  return attachRegistrationBundleSummaries(
+    supabase,
+    markRegistrationRowsEnrollmentFee(
+      markRegistrationRowsClosedSections(withSeats, closedIds),
+      chargingIds,
+      cohortFee,
+    ),
   );
 }
 

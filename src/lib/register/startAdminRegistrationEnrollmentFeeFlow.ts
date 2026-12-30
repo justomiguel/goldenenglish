@@ -11,6 +11,11 @@ import { registrationIsActionable } from "@/lib/register/registrationIsActionabl
 import { requestedRegistrationSectionIds } from "@/lib/register/requestedRegistrationSectionIds";
 import { requestedSectionsHaveOpenSeats } from "@/lib/register/requestedSectionsHaveOpenSeats";
 import { registrationWelcomeSectionLabel } from "@/lib/register/registrationWelcomeSectionLabel";
+import {
+  isLegacyBundleFeeFlow,
+  startAdminBundleEnrollmentFeeFlow,
+} from "@/lib/register/startAdminBundleEnrollmentFeeFlow";
+import { readBundleMarker } from "@/lib/billing/bundlePricing/bundleRows";
 import type { Dictionary } from "@/types/i18n";
 
 export async function startAdminRegistrationEnrollmentFeeFlow(input: {
@@ -22,7 +27,7 @@ export async function startAdminRegistrationEnrollmentFeeFlow(input: {
   const { data: lead, error } = await input.admin
     .from("registrations")
     .select(
-      "id,status,first_name,last_name,email,tutor_name,tutor_email,birth_date,preferred_section_id,additional_section_ids,fee_captured,pay_token",
+      "id,status,first_name,last_name,email,tutor_name,tutor_email,birth_date,preferred_section_id,additional_section_ids,fee_captured,pay_token,fee_snapshot",
     )
     .eq("id", input.registrationId)
     .maybeSingle();
@@ -43,7 +48,8 @@ export async function startAdminRegistrationEnrollmentFeeFlow(input: {
       ? lead.additional_section_ids.map(String)
       : [],
   });
-  if (sectionIds.length > 0) {
+  const dropIn = readBundleMarker(lead.fee_snapshot)?.kind === "drop_in";
+  if (!dropIn && sectionIds.length > 0) {
     const open = await requestedSectionsHaveOpenSeats(input.admin, sectionIds);
     if (!open) {
       await input.admin
@@ -53,6 +59,16 @@ export async function startAdminRegistrationEnrollmentFeeFlow(input: {
       return { ok: false, code: "section_full" };
     }
   }
+
+  const bundle = await startAdminBundleEnrollmentFeeFlow({
+    admin: input.admin,
+    locale: input.locale,
+    registrationId: input.registrationId,
+    snapshot: lead.fee_snapshot,
+    feeCaptured: lead.fee_captured === true,
+    sectionIds,
+  });
+  if (!isLegacyBundleFeeFlow(bundle)) return bundle;
 
   const quoted = await buildRegistrationEnrollmentFeeInsertFields({
     admin: input.admin,

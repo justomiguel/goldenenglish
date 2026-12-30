@@ -20,6 +20,8 @@ import {
 import { AdminRetentionTable } from "@/components/organisms/AdminRetentionTable";
 import { AcademicTransferInboxTable } from "@/components/organisms/AcademicTransferInboxTable";
 import type { AcademicTransferNotificationDict } from "@/app/[locale]/dashboard/admin/academic/transferActions";
+import { AcademicCohortPricingTab } from "@/components/organisms/AcademicCohortPricingTab";
+import { loadCohortPricingTab } from "@/lib/billing/bundlePricing/server/loadCohortBundlePlan";
 
 export interface AcademicCohortWorkspaceProps {
   locale: string;
@@ -93,11 +95,20 @@ export async function AcademicCohortWorkspace({
     inAppBody: tn.inAppBody,
   };
   const brand = await getBrandForRequest();
+  const pricingTab = dict.bundlePricing ? await loadCohortPricingTab(cohortId) : null;
+  const pricing = pricingTab ? (
+    <AcademicCohortPricingTab locale={locale} cohortId={cohortId} {...pricingTab} dict={dict.bundlePricing} />
+  ) : null;
 
   return (
     <AcademicCohortDetailShell
       defaultTab={defaultTab}
-      labels={d.shellTabs}
+      labels={{
+        ...d.shellTabs,
+        pricing: dict.bundlePricing?.setup.tab,
+        pricingLead: dict.bundlePricing?.setup.tabLead,
+      }}
+      pricing={pricing}
       overview={
         <AcademicCohortOverviewTab
           locale={locale}

@@ -16,7 +16,7 @@ import { acceptRegistrationLead } from "@/lib/register/acceptRegistrationLead";
 
 export type AcceptRegistrationResult =
   | { ok: true; studentId: string; pendingSectionIds: string[] }
-  | { ok: false; message: string };
+  | { ok: false; message: string; code?: string };
 
 export async function acceptRegistration(
   locale: string,

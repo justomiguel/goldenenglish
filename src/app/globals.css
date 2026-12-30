@@ -847,3 +847,22 @@ body.driver-active dialog.ge-modal-stacked {
     padding-bottom: calc(4.5rem + max(0.5rem, env(safe-area-inset-bottom, 0px)));
   }
 }
+
+/* `overflow-x: hidden` makes a scroll container and stops sticky children. */
+.overflow-x-hidden:has([data-bundle-picker]) {
+  overflow-x: clip;
+}
+
+.bundle-picker-bar {
+  bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+}
+
+@media (width < 48rem) {
+  form:has([data-bundle-picker]) {
+    padding-inline: 1rem;
+  }
+
+  body:has(.public-pwa-tab) .bundle-picker-bar {
+    bottom: calc(4.5rem + max(0.25rem, env(safe-area-inset-bottom, 0px)));
+  }
+}

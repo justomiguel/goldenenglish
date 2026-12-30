@@ -3,6 +3,12 @@ import type {
   AdminUserTutorFamilyStudentVM,
 } from "@/lib/dashboard/adminUserDetailVM";
 import { resolveEffectiveSectionFeePlan } from "@/lib/billing/resolveEffectiveSectionFeePlan";
+import { loadBundleCharges } from "@/lib/billing/bundlePricing/server/loadBundleCharges";
+import { isEmptyBundlePlan } from "@/lib/billing/isEmptyBundlePlan";
+import { referenceSectionFeePlan } from "@/lib/billing/referenceSectionFeePlan";
+import { taggedSectionMonthlyFee } from "@/lib/billing/taggedSectionMonthlyFee";
+import type { BundleChargeIndex } from "@/lib/billing/bundlePricing/bundleChargePlans";
+import type { SectionFeePlan } from "@/types/sectionFeePlan";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { logSupabaseClientError } from "@/lib/logging/serverActionLog";
 import { formatProfileNameSurnameFirst } from "@/lib/profile/formatProfileDisplayName";
@@ -30,6 +36,19 @@ function normalizedRelationship(raw: unknown): string | null {
   if (raw == null) return null;
   const s = String(raw).trim();
   return s.length > 0 ? s : null;
+}
+
+function studentIdWithBundleCharge(
+  charges: BundleChargeIndex,
+  studentIds: string[],
+  sectionId: string,
+  fallback: SectionFeePlan[],
+): string {
+  for (const studentId of studentIds) {
+    const plans = charges.plansFor(studentId, sectionId, fallback);
+    if (plans.some((plan) => plan.bundleState && !isEmptyBundlePlan(plan))) return studentId;
+  }
+  return studentIds[0] ?? "";
 }
 
 export async function loadStudentsLinkedToTutorForAdminDetail(
@@ -113,6 +132,7 @@ export async function loadTutorFamilyScholarshipSectionsForAdminDetail(
   const feeBySection = new Map<string, { amount: number | null; currency: string | null }>();
 
   if (sectionIds.length > 0) {
+    const charges = await loadBundleCharges({ studentIds, sectionIds });
     const { data: planRows, error: planErr } = await admin
       .from("section_fee_plans")
       .select(
@@ -133,6 +153,15 @@ export async function loadTutorFamilyScholarshipSectionsForAdminDetail(
         plansBySection.set(plan.sectionId, list);
       }
       for (const sid of sectionIds) {
+        if (charges.covers(sid)) {
+          const fallback = plansBySection.get(sid) ?? [];
+          const studentId = studentIdWithBundleCharge(charges, studentIds, sid, fallback);
+          const tagged = taggedSectionMonthlyFee(
+            referenceSectionFeePlan(charges.plansFor(studentId, sid, fallback), refYear, refMonth),
+          );
+          feeBySection.set(sid, tagged);
+          continue;
+        }
         const eff = resolveEffectiveSectionFeePlan(plansBySection.get(sid) ?? [], refYear, refMonth);
         feeBySection.set(sid, {
           amount: eff?.monthlyFee ?? null,

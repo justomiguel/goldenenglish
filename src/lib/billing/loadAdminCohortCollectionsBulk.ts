@@ -8,6 +8,7 @@ import { buildCohortCollectionsMatrixFromViews } from "@/lib/billing/buildCohort
 import { loadAdminSectionCollectionsView } from "@/lib/billing/loadAdminSectionCollectionsView";
 import { loadSectionBillingModes } from "@/lib/billing/loadSectionBillingModes";
 import { parseOptionalFeeAmount } from "@/lib/billing/resolveCohortFeeDefaults";
+import { loadBundleCharges } from "@/lib/billing/bundlePricing/server/loadBundleCharges";
 import { logSupabaseClientError } from "@/lib/logging/serverActionLog";
 import type {
   CohortCollectionsBulkRaw,
@@ -68,9 +69,15 @@ async function loadFallbackMatrix(
     });
   }
 
+  const bundleCharges =
+    opts.bundleCharges ??
+    (await loadBundleCharges({ sectionIds: sections.map((section) => section.id) }));
   const views = await Promise.all(
     sections.map(async (section) => {
-      const view = await loadAdminSectionCollectionsView(supabase, section.id, opts);
+      const view = await loadAdminSectionCollectionsView(supabase, section.id, {
+        ...opts,
+        bundleCharges,
+      });
       return view ? { view, archivedAt: section.archived_at } : null;
     }),
   );
@@ -130,6 +137,12 @@ export async function loadAdminCohortCollectionsBulk(
     default_enrollment_fee_amount?: number | string | null;
     default_monthly_fee?: number | string | null;
   } | null;
+  const bundleCharges =
+    opts.bundleCharges ??
+    (await loadBundleCharges({
+      studentIds: [...new Set(raw.enrollments.map((row) => row.student_id))],
+      sectionIds: raw.sections.map((section) => section.id),
+    }));
   return buildCohortCollectionsMatrix(raw, {
     ...opts,
     billingModeBySectionId,
@@ -137,5 +150,6 @@ export async function loadAdminCohortCollectionsBulk(
       feeRow?.default_enrollment_fee_amount,
     ),
     cohortDefaultMonthlyFee: parseOptionalFeeAmount(feeRow?.default_monthly_fee),
+    bundleCharges,
   });
 }

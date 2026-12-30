@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { auditFinanceAction } from "@/lib/audit";
 import { todayIsoDate } from "@/lib/billing/paymentMethod";
-import { resolveSectionPlanMonthlyAmount } from "@/lib/billing/resolveSectionPlanMonthlyAmount";
+import { resolveGatewayMonthlyAmount } from "@/lib/billing/resolveGatewayMonthlyAmount";
 import type { FlowFetchStatusResult, FlowStatusPayload } from "@/lib/payment-gateways/flow/flowFetchPaymentStatus";
 import { flowFetchPaymentStatus } from "@/lib/payment-gateways/flow/flowFetchPaymentStatus";
 import { notifyMonthlyPaymentDecision } from "@/lib/email/billingPaymentEmails";
@@ -120,13 +120,10 @@ export async function finalizeMonthlyPaymentFromFlowGateway(input: {
   const month = Number(payRow.month);
   const year = Number(payRow.year);
 
-  const plan = await resolveSectionPlanMonthlyAmount(
-    input.admin,
-    studentId,
-    sectionId,
-    year,
-    month,
-  );
+  const plan = await resolveGatewayMonthlyAmount(input.admin, studentId, sectionId, year, month, {
+    amount: status.data.amount,
+    currency: status.data.currency,
+  });
   if (plan.code !== "ok") {
     return { ok: true, skipped: `plan_${plan.code}` };
   }

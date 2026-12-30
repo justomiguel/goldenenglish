@@ -28,6 +28,21 @@ describe("countRegistrationInboxFilters", () => {
     });
   });
 
+  // REGRESSION CHECK: A needs_review bundle lead with total 0 counts as a charging registration.
+  it("counts a bundle marker as a fee lead", () => {
+    const counts = countRegistrationInboxFilters([
+      {
+        status: "contacted",
+        fee_snapshot: {
+          total: 0,
+          bundle: { kind: "bundle", status: "needs_review", year: 2027, month: 1, lines: [], classDate: null },
+        },
+      },
+    ]);
+    expect(counts.contacted).toBe(1);
+    expect(counts.awaiting_section).toBe(0);
+  });
+
   it("counts an enrolled lead on the last arrow", () => {
     const counts = countRegistrationInboxFilters([
       { status: "enrolled", fee_snapshot: { total: 80 }, fee_captured: true },

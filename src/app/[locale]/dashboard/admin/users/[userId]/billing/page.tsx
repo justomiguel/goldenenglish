@@ -5,6 +5,9 @@ import { createClient } from "@/lib/supabase/server";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { loadAdminStudentBillingTabData } from "@/lib/dashboard/loadAdminStudentBillingTabData";
 import { AdminStudentBillingEntry } from "@/components/dashboard/AdminStudentBillingEntry";
+import { StudentBundleAgreementBlock } from "@/components/dashboard/StudentBundleAgreementBlock";
+import { BundleMonthLabelsProvider } from "@/components/billing/BundleMonthLabels";
+import { bundleMonthLabelsFromDict } from "@/lib/billing/bundleMonthLabelsFromDict";
 import type { Locale } from "@/types/i18n";
 import { formatProfileNameSurnameFirst } from "@/lib/profile/formatProfileDisplayName";
 
@@ -41,6 +44,8 @@ export default async function AdminStudentBillingPage({ params }: PageProps) {
   const defaultYear = new Date().getFullYear();
 
   return (
+    <BundleMonthLabelsProvider labels={bundleMonthLabelsFromDict(dict)}>
+    <StudentBundleAgreementBlock locale={locale} studentId={userId} />
     <AdminStudentBillingEntry
       locale={locale as Locale}
       studentId={userId}
@@ -55,5 +60,6 @@ export default async function AdminStudentBillingPage({ params }: PageProps) {
       lastEnrollmentPaidAt={billing.lastEnrollmentPaidAt}
       defaultYear={defaultYear}
     />
+    </BundleMonthLabelsProvider>
   );
 }

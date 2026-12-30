@@ -84,7 +84,7 @@ export function mapRegistrationSelectRows(rawRows: unknown[]): AdminRegistration
     sourceSectionLinkId:
       r.source_section_link_id != null ? String(r.source_section_link_id) : null,
     tenantExtras: r.tenant_extras ?? {},
-    intent: r.intent === "trial" ? "trial" : "reserve",
+    intent: r.intent === "trial" ? "trial" : r.intent === "drop_in" ? "drop_in" : "reserve",
     trialConvertToken: r.trial_convert_token != null ? String(r.trial_convert_token) : null,
     trialConvertExpiresAt:
       r.trial_convert_expires_at != null ? String(r.trial_convert_expires_at) : null,

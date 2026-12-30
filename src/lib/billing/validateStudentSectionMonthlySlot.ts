@@ -12,7 +12,9 @@ export type MonthlySlotValidationReason =
   /** La sección se cobra por bolsa de clases prepagas: no hay cuota mensual que cobrar. */
   | "class_pack_section"
   | "month_exempt"
-  | "future_month_not_allowed";
+  | "future_month_not_allowed"
+  | "bundle_included"
+  | "bundle_month_review_pending";
 
 export type MonthlySlotValidationResult =
   | { ok: true; effectiveAmount: number; currency: string }

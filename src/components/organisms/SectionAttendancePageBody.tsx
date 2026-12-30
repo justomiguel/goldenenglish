@@ -10,6 +10,11 @@ import {
 } from "@/components/molecules/TeacherAttendanceScopeLinks";
 import { TrialClassVisitorsPanel } from "@/components/organisms/TrialClassVisitorsPanel";
 import type { TrialVisitorRow } from "@/lib/register/loadTrialVisitorsForSection";
+import {
+  DropInAttendanceTeacherList,
+  type DropInTeacherCopy,
+} from "@/components/organisms/DropInAttendanceTeacherList";
+import type { DropInBooking } from "@/types/bundlePricing";
 
 export interface SectionAttendancePageBodyProps {
   locale: string;
@@ -22,6 +27,8 @@ export interface SectionAttendancePageBodyProps {
   backLabel: string;
   buildScopeHref: (s: TeacherAttendanceScope) => string;
   trialVisitors?: TrialVisitorRow[];
+  dropInBookings?: DropInBooking[] | null;
+  dropInCopy?: DropInTeacherCopy;
 }
 
 export function SectionAttendancePageBody({
@@ -35,6 +42,8 @@ export function SectionAttendancePageBody({
   backLabel,
   buildScopeHref,
   trialVisitors = [],
+  dropInBookings = null,
+  dropInCopy,
 }: SectionAttendancePageBodyProps) {
   const fullCourseHref = buildScopeHref("full");
   const scheduleLineNode = prep.scheduleLine ? (
@@ -125,6 +134,14 @@ export function SectionAttendancePageBody({
         visitors={trialVisitors}
         labels={d.trialVisitors}
       />
+      {dropInBookings && dropInCopy ? (
+        <DropInAttendanceTeacherList
+          locale={locale}
+          sectionId={sectionId}
+          bookings={dropInBookings}
+          copy={dropInCopy}
+        />
+      ) : null}
     </div>
   );
 }

@@ -1,6 +1,9 @@
+import { hasBundlePlans } from "@/lib/billing/bundlePricing/bundleChargePlans";
+import { referenceBundlePlan } from "@/lib/billing/bundlePlanPeriod";
 import { effectiveScholarshipPercentForPeriod } from "@/lib/billing/scholarshipPeriod";
 import { sectionIsClassPackBilled } from "@/lib/billing/sectionBillingMode";
 import { round2 } from "@/lib/billing/sectionCollectionsAggregates";
+import { taggedSectionMonthlyFee } from "@/lib/billing/taggedSectionMonthlyFee";
 import type { AdminStudentBillingSectionBenefit } from "@/types/adminStudentBilling";
 
 export type MonthlyDueLine = {
@@ -45,12 +48,19 @@ export function monthlyDueLinesFromSectionBenefits(
   year: number,
   month: number,
 ): MonthlyDueLine[] {
-  return benefits.map((benefit) => ({
-    skip: sectionIsClassPackBilled(benefit.sectionBillingMode),
-    listAmount: benefit.sectionMonthlyFeeAmount,
-    currency: benefit.sectionMonthlyFeeCurrency,
-    discountPercent: effectiveScholarshipPercentForPeriod(benefit.scholarships, year, month),
-  }));
+  return benefits.map((benefit) => {
+    const skip = sectionIsClassPackBilled(benefit.sectionBillingMode);
+    const missing = benefit.sectionMonthlyFeeAmount == null && hasBundlePlans(benefit.feePlans);
+    const tagged = missing
+      ? taggedSectionMonthlyFee(referenceBundlePlan(benefit.feePlans, year, month))
+      : null;
+    return {
+      skip,
+      listAmount: tagged ? tagged.amount : benefit.sectionMonthlyFeeAmount,
+      currency: tagged ? tagged.currency : benefit.sectionMonthlyFeeCurrency,
+      discountPercent: effectiveScholarshipPercentForPeriod(benefit.scholarships, year, month),
+    };
+  });
 }
 
 export function formatMonthlyDueTotals(

@@ -14,6 +14,7 @@ import { notifyPaymentReceiptPending } from "@/lib/email/billingPaymentEmails";
 import { resolveSectionPlanMonthlyAmount } from "@/lib/billing/resolveSectionPlanMonthlyAmount";
 import { logServerException, logSupabaseClientError } from "@/lib/logging/serverActionLog";
 import { resolveStudentPaymentSlot } from "@/lib/billing/resolveStudentPaymentSlot";
+import { messageForMonthlyReceiptSlotFailure } from "@/lib/payments/messageForMonthlyReceiptSlotFailure";
 import { extFromMime, MAX_PAYMENT_RECEIPT_BYTES } from "./paymentReceiptShared";
 
 export async function submitStudentPaymentReceipt(
@@ -73,14 +74,10 @@ export async function submitStudentPaymentReceipt(
     fallbackAmount: amount,
   });
   if (!slot.ok) {
-    if (slot.reason === "forbidden") return { ok: false, message: pe.forbidden };
-    if (slot.reason === "already_processed") return { ok: false, message: pe.alreadyProcessed };
-    if (slot.reason === "month_exempt") return { ok: false, message: pe.monthExempt };
-    if (slot.reason === "future_month_not_allowed") {
-      return { ok: false, message: pe.futureMonthNotAllowed };
-    }
-    if (slot.reason === "upload_failed") return { ok: false, message: pe.paymentSlotSaveFailed };
-    return { ok: false, message: pe.slotNotFound };
+    return {
+      ok: false,
+      message: await messageForMonthlyReceiptSlotFailure(pe, slot.reason, localeFromFormData(formData)),
+    };
   }
   const pay = slot.payment;
   const effectiveAmount = slot.effectiveAmount;

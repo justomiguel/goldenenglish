@@ -6,7 +6,9 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/atoms/Button";
 import { Label } from "@/components/atoms/Label";
 import { Modal } from "@/components/atoms/Modal";
+import { BundleRegisterFormProvider } from "@/components/register/BundleRegisterFormProvider";
 import { RegisterForm } from "@/components/register/RegisterForm";
+import type { BundleRegisterFormContext } from "@/lib/billing/bundlePricing/bundleRegisterFormContext";
 import type { RegistrationSectionPickerOption } from "@/lib/register/registrationSectionPicker";
 import type { RegistrationExtrasPackId } from "@/lib/register/packs/extrasPackForTemplateKind";
 import type { RegistrationCohortOption } from "@/lib/settings/inscriptionsServer";
@@ -24,6 +26,7 @@ interface AdminRegistrationCreateButtonProps {
   cohorts?: RegistrationCohortOption[];
   defaultCohortId?: string | null;
   sectionOptionsByCohort?: Record<string, SectionOptionItem[]>;
+  bundleForm?: BundleRegisterFormContext | null;
 }
 
 export function AdminRegistrationCreateButton({
@@ -36,6 +39,7 @@ export function AdminRegistrationCreateButton({
   cohorts = [],
   defaultCohortId = null,
   sectionOptionsByCohort,
+  bundleForm = null,
 }: AdminRegistrationCreateButtonProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -82,7 +86,7 @@ export function AdminRegistrationCreateButton({
         titleId="reg-create-title"
         descriptionId="reg-create-desc"
         title={labels.createTitle}
-        dialogClassName="sm:max-w-2xl"
+        dialogClassName={bundleForm ? "sm:max-w-4xl" : "sm:max-w-2xl"}
       >
         <p id="reg-create-desc" className="text-sm text-[var(--color-muted-foreground)]">
           {labels.createLead}
@@ -107,21 +111,23 @@ export function AdminRegistrationCreateButton({
             </select>
           </div>
         ) : null}
-        <RegisterForm
-          key={`${formKey}-${selectedCohortId}`}
-          locale={locale}
-          dict={registerDict}
-          legalAgeMajority={legalAgeMajority}
-          sectionOptions={effectiveSectionOptions}
-          extrasPack={extrasPack}
-          sectionMode="student_choice"
-          embedded
-          onRegistered={() => {
-            setNotice(labels.createSuccess);
-            router.refresh();
-          }}
-          onLeave={close}
-        />
+        <BundleRegisterFormProvider value={bundleForm}>
+          <RegisterForm
+            key={`${formKey}-${selectedCohortId}`}
+            locale={locale}
+            dict={registerDict}
+            legalAgeMajority={legalAgeMajority}
+            sectionOptions={effectiveSectionOptions}
+            extrasPack={extrasPack}
+            sectionMode="student_choice"
+            embedded
+            onRegistered={() => {
+              setNotice(labels.createSuccess);
+              router.refresh();
+            }}
+            onLeave={close}
+          />
+        </BundleRegisterFormProvider>
       </Modal>
     </div>
   );

@@ -24,6 +24,7 @@ import { AdminUserHistoryPanel } from "@/components/molecules/AdminUserHistoryPa
 import { buildAdminUserProfileTabs } from "@/components/molecules/buildAdminUserProfileTabs";
 import type { StudentCareNotes } from "@/lib/students/care/loadStudentCareNotes";
 import type { AcademicProfileCardField } from "@/lib/academic-profile/academicProfileCard";
+import type { ReactNode } from "react";
 import { formatProfileNameSurnameFirst } from "@/lib/profile/formatProfileDisplayName";
 import {
   ADMIN_TOUR_ANCHORS,
@@ -46,6 +47,7 @@ export interface AdminUserProfileFichaProps {
   /** `null` when the student has no care tab or the viewer may not read it. */
   care?: StudentCareNotes | null;
   academicFields?: AcademicProfileCardField[];
+  agreement?: ReactNode;
 }
 
 export function AdminUserProfileFicha({
@@ -57,6 +59,7 @@ export function AdminUserProfileFicha({
   fileUploadProgress,
   care = null,
   academicFields = [],
+  agreement = null,
 }: AdminUserProfileFichaProps) {
   const editable = detail.viewerMayInlineEdit;
   const displayName =
@@ -154,6 +157,7 @@ export function AdminUserProfileFicha({
           cohortOptions={cohortOptions}
           selectedCohortId={selectedCohortId}
           onCohortChange={setSelectedCohortId}
+          agreement={agreement}
         />
       );
     }

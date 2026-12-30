@@ -222,7 +222,7 @@ export function AdminStudentBillingClient({
         ) : null}
       </section>
 
-      {selectedBenefit ? (
+      {selectedBenefit && !selectedBenefit.bundleCovered ? (
         <AdminAnnualSettlementPanel
           locale={locale}
           studentId={studentId}

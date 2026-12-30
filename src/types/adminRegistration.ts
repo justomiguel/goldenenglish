@@ -1,4 +1,5 @@
 import type { RegistrationIntakeState } from "@/lib/register/registrationIntake";
+import type { RegistrationBundleSummary } from "@/lib/register/registrationBundleSummary";
 
 export type AdminRegistrationTrialSeatStatus = "booked" | "attended" | "absent" | "released";
 
@@ -34,7 +35,7 @@ export interface AdminRegistrationRow {
   contacted_at: string | null;
   contacted_by: string | null;
   sourceSectionLinkId: string | null;
-  intent?: "reserve" | "trial";
+  intent?: "reserve" | "trial" | "drop_in";
   trialSeats?: AdminRegistrationTrialSeat[];
   trialConvertToken?: string | null;
   trialConvertExpiresAt?: string | null;
@@ -60,6 +61,8 @@ export interface AdminRegistrationRow {
   requestedSectionFull?: boolean;
   /** Live or snapshot: requested sections charge a matrícula. */
   chargesEnrollmentFee?: boolean;
+  /** Combined-price quote for a bundle lead. Absent on a legacy row. */
+  bundleSummary?: RegistrationBundleSummary | null;
   /** Public form tick; null for admin-created leads. */
   privacy_accepted_at?: string | null;
   privacy_policy_version?: string | null;

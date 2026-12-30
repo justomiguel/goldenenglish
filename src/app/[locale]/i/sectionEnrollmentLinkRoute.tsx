@@ -20,6 +20,8 @@ import { loadShareImageChain } from "@/lib/site/buildResolvedPublicShareMetadata
 import { loadRequestSessionEmail } from "@/lib/auth/loadRequestSessionEmail";
 import { readRequestSupabasePublicEnv } from "@/lib/supabase/requestPublicEnv";
 import { RegisterSurfaceByTemplate } from "@/components/organisms/RegisterSurfaceByTemplate";
+import { BundleRegisterFormProvider } from "@/components/register/BundleRegisterFormProvider";
+import { loadBundleRegisterFormContext } from "@/lib/billing/bundlePricing/server/loadBundleRegisterFormContext";
 import { PublicExperienceShell } from "@/components/organisms/PublicExperienceShell";
 import { SectionEnrollmentLinkUnavailable } from "@/components/register/SectionEnrollmentLinkUnavailable";
 import { resolveActiveRegistrationExtrasPack } from "@/lib/register/packs/resolveActiveRegistrationExtrasPack";
@@ -113,6 +115,10 @@ export async function SectionEnrollmentLinkRoute({
   const mediaMap: LandingMediaMap | undefined = snapshot
     ? buildLandingMediaMap(snapshot.media, await createRequestLandingMediaPublicUrlBuilder())
     : undefined;
+  const bundleForm = await loadBundleRegisterFormContext({
+    offeredSectionIds: [link.sectionId, ...sectionOptions.map((section) => section.id)],
+    locale,
+  });
   const resolvedLink = {
     ...link,
     referenceImagePath: sectionReferenceImagePublicUrl(link.referenceImagePath, supabaseUrl),
@@ -120,18 +126,20 @@ export async function SectionEnrollmentLinkRoute({
 
   return (
     <PublicExperienceShell locale={locale} dict={dict} templateKind={templateKind} sessionEmail={sessionEmail}>
-      <RegisterSurfaceByTemplate
-        templateKind={templateKind}
-        mediaMap={mediaMap}
-        locale={locale}
-        dict={dict}
-        brand={brand}
-        legalAgeMajority={legalAgeMajority}
-        sectionOptions={sectionOptions}
-        enrollmentLink={resolvedLink}
-        sessionEmail={sessionEmail}
-        extrasPack={extrasPack}
-      />
+      <BundleRegisterFormProvider value={bundleForm}>
+        <RegisterSurfaceByTemplate
+          templateKind={templateKind}
+          mediaMap={mediaMap}
+          locale={locale}
+          dict={dict}
+          brand={brand}
+          legalAgeMajority={legalAgeMajority}
+          sectionOptions={sectionOptions}
+          enrollmentLink={resolvedLink}
+          sessionEmail={sessionEmail}
+          extrasPack={extrasPack}
+        />
+      </BundleRegisterFormProvider>
     </PublicExperienceShell>
   );
 }

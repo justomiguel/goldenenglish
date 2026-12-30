@@ -1,10 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { resolveEffectiveSectionFeePlan } from "@/lib/billing/resolveEffectiveSectionFeePlan";
 import { loadSectionBillingModes } from "@/lib/billing/loadSectionBillingModes";
-import { sectionIsClassPackBilled } from "@/lib/billing/sectionBillingMode";
+import { loadBundleCharges } from "@/lib/billing/bundlePricing/server/loadBundleCharges";
+import { directoryMonthlyDueLines } from "@/lib/dashboard/directoryMonthlyDueLines";
 import {
   sumDiscountedMonthlyDue,
-  type MonthlyDueLine,
   type MonthlyDueTotal,
 } from "@/lib/billing/sumDiscountedMonthlyDue";
 import type { DirectoryStudentBillingFlags } from "@/lib/dashboard/directoryBillingStatus";
@@ -67,15 +66,6 @@ export function emptyAdminStudentDirectoryExtras(): AdminStudentDirectoryExtras 
     monthlyDueByStudent: new Map(),
     billingFlagsByStudent: new Map(),
   };
-}
-
-export function adminAcademicSectionHref(
-  locale: string,
-  section: Pick<AdminStudentDirectorySection, "id" | "cohortId">,
-): string | null {
-  const cohortId = section.cohortId?.trim();
-  if (!cohortId) return null;
-  return `/${locale}/dashboard/admin/academic/${cohortId}/${section.id}`;
 }
 
 function sectionMetaFromEnrollment(row: EnrollmentRow): {
@@ -226,20 +216,25 @@ export async function loadAdminStudentDirectoryExtras(
     }
     const year = refDate.getFullYear();
     const month = refDate.getMonth() + 1;
+    const charges = await loadBundleCharges({
+      studentIds: [...sectionsByStudent.keys()],
+      sectionIds,
+    });
     for (const [studentId, sections] of sectionsByStudent) {
-      const lines: MonthlyDueLine[] = sections.map((section) => {
-        const skip = sectionIsClassPackBilled(billingModes.get(section.id) ?? null);
-        const plan = skip
-          ? null
-          : resolveEffectiveSectionFeePlan(plansBySection.get(section.id) ?? [], year, month);
-        return {
-          skip,
-          listAmount: plan?.monthlyFee ?? null,
-          currency: plan?.currency ?? null,
-          discountPercent: section.discountPercent,
-        };
-      });
-      monthlyDueByStudent.set(studentId, sumDiscountedMonthlyDue(lines));
+      monthlyDueByStudent.set(
+        studentId,
+        sumDiscountedMonthlyDue(
+          directoryMonthlyDueLines({
+            studentId,
+            sections,
+            plansBySection,
+            billingModes,
+            charges,
+            year,
+            month,
+          }),
+        ),
+      );
     }
   }
 

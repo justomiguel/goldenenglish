@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   applyJoinBillingDisposition,
 } from "@/lib/billing/applyJoinBillingDisposition";
+import { withBundleJoinBilling } from "@/lib/billing/withBundleJoinBilling";
 import { createJoinBillingDispositionPort } from "@/lib/billing/createJoinBillingDispositionPort";
 import type { JoinBillingDisposition } from "@/lib/billing/joinBillingDispositionSchema";
 
@@ -14,7 +15,8 @@ export async function runJoinBillingDisposition(input: {
   now?: Date;
   joinMonths?: Record<string, { year: number; month: number }>;
 }): Promise<{ ok: true } | { ok: false; code: "seed_failed" }> {
-  return applyJoinBillingDisposition(createJoinBillingDispositionPort(input.admin), {
+  const port = withBundleJoinBilling(createJoinBillingDispositionPort(input.admin), input.admin);
+  return applyJoinBillingDisposition(port, {
     studentId: input.studentId,
     sectionIds: input.sectionIds,
     disposition: input.disposition,

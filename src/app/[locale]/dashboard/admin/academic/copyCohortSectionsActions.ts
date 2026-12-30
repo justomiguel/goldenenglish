@@ -9,6 +9,7 @@ import { allocateUniqueSectionName } from "@/lib/academics/uniqueSectionNameInCo
 import { deriveSectionPeriodForCopy } from "@/lib/academics/deriveSectionPeriodForCopy";
 import { commitSectionEnrollmentRpc } from "@/lib/academics/commitSectionEnrollmentRpc";
 import { logServerException } from "@/lib/logging/serverActionLog";
+import { syncBundleChargesAfterEnrollment } from "@/lib/billing/bundlePricing/server/syncBundleChargesAfterEnrollment";
 
 const uuid = z.string().uuid();
 
@@ -135,6 +136,7 @@ export async function copyCohortSectionStructureAction(input: {
 
     let enrollmentsCopied = 0;
     let enrollmentsFailed = 0;
+    const copiedStudentIds: string[] = [];
 
     if (input.includeStudents) {
       for (const { sourceId, targetId } of pairs) {
@@ -155,8 +157,10 @@ export async function copyCohortSectionStructureAction(input: {
             dropNext: "dropped",
             allowCapacityOverride: true,
           });
-          if (copied.ok) enrollmentsCopied += 1;
-          else enrollmentsFailed += 1;
+          if (copied.ok) {
+            enrollmentsCopied += 1;
+            copiedStudentIds.push(e.student_id);
+          } else enrollmentsFailed += 1;
         }
       }
     }
@@ -174,6 +178,7 @@ export async function copyCohortSectionStructureAction(input: {
       },
     });
 
+    await syncBundleChargesAfterEnrollment(copiedStudentIds);
     revalidateAcademicSurfaces(input.locale);
     revalidatePath(`/${input.locale}/dashboard/admin/academic/${tgt.data}`, "page");
     revalidatePath(`/${input.locale}/dashboard/admin/academic/${src.data}`, "page");

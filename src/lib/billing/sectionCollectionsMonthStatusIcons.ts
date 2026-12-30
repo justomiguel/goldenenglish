@@ -4,7 +4,9 @@ import {
   CircleDot,
   Clock,
   FileText,
+  Hourglass,
   MinusCircle,
+  Package,
   X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -25,4 +27,6 @@ export const SECTION_COLLECTIONS_MONTH_STATUS_ICONS: Record<
   due: CircleDot,
   "no-plan": MinusCircle,
   "out-of-period": CalendarOff,
+  included: Package,
+  "needs-review": Hourglass,
 };

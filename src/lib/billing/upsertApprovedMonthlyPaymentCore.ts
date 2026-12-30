@@ -1,5 +1,5 @@
 import { todayIsoDate } from "@/lib/billing/paymentMethod";
-import { resolveSectionPlanMonthlyAmount } from "@/lib/billing/resolveSectionPlanMonthlyAmount";
+import { resolveGatewayMonthlyAmount } from "@/lib/billing/resolveGatewayMonthlyAmount";
 import {
   auditNewMonthlyGatewayPayment,
   promoteExistingMonthlyGatewayPayment,
@@ -35,13 +35,11 @@ export async function upsertApprovedMonthlyPaymentCore(
   const sectionId = slot.sectionId;
   if (!sectionId) return { ok: true, skipped: "no_section_id" };
 
-  const plan = await resolveSectionPlanMonthlyAmount(
-    admin,
-    studentId,
-    sectionId,
-    year,
-    month,
-  );
+  const plan = await resolveGatewayMonthlyAmount(admin, studentId, sectionId, year, month, {
+    amount: input.gatewayAmount,
+    currency: input.gatewayCurrency,
+    bundleCharges: input.bundleCharges,
+  });
   if (plan.code !== "ok") return { ok: true, skipped: `plan_${plan.code}` };
 
   const curPlan = plan.currency.trim().toUpperCase();

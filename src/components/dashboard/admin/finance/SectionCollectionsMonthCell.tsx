@@ -1,3 +1,5 @@
+"use client";
+
 import {
   SECTION_COLLECTIONS_SCHOLARSHIP_PERCENT_CLASSES,
   sectionCollectionsMatrixChipHoverFrame,
@@ -5,6 +7,8 @@ import {
 } from "@/lib/billing/sectionCollectionsMonthCellClasses";
 import { SECTION_COLLECTIONS_MONTH_STATUS_ICONS } from "@/lib/billing/sectionCollectionsMonthStatusIcons";
 import { paidMethodLine } from "@/lib/billing/paymentMethod";
+import { bundleMonthStatusLabel } from "@/lib/billing/bundleMonthStatusLabels";
+import { useOptionalBundleMonthLabels } from "@/components/billing/BundleMonthLabels";
 import type { StudentMonthlyPaymentCell } from "@/types/studentMonthlyPayments";
 
 export interface SectionCollectionsMonthCellProps {
@@ -59,6 +63,9 @@ function statusLabel(
       return labels.statusOutOfPeriod;
     case "no-plan":
       return labels.statusNoPlan;
+    case "included":
+    case "needs-review":
+      return labels.statusNoPlan;
   }
 }
 
@@ -91,6 +98,7 @@ export function SectionCollectionsMonthCell({
   stacked = false,
   currency,
 }: SectionCollectionsMonthCellProps) {
+  const bundleLabels = useOptionalBundleMonthLabels();
   const Icon = SECTION_COLLECTIONS_MONTH_STATUS_ICONS[cell.status];
   const cellIdx = cell.year * 12 + cell.month;
   const todayIdx = year * 12 + todayMonth;
@@ -113,7 +121,7 @@ export function SectionCollectionsMonthCell({
   const aria = [
     ariaPrefix,
     monthLabel,
-    statusLabel(cell.status, labels),
+    bundleMonthStatusLabel(cell.status, bundleLabels) ?? statusLabel(cell.status, labels),
     hasScholarshipDiscount ? `${scholarshipDiscountPercent}%` : null,
     expectedAmount ? `${labels.expectedAmount}: ${expectedAmount}` : null,
     paidLine,

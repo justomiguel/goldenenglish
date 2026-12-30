@@ -1,3 +1,4 @@
+import type { BundleMonthFailureSource } from "@/lib/payments/bundleMonthFailureMessage";
 import type { StartMercadoPagoMonthlyPaymentCoreResult } from "@/lib/billing/startMercadoPagoMonthlyPaymentCore";
 import type { Dictionary } from "@/types/i18n";
 import { messageForFlowMonthlySlotFailure } from "@/lib/payments/messageForFlowMonthlySlotFailure";
@@ -9,6 +10,7 @@ export function messageForMercadoPagoMonthlyCoreFailure(
   pe: PaymentPe,
   monthly: MonthlyDict,
   core: Extract<StartMercadoPagoMonthlyPaymentCoreResult, { ok: false }>,
+  bundle?: BundleMonthFailureSource,
 ): string {
   if (core.code === "currency_unsupported" || core.code === "no_country") {
     return monthly.mpErrorCurrencyUnsupported;
@@ -23,7 +25,7 @@ export function messageForMercadoPagoMonthlyCoreFailure(
     return monthly.mpErrorProvider;
   }
   if (core.code === "slot") {
-    return messageForFlowMonthlySlotFailure(pe, core.slotReason);
+    return messageForFlowMonthlySlotFailure(pe, core.slotReason, bundle);
   }
   return pe.slotNotFound;
 }

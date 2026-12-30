@@ -17,6 +17,15 @@ export function resolveEffectiveSectionFeePlan(
   year: number,
   month: number,
 ): SectionFeePlan | null {
+  if (plans.some((plan) => plan.bundleState)) {
+    const exact = plans.find(
+      (plan) =>
+        plan.bundleState && plan.effectiveFromYear === year && plan.effectiveFromMonth === month,
+    );
+    if (exact) return exact;
+    // emptyBundlePlan uses id `bundle:${sectionId}` and must apply to every month.
+    return plans.find((plan) => plan.bundleState && plan.id === `bundle:${plan.sectionId}`) ?? null;
+  }
   const effective = pickEffectiveForPeriod(plans, { year, month }, (plan) => ({
     year: plan.effectiveFromYear,
     month: plan.effectiveFromMonth,
