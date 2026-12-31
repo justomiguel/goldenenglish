@@ -91,6 +91,7 @@ export interface EventRegisterFormLabels {
   transferInstructions: {
     title: string;
   };
+  bankTransferAskInstitute?: string;
   transferSource: {
     questionFallback: string;
     chooseSource: string;

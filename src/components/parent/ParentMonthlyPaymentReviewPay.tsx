@@ -25,6 +25,7 @@ export interface ParentMonthlyPaymentReviewPayProps {
   studentLabels: Dictionary["dashboard"]["student"];
   fileUploadProgress: FileUploadProgressLabels;
   bankTransferInstructions: string | null;
+  bankTransferAskInstitute?: string;
   enabledOnlineGateways: PaymentGatewayProvider[];
   submitReceiptAction: SubmitMonthlyReceiptAction;
   startFlowAction?: StartOnlineMonthlyPaymentClientAction;
@@ -43,6 +44,7 @@ export function ParentMonthlyPaymentReviewPay({
   studentLabels,
   fileUploadProgress,
   bankTransferInstructions,
+  bankTransferAskInstitute,
   enabledOnlineGateways,
   submitReceiptAction,
   startFlowAction,
@@ -126,6 +128,7 @@ export function ParentMonthlyPaymentReviewPay({
       enabledOnlineGateways={enabledOnlineGateways}
       feedbackMessage={msg}
       bankTransferInstructions={bankTransferInstructions}
+      bankTransferAskInstitute={bankTransferAskInstitute}
       onSubmit={onSubmit}
       onOnlinePay={onOnlinePay}
     />

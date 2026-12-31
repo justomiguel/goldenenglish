@@ -91,6 +91,7 @@ export default async function StudentPaymentsPage({ params }: PageProps) {
         feesPanel={feesPanel}
         initialFocus={payload.initialFocus}
         bankTransferInstructions={payload.bankTransferInstructions}
+        bankTransferAskInstitute={dict.common.bankTransferAskInstitute}
       />
     </Suspense>
     </BundleMonthLabelsProvider>

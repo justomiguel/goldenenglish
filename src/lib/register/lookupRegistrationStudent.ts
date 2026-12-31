@@ -18,10 +18,12 @@ export type LookupRegistrationStudentFound = {
   tutorRelationship: string;
 };
 
+export type RegistrationLookupFailureCode = "lookup_rate_limited" | "lookup_unavailable";
+
 export type LookupRegistrationStudentResult =
   | { ok: true; found: false }
   | LookupRegistrationStudentFound
-  | { ok: false };
+  | { ok: false; code: RegistrationLookupFailureCode };
 
 function cleanDeliverableEmail(raw: unknown): string {
   const str = String(raw ?? "").trim();
@@ -41,8 +43,8 @@ export async function lookupRegistrationStudent(
   });
 
   if (error) {
-    logSupabaseClientError("lookupRegistrationStudent", error);
-    return { ok: false };
+    logSupabaseClientError("lookupRegistrationStudent", error, { code: "lookup_unavailable" });
+    return { ok: false, code: "lookup_unavailable" };
   }
 
   const row = Array.isArray(data) ? data[0] : data;

@@ -29,19 +29,19 @@ describe("submitRegistrationForm bundle success", () => {
   const setSuccessOpen = vi.fn();
   const navigate = vi.fn();
   const setSuccessMessage = vi.fn();
+  const settleLookup = vi.fn();
 
   beforeEach(() => {
     vi.clearAllMocks();
+    settleLookup.mockResolvedValue(undefined);
   });
 
   const base = {
-    step: "details" as const,
-    birthDate: "2000-06-15",
     dict: dictEn.register,
     locale: "es",
     extrasPack: null,
     intent: "reserve" as const,
-    form: null,
+    settleLookup,
     setBusy,
     setMsg,
     setMsgTone,
@@ -50,6 +50,29 @@ describe("submitRegistrationForm bundle success", () => {
     navigate,
     setSuccessMessage,
   };
+
+  it("waits for the document lookup and sends the values that it filled", async () => {
+    submitPublicRegistration.mockResolvedValue({ ok: true });
+    const event = formEvent();
+    const name = document.createElement("input");
+    name.name = "first_name";
+    event.currentTarget.appendChild(name);
+    settleLookup.mockImplementation(async () => {
+      expect(submitPublicRegistration).not.toHaveBeenCalled();
+      name.value = "Lucía";
+    });
+    await submitRegistrationForm(event, base);
+    expect(submitPublicRegistration).toHaveBeenCalledWith("es", expect.objectContaining({ first_name: "Lucía" }));
+  });
+
+  it("asks for the birth date before it calls the server", async () => {
+    const event = formEvent();
+    event.currentTarget.querySelector("input")!.value = "";
+    await submitRegistrationForm(event, base);
+    expect(setMsg).toHaveBeenLastCalledWith(dictEn.register.birthDateIncomplete);
+    expect(submitPublicRegistration).not.toHaveBeenCalled();
+    expect(setBusy).toHaveBeenLastCalledWith(false);
+  });
 
   it("navigates when the server returns payPath", async () => {
     submitPublicRegistration.mockResolvedValue({ ok: true, payPath: "/es/matricula/w1/tok" });

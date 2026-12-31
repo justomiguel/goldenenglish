@@ -13,7 +13,7 @@ import {
 import type { PulsarTenantRecord } from "@/lib/pulsar/pulsarTenantMapper";
 import { logServerWarn } from "@/lib/logging/serverActionLog";
 import { createPulsarAdminClient, isPulsarSupabaseConfigured } from "@/lib/supabase/pulsar";
-import { createAdminClientFromCredentials } from "@/lib/supabase/admin";
+import { createBoundInstituteAdminClient } from "@/lib/supabase/createBoundInstituteAdminClient";
 
 const MIGRATIONS_DIR = path.join(process.cwd(), "supabase", "migrations");
 
@@ -78,9 +78,8 @@ async function ledgerVersions(databaseUrl: string, schemaName: string): Promise<
 }
 
 async function genericThemePresent(tenant: PulsarTenantRecord): Promise<boolean> {
-  if (tenant.dataMode === "shared_schema") return false;
   try {
-    const client = createAdminClientFromCredentials(tenant.supabaseUrl, tenant.supabaseServiceRoleKey);
+    const client = createBoundInstituteAdminClient(tenant);
     const res = await client.from("site_themes").select("slug").eq("slug", "generic-deportes").maybeSingle();
     return Boolean(res.data && !res.error);
   } catch {

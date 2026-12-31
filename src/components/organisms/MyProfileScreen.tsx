@@ -15,6 +15,10 @@ import {
   TutorFinancialAccessSection,
   type TutorFinancialAccessRow,
 } from "@/components/molecules/TutorFinancialAccessSection";
+import {
+  StudentFichaPanel,
+  type StudentFichaPanelProps,
+} from "@/components/dashboard/StudentFichaPanel";
 import { ADMIN_TOUR_ANCHORS } from "@/lib/admin-tutorials/selectors";
 import { PARENT_TOUR_ANCHORS } from "@/lib/parent-tutorials/selectors";
 
@@ -46,6 +50,8 @@ export interface MyProfileScreenProps {
    * `null` (alumnos menores, no-alumnos, o sin vínculos) la sección no se monta.
    */
   tutorFinancialAccess?: TutorFinancialAccessRow[] | null;
+  /** Optional ficha. `null` when the institute has none or the account is not a student. */
+  studentFicha?: StudentFichaPanelProps | null;
 }
 
 export function MyProfileScreen({
@@ -59,6 +65,7 @@ export function MyProfileScreen({
   fileUploadProgress,
   classReminder = null,
   tutorFinancialAccess = null,
+  studentFicha = null,
 }: MyProfileScreenProps) {
   const router = useRouter();
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
@@ -147,6 +154,12 @@ export function MyProfileScreen({
                 layout="inset"
               />
             </div>
+            {studentFicha ? (
+              <StudentFichaPanel
+                {...studentFicha}
+                className="mt-8 border-t border-[color-mix(in_srgb,var(--color-accent)_20%,var(--color-border))] pt-6"
+              />
+            ) : null}
             {classReminder ? (
               <ClassReminderPrefsSection
                 locale={locale}

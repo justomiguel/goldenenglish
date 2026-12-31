@@ -2,15 +2,14 @@ import "server-only";
 
 import { logServerWarn } from "@/lib/logging/serverActionLog";
 import type { PulsarTenantRecord } from "@/lib/pulsar/pulsarTenantMapper";
-import { createAdminClientFromCredentials } from "@/lib/supabase/admin";
+import { createBoundInstituteAdminClient } from "@/lib/supabase/createBoundInstituteAdminClient";
 
 const MISSING = new Set(["42P01", "PGRST205"]);
 
 /** Enabled payment providers for one institute. Secrets stay on the row. */
 export async function loadEnabledPaymentProviders(tenant: PulsarTenantRecord): Promise<string[]> {
-  if (tenant.dataMode === "shared_schema") return [];
   try {
-    const client = createAdminClientFromCredentials(tenant.supabaseUrl, tenant.supabaseServiceRoleKey);
+    const client = createBoundInstituteAdminClient(tenant);
     const res = await client
       .from("payment_gateway_credentials")
       .select("provider")

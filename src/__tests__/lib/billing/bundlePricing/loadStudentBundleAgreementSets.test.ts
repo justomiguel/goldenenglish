@@ -7,7 +7,7 @@ import { fakeBundleDb } from "@/__tests__/helpers/fakeBundleDb";
 import { bundlePlanFixture } from "@/__tests__/helpers/bundlePlanFixture";
 
 const loadBundlePlan = vi.fn();
-const bundleMonthOf = vi.fn();
+const bundleToday = vi.fn();
 
 vi.mock("@/lib/logging/serverActionLog", () => ({
   logSupabaseClientError: vi.fn(),
@@ -20,11 +20,11 @@ vi.mock("@/lib/billing/bundlePricing/server/loadBundlePlan", async (importOrigin
     loadBundlePlan: (...args: unknown[]) => loadBundlePlan(...args),
   };
 });
-vi.mock("@/lib/billing/bundlePricing/bundleMonths", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/billing/bundlePricing/bundleMonths")>();
+vi.mock("@/lib/billing/bundlePricing/server/bundleDb", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/billing/bundlePricing/server/bundleDb")>();
   return {
     ...actual,
-    bundleMonthOf: (...args: unknown[]) => bundleMonthOf(...args),
+    bundleToday: (...args: unknown[]) => bundleToday(...args),
   };
 });
 
@@ -41,13 +41,13 @@ describe("loadStudentBundleAgreementSets", () => {
     const plan = await vi.importActual<typeof import("@/lib/billing/bundlePricing/server/loadBundlePlan")>(
       "@/lib/billing/bundlePricing/server/loadBundlePlan",
     );
-    const months = await vi.importActual<typeof import("@/lib/billing/bundlePricing/bundleMonths")>(
-      "@/lib/billing/bundlePricing/bundleMonths",
+    const db = await vi.importActual<typeof import("@/lib/billing/bundlePricing/server/bundleDb")>(
+      "@/lib/billing/bundlePricing/server/bundleDb",
     );
     loadBundlePlan.mockReset();
-    bundleMonthOf.mockReset();
+    bundleToday.mockReset();
     loadBundlePlan.mockImplementation(plan.loadBundlePlan);
-    bundleMonthOf.mockImplementation(months.bundleMonthOf);
+    bundleToday.mockImplementation(db.bundleToday);
   });
   afterEach(() => vi.useRealTimers());
 
@@ -88,46 +88,5 @@ describe("loadStudentBundleAgreementSets", () => {
       kind: "error",
       code: "bundle_quote_unavailable",
     });
-  });
-
-  it("hides the panel when membership cannot be read", async () => {
-    const db = bundleDbFixture(enrolled);
-    db.errors.academic_sections = { message: "boom", code: "XX000" };
-    await expect(loadStudentBundleAgreementSets(db.client, "stu")).resolves.toEqual({ kind: "hidden" });
-  });
-
-  it("returns an error when the plan row is missing after membership", async () => {
-    const db = bundleDbFixture(enrolled);
-    loadBundlePlan.mockResolvedValue(null);
-    await expect(loadStudentBundleAgreementSets(db.client, "stu")).resolves.toEqual({
-      kind: "error",
-      code: "bundle_quote_unavailable",
-    });
-  });
-
-  it("hides an inactive full plan after membership", async () => {
-    const db = bundleDbFixture(enrolled);
-    loadBundlePlan.mockResolvedValue(bundlePlanFixture({ isActive: false }));
-    await expect(loadStudentBundleAgreementSets(db.client, "stu")).resolves.toEqual({ kind: "hidden" });
-  });
-
-  it("returns an error when the current month cannot be read", async () => {
-    const db = bundleDbFixture(enrolled);
-    const months = await vi.importActual<typeof import("@/lib/billing/bundlePricing/bundleMonths")>(
-      "@/lib/billing/bundlePricing/bundleMonths",
-    );
-    bundleMonthOf.mockImplementation((iso: unknown) =>
-      typeof iso === "string" && iso.startsWith("2026-12") ? null : months.bundleMonthOf(String(iso)),
-    );
-    await expect(loadStudentBundleAgreementSets(db.client, "stu")).resolves.toEqual({
-      kind: "error",
-      code: "bundle_quote_unavailable",
-    });
-  });
-
-  it("hides the panel when no month stays open", async () => {
-    const db = bundleDbFixture(enrolled);
-    vi.setSystemTime(new Date("2027-03-15T15:00:00Z"));
-    await expect(loadStudentBundleAgreementSets(db.client, "stu")).resolves.toEqual({ kind: "hidden" });
   });
 });

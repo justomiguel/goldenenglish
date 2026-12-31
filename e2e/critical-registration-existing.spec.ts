@@ -9,8 +9,7 @@ import {
 import { gotoIsolated } from "./helpers/gotoIsolated";
 import {
   chooseRegisterSectionByName,
-  completeRegisterDniStep,
-  continueRegisterAfterStudent,
+  fillRegisterDocument,
   pickRegisterBirthIso,
   submitRegisterAfterDetails,
 } from "./helpers/registerForm";
@@ -43,12 +42,10 @@ test.describe("@critical-registration", () => {
     const anon = await browser.newContext();
     const page = await anon.newPage();
     await gotoIsolated(page, `/${locale}/register`);
-    await completeRegisterDniStep(page, dni);
+    await fillRegisterDocument(page, dni);
     await page.locator("#rg-fn").fill("E2E");
     await page.locator("#rg-ln").fill(`Minor${suffix}`);
     await pickRegisterBirthIso(page, "2015-01-15");
-    await page.locator("#rg-dni").fill(dni);
-    await continueRegisterAfterStudent(page);
     await expect(page.getByText(R.tutorSectionTitle)).toBeVisible({ timeout: 20_000 });
     await page.locator("#rg-tn").fill("Marta Tutor");
     await page.locator("#rg-td").fill(`T${suffix}`.slice(0, 12));
@@ -109,7 +106,7 @@ test.describe("@critical-registration", () => {
     const family = await browser.newContext();
     const familyPage = await family.newPage();
     await familyPage.goto(inviteUrl, { waitUntil: "domcontentloaded" });
-    await completeRegisterDniStep(familyPage, "E2E-STU-B1");
+    await fillRegisterDocument(familyPage, "E2E-STU-B1");
     await expect(familyPage.getByText(R.existingFoundTitle)).toBeVisible({
       timeout: 20_000,
     });

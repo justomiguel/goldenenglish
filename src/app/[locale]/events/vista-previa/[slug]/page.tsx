@@ -110,6 +110,7 @@ export default async function EventRegistrationFormPreviewPage({ params }: PageP
             tooLarge: fillEventTransferReceiptMaxMbTemplate(register.transferReceipt.tooLarge),
           },
           transferInstructions: register.transferInstructions,
+          bankTransferAskInstitute: dict.common.bankTransferAskInstitute,
           transferSource: register.transferSource,
           seatMap: register.seatMap,
           companions: register.companions,

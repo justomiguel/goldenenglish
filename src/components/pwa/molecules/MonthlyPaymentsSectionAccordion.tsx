@@ -51,6 +51,7 @@ export function MonthlyPaymentsSectionAccordion({
   tutorPaymentMethodTabs,
   onSubmitted,
   bankTransferInstructions = null,
+  bankTransferAskInstitute,
   parentReviewHref,
   parentReviewCtaLabel,
 }: MonthlyPaymentsSectionAccordionProps) {
@@ -171,6 +172,7 @@ export function MonthlyPaymentsSectionAccordion({
                 paymentMethodTabLayout={tutorPaymentMethodTabs}
                 pwaNestedHierarchy
                 bankTransferInstructions={bankTransferInstructions}
+                bankTransferAskInstitute={bankTransferAskInstitute}
                 onSubmitted={onSubmitted} hidePayMethods={Boolean(parentReviewHref)}
               />
               {parentReviewHref &&

@@ -50,6 +50,8 @@ function revalidatePulsarAdminPaths(locale: string, slug?: string) {
 export async function testPulsarTenantConnectionAction(args: {
   supabaseUrl: string;
   supabaseServiceRoleKey: string;
+  dataMode?: string | null;
+  postgresSchema?: string | null;
 }): Promise<{ ok: boolean; latencyMs: number; errorCode: string | null }> {
   const session = await getPulsarStaffSession();
   if (!session) {
@@ -57,7 +59,7 @@ export async function testPulsarTenantConnectionAction(args: {
   }
   const blocked = passwordChangeBlock(session);
   if (blocked) return { ok: false, latencyMs: 0, errorCode: blocked.errorCode };
-  return probeSingleTenantConnection(args.supabaseUrl, args.supabaseServiceRoleKey);
+  return probeSingleTenantConnection(args.supabaseUrl, args.supabaseServiceRoleKey, args);
 }
 
 export async function savePulsarTenantAction(args: {

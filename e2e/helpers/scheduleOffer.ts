@@ -5,8 +5,7 @@ import { clearRecordedEmails, fetchRecordedEmails } from "./recordedEmails";
 import { gotoIsolated } from "./gotoIsolated";
 import {
   chooseRegisterSectionByName,
-  completeRegisterDniStep,
-  continueRegisterAfterStudent,
+  fillRegisterDocument,
   pickRegisterBirthIso,
   submitRegisterAfterDetails,
 } from "./registerForm";
@@ -55,12 +54,10 @@ export function newScheduleOfferLead(): ScheduleOfferLead {
 
 export async function registerAdultForTiny(page: Page, lead: ScheduleOfferLead) {
   await gotoIsolated(page, `/${lead.locale}/register`);
-  await completeRegisterDniStep(page, lead.dni);
+  await fillRegisterDocument(page, lead.dni);
   await page.locator("#rg-fn").fill("E2E");
   await page.locator("#rg-ln").fill(`Offer${lead.dni.slice(-6)}`);
   await pickRegisterBirthIso(page, "1990-06-15");
-  await page.locator("#rg-dni").fill(lead.dni);
-  await continueRegisterAfterStudent(page);
   await expect(page.locator("#rg-em")).toBeVisible({ timeout: 20_000 });
   await page.locator("#rg-em").fill(lead.email);
   await page.locator("#rg-ph").fill("+5491112345678");

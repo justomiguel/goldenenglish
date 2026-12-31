@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { sanitizeBankTransferInstructions } from "@/lib/billing/sanitizeBankTransferInstructions";
+import { logSupabaseClientError } from "@/lib/logging/serverActionLog";
 
 export interface BankTransferInstructionsSetting {
   instructions: string | null;
@@ -19,11 +20,18 @@ function parseStoredValue(raw: unknown): string | null {
 export async function loadBankTransferInstructionsSetting(
   supabase: SupabaseClient,
 ): Promise<BankTransferInstructionsSetting> {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("site_settings")
     .select("value")
     .eq("key", "bank_transfer_instructions")
     .maybeSingle();
+
+  if (error) {
+    await logSupabaseClientError("loadBankTransferInstructionsSetting", error, {
+      scope: "loadBankTransferInstructionsSetting",
+    });
+    return { instructions: null };
+  }
 
   if (!data?.value) {
     return { instructions: null };

@@ -9,8 +9,7 @@ import {
 import { gotoIsolated } from "./helpers/gotoIsolated";
 import {
   chooseRegisterSectionByName,
-  completeRegisterDniStep,
-  continueRegisterAfterStudent,
+  fillRegisterDocument,
   pickRegisterBirthIso,
   submitTrialRegisterAfterDetails,
 } from "./helpers/registerForm";
@@ -76,12 +75,10 @@ test.describe("@critical-registration-trial", () => {
     await expect(
       registerPage.getByRole("heading", { name: /Agenda tu clase de prueba|Book your trial class/i }),
     ).toBeVisible({ timeout: 30_000 });
-    await completeRegisterDniStep(registerPage, dni);
+    await fillRegisterDocument(registerPage, dni);
     await registerPage.locator("#rg-fn").fill("E2E");
     await registerPage.locator("#rg-ln").fill(`Trial${suffix}`);
     await pickRegisterBirthIso(registerPage, "1990-06-15");
-    await registerPage.locator("#rg-dni").fill(dni);
-    await continueRegisterAfterStudent(registerPage);
     await expect(registerPage.locator("#rg-em")).toBeVisible({ timeout: 20_000 });
     await registerPage.locator("#rg-em").fill(email);
     await registerPage.locator("#rg-ph").fill("+5491112345678");

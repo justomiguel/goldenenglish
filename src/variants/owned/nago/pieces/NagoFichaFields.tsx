@@ -1,20 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { UserPlus } from "lucide-react";
-import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
 import { Label } from "@/components/atoms/Label";
-import { RegisterNagoProtocol } from "@/variants/owned/nago/pieces/RegisterNagoProtocol";
+import { NagoFichaProtocol } from "@/variants/owned/nago/pieces/NagoFichaProtocol";
+import type { NagoTenantExtras } from "@/variants/owned/nago/pieces/types";
 import type { Dictionary } from "@/types/i18n";
 
 const BLOOD_TYPES = ["O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-"] as const;
 
-export interface RegisterNagoExtrasProps {
-  dict: Dictionary["register"];
+const CHOICE = "flex min-h-11 items-center gap-2 text-sm md:min-h-9";
+
+export interface NagoFichaFieldsProps {
+  dict: Pick<Dictionary["register"], "nagoPack" | "nagoProtocol">;
   isMinor: boolean;
-  busy: boolean;
-  showUseTutor: boolean;
+  /** Stored ficha. `null` renders an empty form. */
+  initial: NagoTenantExtras | null;
   tutorPrefill: { name: string; relationship: string; phone: string } | null;
   signerPrefill: { name: string; dni: string };
 }
@@ -24,22 +25,24 @@ function YesNo({
   legend,
   yes,
   no,
+  initial,
 }: {
   name: string;
   legend: string;
   yes: string;
   no: string;
+  initial: boolean;
 }) {
   return (
     <fieldset className="space-y-1">
       <legend className="text-sm font-medium">{legend}</legend>
       <div className="flex gap-4">
-        <label className="flex items-center gap-2 text-sm">
-          <input type="radio" name={name} value="no" required defaultChecked />
+        <label className={CHOICE}>
+          <input type="radio" name={name} value="no" required defaultChecked={!initial} />
           {no}
         </label>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="radio" name={name} value="yes" required />
+        <label className={CHOICE}>
+          <input type="radio" name={name} value="yes" required defaultChecked={initial} />
           {yes}
         </label>
       </div>
@@ -47,38 +50,44 @@ function YesNo({
   );
 }
 
-export function RegisterNagoExtras({
+/** Uncontrolled fields of the ficha. The parent form reads them with `readNagoExtrasFromFormData`. */
+export function NagoFichaFields({
   dict,
   isMinor,
-  busy,
-  showUseTutor,
+  initial,
   tutorPrefill,
   signerPrefill,
-}: RegisterNagoExtrasProps) {
+}: NagoFichaFieldsProps) {
   const pack = dict.nagoPack;
   const [useTutor, setUseTutor] = useState(false);
-  const emergencyKey = useTutor ? "tutor" : "manual";
+  const insurance = initial?.healthInsurance ?? "fonasa";
+  const emergency = useTutor
+    ? tutorPrefill
+    : {
+        name: initial?.emergencyName,
+        relationship: initial?.emergencyRelationship,
+        phone: initial?.emergencyPhone,
+      };
 
   return (
     <div className="space-y-5">
-      <h2 className="text-sm font-semibold">{pack.stepTitle}</h2>
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold">{pack.studentExtraTitle}</legend>
         <div>
           <Label htmlFor="nago-nat" required>{pack.nationality}</Label>
-          <Input id="nago-nat" name="nago_nationality" required className="mt-1 w-full" />
+          <Input id="nago-nat" name="nago_nationality" required maxLength={80} defaultValue={initial?.nationality} className="mt-1 w-full" />
         </div>
         <div>
           <Label htmlFor="nago-addr" required>{pack.address}</Label>
-          <Input id="nago-addr" name="nago_address" required className="mt-1 w-full" />
+          <Input id="nago-addr" name="nago_address" required maxLength={200} defaultValue={initial?.address} className="mt-1 w-full" />
         </div>
         <div>
           <Label htmlFor="nago-com" required>{pack.commune}</Label>
-          <Input id="nago-com" name="nago_commune" required className="mt-1 w-full" />
+          <Input id="nago-com" name="nago_commune" required maxLength={80} defaultValue={initial?.commune} className="mt-1 w-full" />
         </div>
         <div>
           <Label htmlFor="nago-school" required={isMinor}>{pack.school}</Label>
-          <Input id="nago-school" name="nago_school" required={isMinor} className="mt-1 w-full" />
+          <Input id="nago-school" name="nago_school" required={isMinor} maxLength={120} defaultValue={initial?.school} className="mt-1 w-full" />
         </div>
       </fieldset>
 
@@ -87,53 +96,53 @@ export function RegisterNagoExtras({
         <fieldset className="space-y-1">
           <legend className="text-sm font-medium">{pack.healthInsurance}</legend>
           <div className="flex flex-wrap gap-3 text-sm">
-            <label className="flex items-center gap-2">
-              <input type="radio" name="nago_health_insurance" value="fonasa" required defaultChecked />
+            <label className={CHOICE}>
+              <input type="radio" name="nago_health_insurance" value="fonasa" required defaultChecked={insurance === "fonasa"} />
               {pack.healthInsuranceFonasa}
             </label>
-            <label className="flex items-center gap-2">
-              <input type="radio" name="nago_health_insurance" value="isapre" required />
+            <label className={CHOICE}>
+              <input type="radio" name="nago_health_insurance" value="isapre" required defaultChecked={insurance === "isapre"} />
               {pack.healthInsuranceIsapre}
             </label>
-            <label className="flex items-center gap-2">
-              <input type="radio" name="nago_health_insurance" value="other" required />
+            <label className={CHOICE}>
+              <input type="radio" name="nago_health_insurance" value="other" required defaultChecked={insurance === "other"} />
               {pack.healthInsuranceOther}
             </label>
           </div>
         </fieldset>
         <div>
           <Label htmlFor="nago-ins-other">{pack.healthInsuranceOtherSpecify}</Label>
-          <Input id="nago-ins-other" name="nago_health_insurance_other" className="mt-1 w-full" />
+          <Input id="nago-ins-other" name="nago_health_insurance_other" maxLength={80} defaultValue={initial?.healthInsuranceOther} className="mt-1 w-full" />
         </div>
         <div>
           <Label htmlFor="nago-blood">{pack.bloodType}</Label>
-          <select id="nago-blood" name="nago_blood_type" className="mt-1 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm">
+          <select id="nago-blood" name="nago_blood_type" defaultValue={initial?.bloodType ?? "unknown"} className="mt-1 min-h-11 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm">
             <option value="unknown">{pack.bloodTypeUnknown}</option>
             {BLOOD_TYPES.map((type) => (
               <option key={type} value={type}>{type}</option>
             ))}
           </select>
         </div>
-        <YesNo name="nago_has_allergies" legend={pack.hasAllergies} yes={pack.yes} no={pack.no} />
+        <YesNo name="nago_has_allergies" legend={pack.hasAllergies} yes={pack.yes} no={pack.no} initial={initial?.hasAllergies ?? false} />
         <div>
           <Label htmlFor="nago-all">{pack.specify}</Label>
-          <Input id="nago-all" name="nago_allergies_detail" className="mt-1 w-full" />
+          <Input id="nago-all" name="nago_allergies_detail" maxLength={500} defaultValue={initial?.allergiesDetail} className="mt-1 w-full" />
         </div>
-        <YesNo name="nago_has_condition" legend={pack.hasMedicalCondition} yes={pack.yes} no={pack.no} />
+        <YesNo name="nago_has_condition" legend={pack.hasMedicalCondition} yes={pack.yes} no={pack.no} initial={initial?.hasMedicalCondition ?? false} />
         <div>
           <Label htmlFor="nago-cond">{pack.specify}</Label>
-          <Input id="nago-cond" name="nago_condition_detail" className="mt-1 w-full" />
+          <Input id="nago-cond" name="nago_condition_detail" maxLength={500} defaultValue={initial?.medicalConditionDetail} className="mt-1 w-full" />
         </div>
         <div>
           <Label htmlFor="nago-clinic" required>{pack.preferredHealthCenter}</Label>
-          <Input id="nago-clinic" name="nago_health_center" required className="mt-1 w-full" />
+          <Input id="nago-clinic" name="nago_health_center" required maxLength={160} defaultValue={initial?.preferredHealthCenter} className="mt-1 w-full" />
         </div>
       </fieldset>
 
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold">{pack.emergencyTitle}</legend>
-        {showUseTutor && tutorPrefill ? (
-          <label className="flex items-center gap-2 text-sm">
+        {tutorPrefill ? (
+          <label className={CHOICE}>
             <input
               type="checkbox"
               checked={useTutor}
@@ -142,14 +151,15 @@ export function RegisterNagoExtras({
             {pack.useTutorData}
           </label>
         ) : null}
-        <div key={emergencyKey} className="space-y-3">
+        <div key={useTutor ? "tutor" : "manual"} className="space-y-3">
           <div>
             <Label htmlFor="nago-em-name" required>{pack.emergencyName}</Label>
             <Input
               id="nago-em-name"
               name="nago_emergency_name"
               required
-              defaultValue={useTutor ? tutorPrefill?.name ?? "" : ""}
+              maxLength={120}
+              defaultValue={emergency?.name}
               className="mt-1 w-full"
             />
           </div>
@@ -159,7 +169,8 @@ export function RegisterNagoExtras({
               id="nago-em-rel"
               name="nago_emergency_relationship"
               required
-              defaultValue={useTutor ? tutorPrefill?.relationship ?? "" : ""}
+              maxLength={80}
+              defaultValue={emergency?.relationship}
               className="mt-1 w-full"
             />
           </div>
@@ -169,23 +180,20 @@ export function RegisterNagoExtras({
               id="nago-em-ph"
               name="nago_emergency_phone"
               required
-              defaultValue={useTutor ? tutorPrefill?.phone ?? "" : ""}
+              maxLength={40}
+              defaultValue={emergency?.phone}
               className="mt-1 w-full"
             />
           </div>
         </div>
       </fieldset>
 
-      <RegisterNagoProtocol
+      <NagoFichaProtocol
         dict={dict}
-        signerName={signerPrefill.name}
-        signerDni={signerPrefill.dni}
+        accepted={initial !== null}
+        signerName={initial?.protocol.signerName ?? signerPrefill.name}
+        signerDni={initial?.protocol.signerDni ?? signerPrefill.dni}
       />
-
-      <Button type="submit" disabled={busy} isLoading={busy}>
-        {!busy ? <UserPlus className="h-4 w-4 shrink-0" aria-hidden /> : null}
-        {dict.submit}
-      </Button>
     </div>
   );
 }

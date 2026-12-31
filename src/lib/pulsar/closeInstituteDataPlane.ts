@@ -16,6 +16,8 @@ import {
   INSTITUTE_SCHEMA,
 } from "@/lib/pulsar/tenantDeleteScope";
 import { createAdminClientFromCredentials } from "@/lib/supabase/admin";
+import { createBoundInstituteAdminClient } from "@/lib/supabase/createBoundInstituteAdminClient";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { removeInstitutePublicImageDir } from "@/lib/tenant/institutePublicImagePack";
 import { getPulsarHosts } from "@/lib/tenant/tenantRegistry";
 
@@ -70,7 +72,7 @@ async function deleteSharedAuthUsers(
 }
 
 async function removeBucketPaths(
-  admin: ReturnType<typeof createAdminClientFromCredentials>,
+  admin: SupabaseClient,
   bucket: string,
   paths: readonly string[],
   slug: string,
@@ -85,7 +87,7 @@ async function removeBucketPaths(
 }
 
 async function removeSharedSchemaObjects(
-  admin: ReturnType<typeof createAdminClientFromCredentials>,
+  admin: SupabaseClient,
   tenant: PulsarTenantRecord,
   schema: string,
 ): Promise<void> {
@@ -111,10 +113,7 @@ async function removeSharedSchemaObjects(
 }
 
 async function removePublicImageObjects(tenant: PulsarTenantRecord): Promise<void> {
-  const admin = createAdminClientFromCredentials(
-    tenant.supabaseUrl,
-    tenant.supabaseServiceRoleKey,
-  );
+  const admin = createBoundInstituteAdminClient(tenant);
   if (tenant.dataMode === "shared_schema") {
     const schema = tenant.postgresSchema ?? "";
     if (!INSTITUTE_SCHEMA.test(schema)) return;

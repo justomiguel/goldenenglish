@@ -29,6 +29,7 @@ export function StudentMonthlyPaymentFocusPayMethods(props: {
   paymentMethodTabLayout: boolean;
   embeddedInSectionCard: boolean;
   bankTransferInstructions: string | null;
+  bankTransferAskInstitute?: string;
   onSubmitReceipt: (formData: FormData) => void | Promise<void>;
   onOnlinePay: (provider: PaymentGatewayProvider) => void | Promise<void>;
 }) {
@@ -53,6 +54,7 @@ export function StudentMonthlyPaymentFocusPayMethods(props: {
         onOnlinePay={props.onOnlinePay}
         compactTopSpacing={props.embeddedInSectionCard}
         bankTransferInstructions={props.bankTransferInstructions}
+        bankTransferAskInstitute={props.bankTransferAskInstitute}
       />
     );
   }
@@ -74,6 +76,7 @@ export function StudentMonthlyPaymentFocusPayMethods(props: {
       enabledOnlineGateways={props.enabledOnlineGateways}
       feedbackMessage={props.feedbackMessage}
       bankTransferInstructions={props.bankTransferInstructions}
+      bankTransferAskInstitute={props.bankTransferAskInstitute}
       onSubmit={props.onSubmitReceipt}
       onOnlinePay={props.onOnlinePay}
     />

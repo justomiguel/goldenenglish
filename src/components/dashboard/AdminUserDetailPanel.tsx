@@ -23,6 +23,7 @@ export interface AdminUserDetailPanelProps {
   care?: StudentCareNotes | null;
   academicFields?: AcademicProfileCardField[];
   agreement?: ReactNode;
+  ficha?: ReactNode;
 }
 
 export function AdminUserDetailPanel({
@@ -35,6 +36,7 @@ export function AdminUserDetailPanel({
   care = null,
   academicFields = [],
   agreement = null,
+  ficha = null,
 }: AdminUserDetailPanelProps) {
   return (
     <AdminUserProfileFicha
@@ -47,6 +49,7 @@ export function AdminUserDetailPanel({
       care={care}
       academicFields={academicFields}
       agreement={agreement}
+      ficha={ficha}
     />
   );
 }

@@ -1,7 +1,27 @@
 import { parseNagoTenantExtras } from "@/variants/owned/nago/pieces/parseNagoTenantExtras";
 import type { Dictionary } from "@/types/i18n";
 
-type RegLabels = Dictionary["admin"]["registrations"];
+export type UniformExtrasLabels = Pick<
+  Dictionary["admin"]["registrations"],
+  | "emptyValue"
+  | "nagoExtrasTitle"
+  | "nagoNationality"
+  | "nagoAddress"
+  | "nagoCommune"
+  | "nagoSchool"
+  | "nagoInsurance"
+  | "nagoBloodType"
+  | "nagoAllergies"
+  | "nagoCondition"
+  | "nagoHealthCenter"
+  | "nagoEmergencyName"
+  | "nagoEmergencyRelationship"
+  | "nagoEmergencyPhone"
+  | "nagoProtocolVersion"
+  | "nagoSignerName"
+  | "nagoSignerDni"
+  | "nagoAcceptedAt"
+>;
 
 function Field({ label, value }: { label: string; value: string }) {
   return (
@@ -21,7 +41,7 @@ export function AdminRegistrationUniformExtras({
 }: {
   tenantExtras: unknown;
   locale: string;
-  labels: RegLabels;
+  labels: UniformExtrasLabels;
 }) {
   const extras = parseNagoTenantExtras(tenantExtras);
   if (!extras) return null;

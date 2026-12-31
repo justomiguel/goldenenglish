@@ -21,6 +21,7 @@ interface EventRegisterDualTransferSectionProps {
   onSourceChange: (sourceKey: string) => void;
   labels: EventRegisterDualTransferLabels;
   instructionsTitle: string;
+  emptyLegend?: string;
   surfaceVariant?: PublicEventSurfaceVariant;
   disabled?: boolean;
 }
@@ -36,6 +37,7 @@ export function EventRegisterDualTransferSection({
   onSourceChange,
   labels,
   instructionsTitle,
+  emptyLegend,
   surfaceVariant = "default",
   disabled,
 }: EventRegisterDualTransferSectionProps) {
@@ -49,11 +51,13 @@ export function EventRegisterDualTransferSection({
   });
 
   if (!view.isDualActive) {
-    if (!bankTransferInstructions?.trim()) return null;
+    const instructions = bankTransferInstructions?.trim() ?? "";
+    if (!instructions && !emptyLegend?.trim()) return null;
     return (
       <EventRegisterBankTransferInstructions
         title={instructionsTitle}
-        instructions={bankTransferInstructions}
+        instructions={instructions}
+        emptyLegend={emptyLegend}
         surfaceVariant={surfaceVariant}
       />
     );
@@ -109,6 +113,14 @@ export function EventRegisterDualTransferSection({
         <EventRegisterBankTransferInstructions
           title={view.effectiveSource.label || instructionsTitle}
           instructions={view.effectiveSource.instructions}
+          emptyLegend={emptyLegend}
+          surfaceVariant={surfaceVariant}
+        />
+      ) : emptyLegend?.trim() ? (
+        <EventRegisterBankTransferInstructions
+          title={instructionsTitle}
+          instructions=""
+          emptyLegend={emptyLegend}
           surfaceVariant={surfaceVariant}
         />
       ) : null}

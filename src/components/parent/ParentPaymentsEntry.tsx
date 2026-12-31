@@ -57,6 +57,7 @@ export interface ParentPaymentsEntryProps {
   feesPanel: ReactNode;
   initialFocus?: StudentPaymentsFocusKey | null;
   bankTransferInstructions?: string | null;
+  bankTransferAskInstitute?: string;
   /** When true, student select is omitted (shell owns focus). */
   shellOwnsFocus?: boolean;
   /** Parent portal only: month focus goes to the review screen instead of inline pay. */
@@ -84,6 +85,7 @@ function ParentPaymentsBodyDesktop({
   feesPanel,
   initialFocus = null,
   bankTransferInstructions = null,
+  bankTransferAskInstitute,
   shellOwnsFocus = false,
   enableParentReview = false,
 }: ParentPaymentsEntryProps) {
@@ -163,6 +165,7 @@ function ParentPaymentsBodyDesktop({
                 startMercadoPagoMonthlyPaymentAction={startMercadoPagoMonthlyPaymentAction}
                 enabledOnlineGateways={enabledOnlineGateways}
                 bankTransferInstructions={bankTransferInstructions}
+                bankTransferAskInstitute={bankTransferAskInstitute}
                 tutorPaymentMethodTabs
                 initialFocus={initialFocus}
                 hideNonBillableMonths

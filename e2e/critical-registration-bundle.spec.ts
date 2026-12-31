@@ -12,8 +12,7 @@ import {
 } from "./helpers/bundlePricingFixture";
 import { gotoIsolated } from "./helpers/gotoIsolated";
 import {
-  completeRegisterDniStep,
-  continueRegisterAfterStudent,
+  fillRegisterDocument,
   pickRegisterBirthIso,
   submitRegisterAfterDetails,
 } from "./helpers/registerForm";
@@ -47,12 +46,10 @@ test.describe("@critical-registration", () => {
     const anon = await browser.newContext();
     const page = await anon.newPage();
     await gotoIsolated(page, `/${locale}/register`);
-    await completeRegisterDniStep(page, dni);
+    await fillRegisterDocument(page, dni);
     await page.locator("#rg-fn").fill("E2E");
     await page.locator("#rg-ln").fill(`Bundle${suffix}`);
     await pickRegisterBirthIso(page, "1990-06-15");
-    await page.locator("#rg-dni").fill(dni);
-    await continueRegisterAfterStudent(page);
     await expect(page.locator("#rg-em")).toBeVisible({ timeout: 20_000 });
     await page.locator("#rg-em").fill(email);
     await page.locator("#rg-ph").fill("+5491112345678");

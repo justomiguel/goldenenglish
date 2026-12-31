@@ -59,7 +59,7 @@ describe("AdminRegistrationCreateButton", () => {
     await user.click(screen.getByRole("button", { name: en.admin.registrations.createCta }));
 
     expect(screen.getByLabelText(new RegExp(en.register.dni, "i"))).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: en.register.continue })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: en.register.submit })).toBeInTheDocument();
     expect(document.querySelector("[data-extras-pack]")?.getAttribute("data-extras-pack")).toBe("none");
     expect(screen.queryByLabelText(en.register.nagoPack.nationality)).not.toBeInTheDocument();
   });
@@ -98,7 +98,7 @@ describe("AdminRegistrationCreateButton", () => {
     );
   });
 
-  it("shows the bundle picker after Continue when the plan is active", async () => {
+  it("shows the bundle picker when the plan is active", async () => {
     const user = userEvent.setup();
     render(
       <AdminRegistrationCreateButton
@@ -115,8 +115,6 @@ describe("AdminRegistrationCreateButton", () => {
       />,
     );
     await user.click(screen.getByRole("button", { name: en.admin.registrations.createCta }));
-    await user.type(screen.getByLabelText(new RegExp(en.register.dni, "i")), "12345678");
-    await user.click(screen.getByRole("button", { name: en.register.continue }));
     await waitFor(() => {
       expect(screen.getByText(en.bundlePricing.picker.title)).toBeInTheDocument();
     });

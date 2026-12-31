@@ -39,6 +39,7 @@ export interface ParentPaymentsScreenPwaProps {
   fileUploadProgress: FileUploadProgressLabels;
   initialFocus?: StudentPaymentsFocusKey | null;
   bankTransferInstructions?: string | null;
+  bankTransferAskInstitute?: string;
   shellOwnsFocus?: boolean;
   enableParentReview?: boolean;
 }
@@ -62,6 +63,7 @@ export function ParentPaymentsScreenPwa({
   enabledOnlineGateways = [],
   initialFocus = null,
   bankTransferInstructions = null,
+  bankTransferAskInstitute,
   shellOwnsFocus = false,
   enableParentReview = false,
 }: ParentPaymentsScreenPwaProps) {
@@ -134,6 +136,7 @@ export function ParentPaymentsScreenPwa({
               startMercadoPagoMonthlyPaymentAction={startMercadoPagoMonthlyPaymentAction}
               enabledOnlineGateways={enabledOnlineGateways}
               bankTransferInstructions={bankTransferInstructions}
+              bankTransferAskInstitute={bankTransferAskInstitute}
               tutorPaymentMethodTabs
               initialFocus={initialFocus}
               hideNonBillableMonths

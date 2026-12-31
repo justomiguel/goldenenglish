@@ -25,6 +25,7 @@ export interface StudentMonthlyPaymentReceiptUploadFormProps {
   enabledOnlineGateways: PaymentGatewayProvider[];
   feedbackMessage: string | null;
   bankTransferInstructions?: string | null;
+  bankTransferAskInstitute?: string;
   onSubmit: (formData: FormData) => void | Promise<void>;
   onOnlinePay: (provider: PaymentGatewayProvider) => void | Promise<void>;
 }
@@ -45,6 +46,7 @@ export function StudentMonthlyPaymentReceiptUploadForm({
   enabledOnlineGateways,
   feedbackMessage,
   bankTransferInstructions,
+  bankTransferAskInstitute,
   onSubmit,
   onOnlinePay,
 }: StudentMonthlyPaymentReceiptUploadFormProps) {
@@ -76,11 +78,12 @@ export function StudentMonthlyPaymentReceiptUploadForm({
         <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
           {paymentLabels.payReceiptHint}
         </p>
-        {bankTransferInstructions?.trim() ? (
+        {bankTransferInstructions?.trim() || bankTransferAskInstitute?.trim() ? (
           <div className="mt-3">
             <BankTransferInstructionsPanel
               title={paymentLabels.transferInstructionsTitle}
-              instructions={bankTransferInstructions}
+              instructions={bankTransferInstructions ?? ""}
+              emptyLegend={bankTransferAskInstitute}
             />
           </div>
         ) : null}

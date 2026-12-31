@@ -4,18 +4,21 @@ import type { PublicEventSurfaceVariant } from "@/lib/events/publicEventSurfaceV
 interface EventRegisterBankTransferInstructionsProps {
   title: string;
   instructions: string;
+  emptyLegend?: string;
   surfaceVariant?: PublicEventSurfaceVariant;
 }
 
 export function EventRegisterBankTransferInstructions({
   title,
   instructions,
+  emptyLegend,
   surfaceVariant = "default",
 }: EventRegisterBankTransferInstructionsProps) {
   return (
     <BankTransferInstructionsPanel
       title={title}
       instructions={instructions}
+      emptyLegend={emptyLegend}
       surfaceVariant={surfaceVariant}
     />
   );

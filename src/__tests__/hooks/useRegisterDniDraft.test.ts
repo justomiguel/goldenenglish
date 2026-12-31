@@ -11,21 +11,19 @@ describe("useRegisterDniDraft", () => {
     sessionStorage.clear();
   });
 
-  it("restores a saved document and step on mount", () => {
-    writeRegisterDniDraft(key, { dni: "12345678", step: "details" });
+  it("restores a saved document on mount", () => {
+    writeRegisterDniDraft(key, "12345678");
     const { result } = renderHook(() => useRegisterDniDraft("es", "reserve"));
     expect(result.current.dni).toBe("12345678");
-    expect(result.current.step).toBe("details");
   });
 
-  it("clears the draft and returns to the DNI step", () => {
-    writeRegisterDniDraft(key, { dni: "12345678", step: "details" });
+  it("clears the draft", () => {
+    writeRegisterDniDraft(key, "12345678");
     const { result } = renderHook(() => useRegisterDniDraft("es", "reserve"));
     act(() => {
       result.current.clearDraft();
     });
     expect(result.current.dni).toBe("");
-    expect(result.current.step).toBe("dni");
     expect(sessionStorage.getItem(key)).toBeNull();
   });
 });

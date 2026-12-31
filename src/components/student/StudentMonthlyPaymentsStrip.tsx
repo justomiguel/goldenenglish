@@ -42,6 +42,7 @@ export interface StudentMonthlyPaymentsStripProps {
   enabledOnlineGateways?: PaymentGatewayProvider[];
   fileUploadProgress: FileUploadProgressLabels;
   bankTransferInstructions?: string | null;
+  bankTransferAskInstitute?: string;
   tutorPaymentMethodTabs?: boolean;
   initialFocus?: StudentMonthlyPaymentsStripFocus | null;
   hideNonBillableMonths?: boolean;
@@ -83,6 +84,7 @@ export function StudentMonthlyPaymentsStrip({
   gridLegendLabels,
   pwaSectionLabels,
   bankTransferInstructions = null,
+  bankTransferAskInstitute,
   parentReviewHref,
   parentReviewCtaLabel,
 }: StudentMonthlyPaymentsStripProps) {
@@ -148,6 +150,7 @@ export function StudentMonthlyPaymentsStrip({
         enabledOnlineGateways={enabledOnlineGateways}
         tutorPaymentMethodTabs={tutorPaymentMethodTabs}
         bankTransferInstructions={bankTransferInstructions}
+        bankTransferAskInstitute={bankTransferAskInstitute}
         parentReviewHref={parentReviewHref}
         parentReviewCtaLabel={parentReviewCtaLabel}
       />
@@ -196,6 +199,7 @@ export function StudentMonthlyPaymentsStrip({
             enabledOnlineGateways={enabledOnlineGateways}
             tutorPaymentMethodTabs={tutorPaymentMethodTabs}
             bankTransferInstructions={bankTransferInstructions}
+            bankTransferAskInstitute={bankTransferAskInstitute}
             onSubmitted={() => router.refresh()}
             parentReviewHref={parentReviewHref}
             parentReviewCtaLabel={parentReviewCtaLabel}

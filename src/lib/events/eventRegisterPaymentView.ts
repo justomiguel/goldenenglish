@@ -36,21 +36,11 @@ export function eventRegisterPaymentView(input: {
         : eventRequiresPayment(input.priceSource, input.isLocalResident);
   const showPaymentPicker = requiresPayment && input.paymentMethods.length > 0;
   const transfer = input.selectedPaymentMethod === "transfer" && input.paymentMethods.includes("transfer");
-  const config = input.bankTransferSourcesConfig;
-  const hasDualInstructions = Boolean(
-    config?.enabled &&
-      ((config.included.includes("source_1") && config.source1.instructions.trim().length > 0) ||
-        (config.included.includes("source_2") && config.source2.instructions.trim().length > 0) ||
-        (config.included.includes("global") && Boolean(input.globalTransferInstructions?.trim()))),
-  );
   return {
     unitPrice: computed,
     selectedPrice,
     showPaymentPicker,
     requiresTransferReceipt: showPaymentPicker && transfer,
-    showTransferInstructions:
-      showPaymentPicker &&
-      transfer &&
-      (hasDualInstructions || Boolean(input.bankTransferInstructions?.trim())),
+    showTransferInstructions: showPaymentPicker && transfer,
   };
 }

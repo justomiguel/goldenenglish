@@ -18,6 +18,9 @@ import { describe, expect, it } from "vitest";
 
 const MIGRATIONS_DIR = join(process.cwd(), "supabase/migrations");
 const CARE_NOTES = ["care_health_note", "care_diet_note", "care_support_note"];
+/** Migration 284. The server reads these after it checks the viewer. */
+const STUDENT_FICHA = ["student_ficha", "student_ficha_updated_at", "student_ficha_updated_by"];
+const HIDDEN = [...CARE_NOTES, ...STUDENT_FICHA];
 const ALLOWLIST_MIGRATION = 181;
 
 function migrationFiles(): string[] {
@@ -144,19 +147,19 @@ describe("profiles care-note column privileges", () => {
       expect(all.size).toBeGreaterThan(20);
       expect(all.has("id")).toBe(true);
       expect(all.has("role")).toBe(true);
-      for (const col of CARE_NOTES) expect(all.has(col)).toBe(true);
+      for (const col of HIDDEN) expect(all.has(col)).toBe(true);
     },
     120_000,
   );
 
-  it("grants SELECT on every profiles column except the three care notes", () => {
-    const expected = [...profilesColumns()].filter((c) => !CARE_NOTES.includes(c)).sort();
+  it("grants SELECT on every profiles column except the care notes and the ficha", () => {
+    const expected = [...profilesColumns()].filter((c) => !HIDDEN.includes(c)).sort();
     expect([...grantedColumns()].sort()).toEqual(expected);
   });
 
-  it("never grants SELECT on a care note", () => {
+  it("never grants SELECT on a care note or the ficha", () => {
     const granted = grantedColumns();
-    for (const col of CARE_NOTES) expect(granted.has(col)).toBe(false);
+    for (const col of HIDDEN) expect(granted.has(col)).toBe(false);
   });
 
   it("has no later migration re-opening the columns with a blanket grant", () => {

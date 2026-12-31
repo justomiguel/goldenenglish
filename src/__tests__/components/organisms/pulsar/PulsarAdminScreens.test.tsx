@@ -307,6 +307,8 @@ describe("Pulsar admin screens", () => {
       expect(testConnMock).toHaveBeenCalledWith({
         supabaseUrl: "https://nago.supabase.co",
         supabaseServiceRoleKey: "srv-nago",
+        dataMode: "project",
+        postgresSchema: "public",
       });
       expect(screen.getByText(/35 ms/)).toBeInTheDocument();
     });

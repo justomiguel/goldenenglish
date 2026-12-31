@@ -1,17 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { parseNagoTenantExtras } from "@/variants/owned/nago/pieces/parseNagoTenantExtras";
-import {
-  formatNagoCareDietNote,
-  formatNagoCareHealthNote,
-  formatNagoHomeAddress,
-} from "@/variants/owned/nago/pieces/formatNagoFichaFields";
+import { buildNagoProfileFill } from "@/variants/owned/nago/pieces/buildNagoProfileFill";
 import type { NagoCareNoteLabels } from "@/variants/owned/nago/pieces/types";
 import { logSupabaseClientError } from "@/lib/logging/serverActionLog";
 
-function isBlank(value: unknown): boolean {
-  return String(value ?? "").trim() === "";
-}
-
+/** Copies the ficha of an accepted lead. A value that the profile already has stays. */
 export async function applyNagoExtrasOnAccept(input: {
   admin: SupabaseClient;
   studentId: string;
@@ -23,7 +16,7 @@ export async function applyNagoExtrasOnAccept(input: {
 
   const { data, error } = await input.admin
     .from("profiles")
-    .select("home_address_text, care_health_note, care_diet_note")
+    .select("home_address_text, care_health_note, care_diet_note, student_ficha")
     .eq("id", input.studentId)
     .maybeSingle();
 
@@ -34,15 +27,10 @@ export async function applyNagoExtrasOnAccept(input: {
     return;
   }
 
-  const patch: Record<string, string> = {};
-  if (isBlank(data?.home_address_text)) {
-    patch.home_address_text = formatNagoHomeAddress(extras);
-  }
-  if (isBlank(data?.care_health_note)) {
-    patch.care_health_note = formatNagoCareHealthNote(extras, input.labels);
-  }
-  if (isBlank(data?.care_diet_note)) {
-    patch.care_diet_note = formatNagoCareDietNote(extras, input.labels);
+  const patch: Record<string, unknown> = buildNagoProfileFill(data, extras, input.labels);
+  if (data?.student_ficha == null) {
+    patch.student_ficha = extras;
+    patch.student_ficha_updated_at = new Date().toISOString();
   }
   if (Object.keys(patch).length === 0) return;
 

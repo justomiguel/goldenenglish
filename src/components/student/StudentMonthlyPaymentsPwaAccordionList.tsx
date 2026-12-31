@@ -53,6 +53,7 @@ export interface StudentMonthlyPaymentsPwaAccordionListProps {
   enabledOnlineGateways: PaymentGatewayProvider[];
   tutorPaymentMethodTabs: boolean;
   bankTransferInstructions?: string | null;
+  bankTransferAskInstitute?: string;
   parentReviewHref?: (sectionId: string, month: number, year: number) => string;
   parentReviewCtaLabel?: string;
 }
@@ -81,6 +82,7 @@ export function StudentMonthlyPaymentsPwaAccordionList({
   enabledOnlineGateways,
   tutorPaymentMethodTabs,
   bankTransferInstructions = null,
+  bankTransferAskInstitute,
   parentReviewHref,
   parentReviewCtaLabel,
 }: StudentMonthlyPaymentsPwaAccordionListProps) {
@@ -146,6 +148,7 @@ export function StudentMonthlyPaymentsPwaAccordionList({
             enabledOnlineGateways={enabledOnlineGateways}
             tutorPaymentMethodTabs={tutorPaymentMethodTabs}
             bankTransferInstructions={bankTransferInstructions}
+            bankTransferAskInstitute={bankTransferAskInstitute}
             onSubmitted={() => router.refresh()}
             parentReviewHref={parentReviewHref}
             parentReviewCtaLabel={parentReviewCtaLabel}

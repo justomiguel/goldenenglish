@@ -113,6 +113,6 @@ describe("lookupRegistrationStudent", () => {
       "@/lib/register/lookupRegistrationStudent"
     );
     const r = await lookupRegistrationStudent("123");
-    expect(r).toEqual({ ok: false });
+    expect(r).toEqual({ ok: false, code: "lookup_unavailable" });
   });
 });

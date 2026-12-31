@@ -48,6 +48,7 @@ export interface AdminUserProfileFichaProps {
   care?: StudentCareNotes | null;
   academicFields?: AcademicProfileCardField[];
   agreement?: ReactNode;
+  ficha?: ReactNode;
 }
 
 export function AdminUserProfileFicha({
@@ -60,6 +61,7 @@ export function AdminUserProfileFicha({
   care = null,
   academicFields = [],
   agreement = null,
+  ficha = null,
 }: AdminUserProfileFichaProps) {
   const editable = detail.viewerMayInlineEdit;
   const displayName =
@@ -165,7 +167,12 @@ export function AdminUserProfileFicha({
       return <AdminUserFamilyPanel locale={locale} detail={detail} labels={labels} billingLabels={billingLabels} editable={editable} onFeedback={onFeedback} />;
     }
     if (visibleActiveTab === "care") {
-      return <AdminUserCarePanel locale={locale} userId={detail.userId} labels={labels} editable={editable} care={care} onFeedback={onFeedback} />;
+      return (
+        <div className="space-y-8">
+          <AdminUserCarePanel locale={locale} userId={detail.userId} labels={labels} editable={editable} care={care} onFeedback={onFeedback} />
+          {ficha}
+        </div>
+      );
     }
     if (visibleActiveTab === "history") {
       return <AdminUserHistoryPanel detail={detail} labels={labels} />;

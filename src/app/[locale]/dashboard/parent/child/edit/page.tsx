@@ -7,6 +7,8 @@ import { ParentChildDetailLayout } from "@/components/parent/ParentChildDetailLa
 import { ParentWardProfileForm } from "@/components/parent/ParentWardProfileForm";
 import { ClassReminderPrefsSection } from "@/components/molecules/ClassReminderPrefsSection";
 import { PARENT_TOUR_ANCHORS } from "@/lib/parent-tutorials/selectors";
+import { loadStudentFichaPanelProps } from "@/lib/students/ficha/loadStudentFichaPanelProps";
+import { StudentFichaPanel } from "@/components/dashboard/StudentFichaPanel";
 import { loadStudentCareNotes } from "@/lib/students/care/loadStudentCareNotes";
 
 interface PageProps {
@@ -58,6 +60,10 @@ export default async function ParentChildEditPage({ params, searchParams }: Page
       : null;
   }
 
+  const studentFicha = tutor?.id
+    ? await loadStudentFichaPanelProps({ viewerId: tutor.id, studentId, locale, dict })
+    : null;
+
   const { data: crPref } = await supabase
     .from("class_reminder_channel_prefs")
     .select("*")
@@ -90,6 +96,7 @@ export default async function ParentChildEditPage({ params, searchParams }: Page
           care={care}
           labels={p}
         />
+        {studentFicha ? <StudentFichaPanel {...studentFicha} /> : null}
         <div>
           <h2 className="text-lg font-semibold text-[var(--color-secondary)]">
             {p.childClassReminderTitle}

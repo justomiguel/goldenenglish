@@ -50,6 +50,7 @@ export interface StudentMonthlyPaymentsDesktopSectionProps {
   tutorPaymentMethodTabs: boolean;
   onSubmitted: () => void;
   bankTransferInstructions?: string | null;
+  bankTransferAskInstitute?: string;
   parentReviewHref?: (sectionId: string, month: number, year: number) => string;
   parentReviewCtaLabel?: string;
 }
@@ -79,6 +80,7 @@ export function StudentMonthlyPaymentsDesktopSection({
   tutorPaymentMethodTabs,
   onSubmitted,
   bankTransferInstructions = null,
+  bankTransferAskInstitute,
   parentReviewHref,
   parentReviewCtaLabel,
 }: StudentMonthlyPaymentsDesktopSectionProps) {
@@ -174,6 +176,7 @@ export function StudentMonthlyPaymentsDesktopSection({
           paymentMethodTabLayout={tutorPaymentMethodTabs}
           embeddedInSectionCard
           bankTransferInstructions={bankTransferInstructions}
+          bankTransferAskInstitute={bankTransferAskInstitute}
           onSubmitted={onSubmitted}
           hidePayMethods={Boolean(parentReviewHref)}
         />

@@ -104,10 +104,20 @@ describe("resolveAndStampTenantExtras", () => {
     }
   });
 
-  it("fails when Nagô extras are missing", async () => {
+  it("accepts a registration without the Nagô ficha", async () => {
     mockResolvePack.mockResolvedValue("martial_arts_uniform");
     const r = await resolveAndStampTenantExtras({
       raw: undefined,
+      isMinor: false,
+      nowIso: "2026-08-26T15:00:00.000Z",
+    });
+    expect(r).toEqual({ ok: true, extras: {} });
+  });
+
+  it("rejects a partial Nagô ficha", async () => {
+    mockResolvePack.mockResolvedValue("martial_arts_uniform");
+    const r = await resolveAndStampTenantExtras({
+      raw: { pack: "nago", nationality: "CL" },
       isMinor: false,
       nowIso: "2026-08-26T15:00:00.000Z",
     });

@@ -168,6 +168,7 @@ export function EventRegisterPurchaseFlow({
             onSourceChange={form.payment.setTransferSourceKey}
             labels={labels.transferSource}
             instructionsTitle={labels.transferInstructions.title}
+            emptyLegend={labels.bankTransferAskInstitute}
             surfaceVariant={surfaceVariant}
             disabled={form.footer.isPending}
           />

@@ -27,6 +27,7 @@ export interface AdminUserDetailPwaProps {
   care?: StudentCareNotes | null;
   academicFields?: AcademicProfileCardField[];
   agreement?: ReactNode;
+  ficha?: ReactNode;
 }
 
 export function AdminUserDetailPwa({
@@ -40,6 +41,7 @@ export function AdminUserDetailPwa({
   care = null,
   academicFields = [],
   agreement = null,
+  ficha = null,
 }: AdminUserDetailPwaProps) {
   void surface;
   return (
@@ -61,6 +63,7 @@ export function AdminUserDetailPwa({
             care={care}
             academicFields={academicFields}
             agreement={agreement}
+            ficha={ficha}
           />
     </div>
   );

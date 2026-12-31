@@ -3,13 +3,13 @@ import { describe, expect, it } from "vitest";
 import { resolveRegistrationPublicPayMethods } from "@/lib/register/resolveRegistrationPublicPayMethods";
 
 describe("resolveRegistrationPublicPayMethods", () => {
-  it("returns only enabled online gateways when transfer instructions are empty", () => {
+  it("keeps transfer when transfer instructions are empty", () => {
     expect(
       resolveRegistrationPublicPayMethods({
         enabledGateways: ["flow", "mercadopago"],
         transferInstructions: null,
       }),
-    ).toEqual(["flow", "mercadopago"]);
+    ).toEqual(["flow", "mercadopago", "transfer"]);
   });
 
   it("appends transfer when instructions are present", () => {
@@ -30,12 +30,12 @@ describe("resolveRegistrationPublicPayMethods", () => {
     ).toEqual(["transfer"]);
   });
 
-  it("returns an empty list when nothing is configured", () => {
+  it("keeps transfer when no gateway is configured and instructions are empty", () => {
     expect(
       resolveRegistrationPublicPayMethods({
         enabledGateways: [],
         transferInstructions: "   ",
       }),
-    ).toEqual([]);
+    ).toEqual(["transfer"]);
   });
 });

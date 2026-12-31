@@ -116,6 +116,7 @@ export default async function ParentPaymentsReviewPage({ params, searchParams }:
       studentLabels={dict.dashboard.student}
       fileUploadProgress={dict.common.fileUpload}
       bankTransferInstructions={payload.bankTransferInstructions}
+      bankTransferAskInstitute={dict.common.bankTransferAskInstitute}
       enabledOnlineGateways={payload.enabledOnlineGateways}
       submitReceiptAction={submitTutorMonthlyReviewReceipt}
       startFlowAction={

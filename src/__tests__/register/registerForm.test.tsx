@@ -1,4 +1,4 @@
-// REGRESSION CHECK: RegisterForm asks for DNI first, keeps all student and tutor/contact fields editable after Continue, and pre-fills existing student data when lookup matches.
+// REGRESSION CHECK: RegisterForm shows every field at once, looks up the document without a button, and pre-fills existing student data that stays editable.
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { dictEn } from "@/test/dictEn";
@@ -59,10 +59,10 @@ describe("RegisterForm", () => {
     fireEvent.click(btn);
   }
 
-  async function continueFromDniStep(dniValue = "12345678") {
+  async function enterDocument(dniValue = "12345678") {
     const r = dictEn.register;
     fireEvent.change(screen.getByLabelText(r.dni), { target: { value: dniValue } });
-    fireEvent.click(screen.getByRole("button", { name: r.continue }));
+    fireEvent.blur(screen.getByLabelText(r.dni));
     await waitFor(() => {
       expect(lookupRegistrationStudentAction).toHaveBeenCalledWith(dniValue);
     });
@@ -78,7 +78,7 @@ describe("RegisterForm", () => {
 
   async function fillAndSubmit() {
     const r = dictEn.register;
-    await continueFromDniStep("12345678");
+    await enterDocument("12345678");
     await waitFor(() => {
       expect(screen.getByLabelText(r.firstName)).toBeInTheDocument();
     });
@@ -94,7 +94,7 @@ describe("RegisterForm", () => {
     fireEvent.click(screen.getByRole("button", { name: r.submit }));
   }
 
-  it("keeps an autofilled document after Continue", async () => {
+  it("looks up a document that the browser filled in", async () => {
     render(
       <RegisterForm
         locale="es"
@@ -105,20 +105,15 @@ describe("RegisterForm", () => {
     );
     const input = screen.getByLabelText(dictEn.register.dni) as HTMLInputElement;
     input.value = "87654321";
-    fireEvent.click(screen.getByRole("button", { name: dictEn.register.continue }));
+    fireEvent.blur(input);
     await waitFor(() => {
       expect(lookupRegistrationStudentAction).toHaveBeenCalledWith("87654321");
     });
-    await waitFor(() => {
-      expect((screen.getByLabelText(dictEn.register.dni) as HTMLInputElement).value).toBe("87654321");
-    });
+    expect(input.value).toBe("87654321");
   });
 
-  it("restores the document and details step after a remount", async () => {
-    writeRegisterDniDraft(registerDniDraftKey("es", "reserve"), {
-      dni: "12345678",
-      step: "details",
-    });
+  it("restores the document after a remount and looks it up", async () => {
+    writeRegisterDniDraft(registerDniDraftKey("es", "reserve"), "12345678");
     render(
       <RegisterForm
         locale="es"
@@ -127,13 +122,13 @@ describe("RegisterForm", () => {
         sectionOptions={SECTION_OPTIONS}
       />,
     );
-    await waitFor(() => {
-      expect(screen.getByLabelText(dictEn.register.firstName)).toBeInTheDocument();
-    });
     expect((screen.getByLabelText(dictEn.register.dni) as HTMLInputElement).value).toBe("12345678");
+    await waitFor(() => {
+      expect(lookupRegistrationStudentAction).toHaveBeenCalledWith("12345678");
+    });
   });
 
-  it("asks only for DNI on Step 1 and keeps student fields editable after Continue", async () => {
+  it("shows every field at once and looks up the document while the person types", async () => {
     render(
       <RegisterForm
         locale="es"
@@ -142,22 +137,16 @@ describe("RegisterForm", () => {
         sectionOptions={SECTION_OPTIONS}
       />,
     );
-    expect(screen.getByLabelText(dictEn.register.dni)).toBeInTheDocument();
-    expect(screen.queryByLabelText(dictEn.register.firstName)).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: dictEn.register.continue })).toBeInTheDocument();
+    const r = dictEn.register;
+    expect(screen.getByLabelText(r.firstName)).toBeInTheDocument();
+    expect(screen.getByLabelText(r.email)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: r.submit })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /continue/i })).not.toBeInTheDocument();
 
-    await continueFromDniStep("12345678");
+    fireEvent.change(screen.getByLabelText(r.dni), { target: { value: "12345678" } });
     await waitFor(() => {
-      expect(screen.getByLabelText(dictEn.register.firstName)).toBeInTheDocument();
+      expect(lookupRegistrationStudentAction).toHaveBeenCalledWith("12345678");
     });
-
-    const dniInput = screen.getByLabelText(dictEn.register.dni) as HTMLInputElement;
-    const firstInput = screen.getByLabelText(dictEn.register.firstName) as HTMLInputElement;
-    expect(dniInput.readOnly).toBe(false);
-    expect(firstInput.readOnly).toBe(false);
-
-    fireEvent.change(dniInput, { target: { value: "87654321" } });
-    expect(dniInput.value).toBe("87654321");
   });
 
   it("opens success dialog on ok", async () => {
@@ -198,7 +187,7 @@ describe("RegisterForm", () => {
         sectionOptions={SECTION_OPTIONS}
       />,
     );
-    await continueFromDniStep("12345678");
+    await enterDocument("12345678");
     await waitFor(() => {
       expect(screen.getByRole("checkbox")).toBeInTheDocument();
     });
@@ -272,7 +261,7 @@ describe("RegisterForm", () => {
         sectionOptions={SECTION_OPTIONS}
       />,
     );
-    await continueFromDniStep("12345678");
+    await enterDocument("12345678");
     await waitFor(() => {
       expect(screen.getByLabelText(dictEn.register.firstName)).toBeInTheDocument();
     });
@@ -299,7 +288,7 @@ describe("RegisterForm", () => {
       />,
     );
     const r = dictEn.register;
-    await continueFromDniStep("12345678");
+    await enterDocument("12345678");
     await waitFor(() => {
       expect(screen.getByLabelText(r.firstName)).toBeInTheDocument();
     });
@@ -349,7 +338,7 @@ describe("RegisterForm", () => {
       />,
     );
     const r = dictEn.register;
-    await continueFromDniStep("12345678");
+    await enterDocument("12345678");
     await waitFor(() => {
       expect(screen.getByLabelText(r.firstName)).toBeInTheDocument();
     });
@@ -391,7 +380,7 @@ describe("RegisterForm", () => {
         sectionMode="student_choice"
       />,
     );
-    await continueFromDniStep("12345678");
+    await enterDocument("12345678");
     await waitFor(() => {
       expect(screen.getByLabelText(dictEn.register.firstName)).toBeInTheDocument();
     });
@@ -419,7 +408,7 @@ describe("RegisterForm", () => {
         sectionMode="admin_assign"
       />,
     );
-    await continueFromDniStep("12345678");
+    await enterDocument("12345678");
     await waitFor(() => {
       expect(screen.getByLabelText(dictEn.register.firstName)).toBeInTheDocument();
     });
@@ -460,7 +449,7 @@ describe("RegisterForm", () => {
         ]}
       />,
     );
-    await continueFromDniStep("12345678");
+    await enterDocument("12345678");
     await waitFor(() => {
       expect(screen.getByLabelText(dictEn.register.firstName)).toBeInTheDocument();
     });
@@ -514,7 +503,7 @@ describe("RegisterForm", () => {
         sectionOptions={SECTION_OPTIONS}
       />,
     );
-    await continueFromDniStep("12345678");
+    await enterDocument("12345678");
     await waitFor(() => {
       expect(screen.getByText(dictEn.register.existingFoundTitle)).toBeInTheDocument();
     });
@@ -530,7 +519,7 @@ describe("RegisterForm", () => {
     expect(tutorNameInput.value).toBe("Pedro Sosa");
   });
 
-  it("reaches Nagô extras after an existing student continues from details", async () => {
+  it("clears the prefilled data when the document changes, and keeps what the person typed", async () => {
     lookupRegistrationStudentAction.mockResolvedValue({
       ok: true,
       found: true,
@@ -551,23 +540,39 @@ describe("RegisterForm", () => {
         dict={dictEn.register}
         legalAgeMajority={18}
         sectionOptions={SECTION_OPTIONS}
-        extrasPack="martial_arts_uniform"
       />,
     );
-    await continueFromDniStep("12345678");
+    const r = dictEn.register;
+    await enterDocument("12345678");
     await waitFor(() => {
-      expect(screen.getByLabelText(dictEn.register.firstName)).toBeInTheDocument();
+      expect(screen.getByText(r.existingFoundTitle)).toBeInTheDocument();
     });
-    fireEvent.click(screen.getByRole("checkbox"));
-    const continues = screen.getAllByRole("button", { name: dictEn.register.continue });
-    fireEvent.click(continues[continues.length - 1]);
+    fireEvent.change(screen.getByLabelText(r.lastName), { target: { value: "Pérez" } });
+    fireEvent.change(screen.getByLabelText(r.dni), { target: { value: "1234567" } });
     await waitFor(() => {
-      expect(screen.getByText(dictEn.register.nagoPack.stepTitle)).toBeInTheDocument();
+      expect(screen.queryByText(r.existingFoundTitle)).not.toBeInTheDocument();
     });
+    expect((screen.getByLabelText(r.firstName) as HTMLInputElement).value).toBe("");
+    expect((screen.getByLabelText(r.lastName) as HTMLInputElement).value).toBe("Pérez");
+    expect(screen.queryByText(r.tutorSectionTitle)).not.toBeInTheDocument();
   });
 
-  it("stays on the DNI step when lookup fails", async () => {
-    lookupRegistrationStudentAction.mockResolvedValue({ ok: false });
+  it("submits right after the document and sends the data of the match", async () => {
+    lookupRegistrationStudentAction.mockResolvedValue({
+      ok: true,
+      found: true,
+      firstName: "Lucía",
+      lastName: "Sosa",
+      birthDate: "2015-01-01",
+      phone: "",
+      email: "",
+      tutorName: "Marta Sosa",
+      tutorDni: "22333444",
+      tutorEmail: "marta@example.com",
+      tutorPhone: "+56999990000",
+      tutorRelationship: "Madre",
+    });
+    submitPublicRegistration.mockResolvedValue({ ok: true });
     render(
       <RegisterForm
         locale="es"
@@ -576,13 +581,53 @@ describe("RegisterForm", () => {
         sectionOptions={SECTION_OPTIONS}
       />,
     );
-    await continueFromDniStep("12345678");
-    expect(screen.getByRole("alert")).toHaveTextContent(dictEn.register.lookupFailed);
-    expect(screen.queryByLabelText(dictEn.register.email)).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: dictEn.register.continue })).toBeInTheDocument();
+    const r = dictEn.register;
+    fireEvent.change(screen.getByLabelText(r.dni), { target: { value: "12345678" } });
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.submit(document.querySelector("form")!);
+    await waitFor(() => {
+      expect(submitPublicRegistration).toHaveBeenCalledWith(
+        "es",
+        expect.objectContaining({ first_name: "Lucía", birth_date: "2015-01-01", tutor_dni: "22333444" }),
+      );
+    });
   });
 
-  it("opens the Nagô extras step after details Continue and allows going Back to edit details", async () => {
+  it("names the cause when the lookup fails and keeps the form usable", async () => {
+    lookupRegistrationStudentAction.mockResolvedValue({ ok: false, code: "lookup_rate_limited" });
+    render(
+      <RegisterForm
+        locale="es"
+        dict={dictEn.register}
+        legalAgeMajority={18}
+        sectionOptions={SECTION_OPTIONS}
+      />,
+    );
+    await enterDocument("12345678");
+    await waitFor(() => {
+      expect(screen.getByText(dictEn.register.lookupErrors.lookup_rate_limited)).toBeInTheDocument();
+    });
+    expect(screen.getByRole("button", { name: dictEn.register.submit })).toBeEnabled();
+  });
+
+  it("shows an unknown lookup code", async () => {
+    lookupRegistrationStudentAction.mockResolvedValue({ ok: false, code: "lookup_new_code" });
+    render(
+      <RegisterForm
+        locale="es"
+        dict={dictEn.register}
+        legalAgeMajority={18}
+        sectionOptions={SECTION_OPTIONS}
+      />,
+    );
+    await enterDocument("12345678");
+    await waitFor(() => {
+      expect(screen.getByText(/lookup_new_code/)).toBeInTheDocument();
+    });
+  });
+
+  it("does not ask for the martial arts ficha", async () => {
+    submitPublicRegistration.mockResolvedValue({ ok: true });
     render(
       <RegisterForm
         locale="es"
@@ -592,27 +637,11 @@ describe("RegisterForm", () => {
         extrasPack="martial_arts_uniform"
       />,
     );
-    await continueFromDniStep("12345678");
+    await fillAndSubmit();
     await waitFor(() => {
-      expect(screen.getByLabelText(dictEn.register.email)).toBeInTheDocument();
+      expect(screen.getByText(dictEn.register.successTitle)).toBeInTheDocument();
     });
-    fillStudentNameFields();
-    pickRegisterBirthIso("2000-06-15");
-    fireEvent.change(screen.getByLabelText(dictEn.register.email), {
-      target: { value: "a@b.co" },
-    });
-    fireEvent.change(screen.getByLabelText(dictEn.register.phone), {
-      target: { value: "+100" },
-    });
-    fireEvent.click(screen.getByRole("checkbox"));
-    const continues = screen.getAllByRole("button", { name: dictEn.register.continue });
-    fireEvent.click(continues[continues.length - 1]);
-    await waitFor(() => {
-      expect(screen.getByText(dictEn.register.nagoPack.stepTitle)).toBeInTheDocument();
-    });
-    fireEvent.click(screen.getByRole("button", { name: dictEn.register.backToPreviousStep }));
-    await waitFor(() => {
-      expect(screen.getByLabelText(dictEn.register.email)).toBeInTheDocument();
-    });
+    expect(screen.queryByText(dictEn.register.nagoPack.stepTitle)).not.toBeInTheDocument();
+    expect(submitPublicRegistration.mock.calls[0][1].tenant_extras).toBeUndefined();
   });
 });

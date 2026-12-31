@@ -9,8 +9,7 @@ import {
 import { gotoIsolated } from "./helpers/gotoIsolated";
 import {
   chooseRegisterSectionByName,
-  continueRegisterAfterStudent,
-  completeRegisterDniStep,
+  fillRegisterDocument,
   pickRegisterBirthIso,
   submitRegisterAfterDetails,
 } from "./helpers/registerForm";
@@ -39,12 +38,10 @@ test.describe("@critical-registration", () => {
     const anon = await browser.newContext();
     const registerPage = await anon.newPage();
     await gotoIsolated(registerPage, `/${locale}/register`);
-    await completeRegisterDniStep(registerPage, dni);
+    await fillRegisterDocument(registerPage, dni);
     await registerPage.locator("#rg-fn").fill("E2E");
     await registerPage.locator("#rg-ln").fill(`Reg${suffix}`);
     await pickRegisterBirthIso(registerPage, "1990-06-15");
-    await registerPage.locator("#rg-dni").fill(dni);
-    await continueRegisterAfterStudent(registerPage);
     await expect(registerPage.locator("#rg-em")).toBeVisible({ timeout: 20_000 });
     await registerPage.locator("#rg-em").fill(email);
     await registerPage.locator("#rg-ph").fill("+5491112345678");

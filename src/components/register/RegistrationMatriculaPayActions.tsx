@@ -36,6 +36,12 @@ export type RegistrationMatriculaPayActionLabels = {
   uploadChoice?: string;
   onlineEmpty?: string;
   cashOk?: string;
+  chooseLead?: string;
+  onlineHint?: string;
+  cashHint?: string;
+  cashTitle?: string;
+  transferWhere?: string;
+  transferAskInstitute?: string;
 };
 
 const btnClass =

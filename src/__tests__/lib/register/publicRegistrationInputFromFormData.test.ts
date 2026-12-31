@@ -59,13 +59,13 @@ describe("publicRegistrationInputFromFormData", () => {
     expect(raw.privacy_accepted).toBe(true);
   });
 
-  it("stamps nago extras when the pack is nago", () => {
+  it("does not send the optional ficha when the pack is martial arts", () => {
     const raw = publicRegistrationInputFromFormData(
       fd({ first_name: "Ada", nago_nationality: "CL" }),
       "martial_arts_uniform",
       "reserve",
     );
-    expect(raw.tenant_extras).toMatchObject({ pack: "nago", nationality: "CL" });
+    expect(raw.tenant_extras).toBeUndefined();
   });
 
   it("reads the Mozarthitos guide when the pack is mozarthitos", () => {

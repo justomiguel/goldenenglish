@@ -1,20 +1,20 @@
+import type { ReactNode } from "react";
 import { Input } from "@/components/atoms/Input";
 import { Label } from "@/components/atoms/Label";
 import { RegisterBirthDateDayPicker } from "@/components/molecules/RegisterBirthDateDayPicker";
+import type { RegisterPersonField, RegisterPersonValues } from "@/lib/register/registerDocumentPrefill";
 import type { Dictionary } from "@/types/i18n";
 
 interface RegisterStudentFieldsetProps {
   locale: string;
   dict: Dictionary["register"];
-  dni?: string;
-  onDniChange?: (value: string) => void;
-  firstName?: string;
-  onFirstNameChange?: (value: string) => void;
-  lastName?: string;
-  onLastNameChange?: (value: string) => void;
-  birthDate: string;
-  onBirthDateChange: (value: string) => void;
-  readOnly?: boolean;
+  dni: string;
+  onDniChange: (value: string) => void;
+  onDniBlur: (value: string) => void;
+  person: RegisterPersonValues;
+  onPersonChange: (field: RegisterPersonField, value: string) => void;
+  /** Result of the document lookup, under the document field. */
+  lookupStatus: ReactNode;
 }
 
 export function RegisterStudentFieldset({
@@ -22,19 +22,17 @@ export function RegisterStudentFieldset({
   dict,
   dni,
   onDniChange,
-  firstName,
-  onFirstNameChange,
-  lastName,
-  onLastNameChange,
-  birthDate,
-  onBirthDateChange,
-  readOnly = false,
+  onDniBlur,
+  person,
+  onPersonChange,
+  lookupStatus,
 }: RegisterStudentFieldsetProps) {
   return (
-    <fieldset className={`space-y-4${readOnly ? " pointer-events-none opacity-80" : ""}`}>
+    <fieldset className="space-y-4">
       <legend className="text-sm font-semibold text-[var(--color-foreground)]">
         {dict.studentSectionTitle}
       </legend>
+      <p className="text-xs text-[var(--color-muted-foreground)]">{dict.dniStepLead}</p>
       <div>
         <Label htmlFor="rg-dni" required>{dict.dni}</Label>
         <Input
@@ -42,12 +40,16 @@ export function RegisterStudentFieldset({
           name="dni"
           required
           autoComplete="off"
-          readOnly={readOnly}
           value={dni}
-          onChange={onDniChange ? (e) => onDniChange(e.target.value) : undefined}
+          onChange={(e) => onDniChange(e.target.value)}
+          onBlur={(e) => onDniBlur(e.target.value)}
+          aria-describedby="rg-dni-hint rg-dni-status"
           className="mt-1 w-full"
         />
-        <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">{dict.documentIdFormatHint}</p>
+        <p id="rg-dni-hint" className="mt-1 text-xs text-[var(--color-muted-foreground)]">
+          {dict.documentIdFormatHint}
+        </p>
+        {lookupStatus}
       </div>
       <div>
         <Label htmlFor="rg-fn" required>{dict.firstName}</Label>
@@ -56,9 +58,8 @@ export function RegisterStudentFieldset({
           name="first_name"
           required
           autoComplete="given-name"
-          readOnly={readOnly}
-          value={firstName}
-          onChange={onFirstNameChange ? (e) => onFirstNameChange(e.target.value) : undefined}
+          value={person.firstName}
+          onChange={(e) => onPersonChange("firstName", e.target.value)}
           className="mt-1 w-full"
         />
       </div>
@@ -69,13 +70,12 @@ export function RegisterStudentFieldset({
           name="last_name"
           required
           autoComplete="family-name"
-          readOnly={readOnly}
-          value={lastName}
-          onChange={onLastNameChange ? (e) => onLastNameChange(e.target.value) : undefined}
+          value={person.lastName}
+          onChange={(e) => onPersonChange("lastName", e.target.value)}
           className="mt-1 w-full"
         />
       </div>
-      <input type="hidden" name="birth_date" value={birthDate} readOnly aria-hidden />
+      <input type="hidden" name="birth_date" value={person.birthDate} readOnly aria-hidden />
       <RegisterBirthDateDayPicker
         locale={locale}
         birthDateLegendRequired
@@ -89,8 +89,8 @@ export function RegisterStudentFieldset({
           birthDatePickPrompt: dict.birthDatePickPrompt,
           birthDatePickedAnnouncement: dict.birthDatePickedAnnouncement,
         }}
-        value={birthDate}
-        onChange={onBirthDateChange}
+        value={person.birthDate}
+        onChange={(value) => onPersonChange("birthDate", value)}
       />
     </fieldset>
   );

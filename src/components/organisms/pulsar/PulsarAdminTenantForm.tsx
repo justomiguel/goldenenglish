@@ -81,6 +81,11 @@ export function PulsarAdminTenantForm({
     const res = await testPulsarTenantConnectionAction({
       supabaseUrl: values.supabaseUrl,
       supabaseServiceRoleKey: values.supabaseServiceRoleKey,
+      dataMode: values.dataMode,
+      postgresSchema:
+        values.dataMode === "shared_schema" && values.slug.trim()
+          ? `tenant_${values.slug.trim().toLowerCase().replace(/-/g, "_")}`
+          : "public",
     });
     setProbeBanner(res);
     setIsTesting(false);

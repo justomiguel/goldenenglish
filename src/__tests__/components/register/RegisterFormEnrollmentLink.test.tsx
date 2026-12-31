@@ -42,9 +42,10 @@ const dict = {
   dni: "DNI",
   documentIdFormatHint: "hint",
   studentSectionTitle: "Datos del alumno",
-  dniStepLead: "Ingresa primero el documento",
-  continue: "Continuar",
-  lookupFailed: "lookup fail",
+  dniStepLead: "Ingresa el documento",
+  lookupSearching: "Buscando",
+  lookupErrors: {},
+  lookupErrorUnknown: "Código:",
   existingFoundTitle: "encontrado",
   existingFoundLead: "¿Es {firstName} {lastName}?",
   existingPrefilledNotice: "Encontramos a {firstName} {lastName}.",
@@ -141,9 +142,8 @@ describe("RegisterForm in enrollment-link mode", () => {
 
   it("keeps the public form free of the enrollment card when there is no link", async () => {
     await renderForm({ sectionOptions: [{ id: link.sectionId, label: "Ciclo — B" }] });
-    expect(screen.getByRole("button", { name: "Continuar" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Enviar" })).toBeInTheDocument();
     expect(screen.queryByText("Te estás inscribiendo en")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Enviar" })).not.toBeInTheDocument();
   });
 
   it("replaces the select with the fixed card when a link is given", async () => {
@@ -164,7 +164,6 @@ describe("RegisterForm in enrollment-link mode", () => {
     });
 
     await user.type(screen.getByLabelText("DNI"), "12345678");
-    await user.click(screen.getByRole("button", { name: "Continuar" }));
     expect(await screen.findByLabelText("Nombre")).toBeInTheDocument();
     await user.type(screen.getByLabelText("Nombre"), "Ana");
     await user.type(screen.getByLabelText("Apellido"), "Pérez");
@@ -184,7 +183,6 @@ describe("RegisterForm in enrollment-link mode", () => {
     await renderForm({ sectionOptions: [], enrollmentLink: link });
 
     await user.type(screen.getByLabelText("DNI"), "12345678");
-    await user.click(screen.getByRole("button", { name: "Continuar" }));
     expect(await screen.findByLabelText("Nombre")).toBeInTheDocument();
     expect(screen.queryByText("Te inscribes en Sección B.")).not.toBeInTheDocument();
     await user.type(screen.getByLabelText("Nombre"), "Ana");
@@ -213,7 +211,6 @@ describe("RegisterForm in enrollment-link mode", () => {
     });
 
     await user.type(screen.getByLabelText("DNI"), "12345678");
-    await user.click(screen.getByRole("button", { name: "Continuar" }));
     expect(await screen.findByLabelText("Nombre")).toBeInTheDocument();
     expect(screen.getByText("Te inscribes en Ciclo — B.")).toBeInTheDocument();
     await user.type(screen.getByLabelText("Nombre"), "Ana");

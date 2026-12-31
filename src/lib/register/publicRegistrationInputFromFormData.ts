@@ -1,7 +1,6 @@
 import { readBundleFormData } from "@/lib/billing/bundlePricing/bundleFormInput";
 import type { PublicRegistrationFormDraft } from "@/lib/register/publicRegistrationSchema";
 import type { RegistrationExtrasPackId } from "@/lib/register/packs/extrasPackForTemplateKind";
-import { readNagoExtrasFromFormData } from "@/variants/owned/nago/pieces/readNagoExtrasFromFormData";
 import { readMozarthitosExtrasFromFormData } from "@/variants/owned/mozarthitos/pieces/readMozarthitosExtrasFromFormData";
 import type { RegisterIntent } from "@/lib/settings/resolveRegisterIntent";
 
@@ -24,12 +23,8 @@ export function publicRegistrationInputFromFormData(
     tutor_email: String(fd.get("tutor_email") ?? ""),
     tutor_phone: String(fd.get("tutor_phone") ?? ""),
     tutor_relationship: String(fd.get("tutor_relationship") ?? ""),
-    tenant_extras:
-      extrasPack === "martial_arts_uniform"
-        ? readNagoExtrasFromFormData(fd)
-        : extrasPack === "family_guide"
-          ? readMozarthitosExtrasFromFormData(fd)
-          : undefined,
+    // The martial arts ficha is optional. The student fills it in later, from the profile.
+    tenant_extras: extrasPack === "family_guide" ? readMozarthitosExtrasFromFormData(fd) : undefined,
     intent,
     ...readBundleFormData(fd),
     privacy_accepted: fd.get("privacy_accepted") === "yes",

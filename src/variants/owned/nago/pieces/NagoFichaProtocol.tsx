@@ -4,17 +4,20 @@ import { nagoProtocolSections } from "@/variants/owned/nago/pieces/nagoProtocolS
 import { NAGO_PROTOCOL_VERSION } from "@/variants/owned/nago/pieces/protocolVersion";
 import type { Dictionary } from "@/types/i18n";
 
-interface RegisterNagoProtocolProps {
-  dict: Dictionary["register"];
+interface NagoFichaProtocolProps {
+  dict: Pick<Dictionary["register"], "nagoProtocol">;
+  /** The stored ficha already has a signature. */
+  accepted: boolean;
   signerName: string;
   signerDni: string;
 }
 
-export function RegisterNagoProtocol({
+export function NagoFichaProtocol({
   dict,
+  accepted,
   signerName,
   signerDni,
-}: RegisterNagoProtocolProps) {
+}: NagoFichaProtocolProps) {
   const proto = dict.nagoProtocol;
   const sections = nagoProtocolSections(proto.sections);
 
@@ -30,17 +33,17 @@ export function RegisterNagoProtocol({
           </details>
         ))}
       </div>
-      <label className="flex items-start gap-2 text-sm">
-        <input type="checkbox" name="nago_protocol_accepted" value="yes" required className="mt-1" />
+      <label className="flex min-h-11 items-start gap-2 text-sm">
+        <input type="checkbox" name="nago_protocol_accepted" value="yes" required defaultChecked={accepted} className="mt-1" />
         <span>{proto.acceptLabel}</span>
       </label>
       <div>
         <Label htmlFor="nago-signer-name" required>{proto.signerName}</Label>
-        <Input id="nago-signer-name" name="nago_signer_name" required defaultValue={signerName} className="mt-1 w-full" />
+        <Input id="nago-signer-name" name="nago_signer_name" required maxLength={120} defaultValue={signerName} className="mt-1 w-full" />
       </div>
       <div>
         <Label htmlFor="nago-signer-dni" required>{proto.signerDni}</Label>
-        <Input id="nago-signer-dni" name="nago_signer_dni" required defaultValue={signerDni} className="mt-1 w-full" />
+        <Input id="nago-signer-dni" name="nago_signer_dni" required maxLength={32} defaultValue={signerDni} className="mt-1 w-full" />
       </div>
     </fieldset>
   );

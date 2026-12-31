@@ -1,3 +1,4 @@
+// REGRESSION CHECK: Enrollment pay choices start as radios. Transfer stays listed when bank text is empty.
 import { describe, expect, it, vi } from "vitest";
 import { mockPush } from "@/test/navigationMock";
 import { render, screen } from "@testing-library/react";
@@ -142,7 +143,7 @@ describe("RegistrationMatriculaPayScreen", () => {
         labels={labels}
         payUi={{
           token: "tok",
-          methods: ["mercadopago"],
+          methods: ["mercadopago", "transfer"],
           transferInstructions: null,
           alternatives: [],
           whatsappUrl: "",
@@ -151,36 +152,37 @@ describe("RegistrationMatriculaPayScreen", () => {
             flow: "Pagar con Flow",
             mercadoPago: "Pagar con Mercado Pago",
             transfer: "Transferencia",
+            transferAskInstitute:
+              "El instituto aún no publicó los datos bancarios. Solicita los datos de transferencia al instituto.",
             transferHint: "Sube el comprobante",
             uploadButton: "Enviar comprobante",
             pickSection: "Elegí",
             error: "Error",
             receiptOk: "Ok",
             cash: "Ya pagué con efectivo, avisar",
+            cashTitle: "Efectivo",
             online: "Pagar online",
             uploadChoice: "Subir comprobante de transferencia o pago",
             chooseFile: "Elegir archivo",
             onlineEmpty: "El pago online no está disponible.",
             cashOk: "Avisamos al instituto.",
+            chooseLead: "Elige una forma de pago.",
           },
         }}
       />,
     );
     expect(screen.queryByText(/cupos se pueden acabar/)).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Ya pagué con efectivo, avisar" })).toBeInTheDocument();
-    expect(screen.getByText("Pagar online")).toBeInTheDocument();
+    expect(screen.getByText("Elige una forma de pago.")).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: /Pagar online/ })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: /Efectivo/ })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: /Transferencia/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Ya pagué con efectivo, avisar" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Pagar con Mercado Pago" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("radio", { name: /Pagar online/ }));
     expect(screen.getByRole("button", { name: "Pagar con Mercado Pago" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Pagar con Flow" })).not.toBeInTheDocument();
-    expect(screen.getByText("Subir comprobante de transferencia o pago")).toBeInTheDocument();
-    const choose = screen.getByRole("button", { name: "Elegir archivo" });
-    expect(choose.className).toContain("bg-[var(--color-secondary)]");
-    const send = screen.getByRole("button", { name: "Enviar comprobante" });
-    expect(send).toBeDisabled();
-    await user.upload(
-      screen.getByLabelText("Elegir archivo"),
-      new File(["pdf"], "pago.pdf", { type: "application/pdf" }),
-    );
-    expect(send).toBeEnabled();
+    await user.click(screen.getByRole("radio", { name: /Efectivo/ }));
+    expect(screen.getByRole("button", { name: "Ya pagué con efectivo, avisar" })).toBeInTheDocument();
   });
 
   it("shows the cash notice and leaves the pay choices hidden", () => {
@@ -220,7 +222,8 @@ describe("RegistrationMatriculaPayScreen", () => {
     expect(screen.queryByRole("button", { name: "Ya pagué con efectivo, avisar" })).not.toBeInTheDocument();
   });
 
-  it("shows transfer instructions when transfer is the only method", () => {
+  it("shows transfer instructions when transfer is the only method", async () => {
+    const user = userEvent.setup();
     render(
       <RegistrationMatriculaPayScreen
         locale="es"
@@ -241,18 +244,25 @@ describe("RegistrationMatriculaPayScreen", () => {
             mercadoPago: "MP",
             transfer: "Transferencia bancaria",
             transferHint: "Sube el comprobante",
+            transferWhere: "Dónde transferir",
             uploadButton: "Enviar comprobante",
+            chooseFile: "Elegir archivo",
             pickSection: "Elegí",
             error: "Error",
             receiptOk: "Ok",
             cash: "Ya pagué con efectivo, avisar",
+            cashTitle: "Efectivo",
             online: "Pagar online",
             uploadChoice: "Subir comprobante",
             onlineEmpty: "Sin pago online",
+            chooseLead: "Elige una forma de pago.",
           },
         }}
       />,
     );
+    expect(screen.queryByText("Banco Estado 123")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("radio", { name: /Transferencia bancaria/ }));
+    expect(screen.getByText("Dónde transferir")).toBeInTheDocument();
     expect(screen.getByText("Banco Estado 123")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Enviar comprobante" })).toBeInTheDocument();
   });

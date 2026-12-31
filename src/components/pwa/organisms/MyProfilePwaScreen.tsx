@@ -10,6 +10,7 @@ import { MyProfilePersonalForm } from "@/components/molecules/MyProfilePersonalF
 import { MyProfileChangePasswordModal } from "@/components/molecules/MyProfileChangePasswordModal";
 import { ClassReminderPrefsSection } from "@/components/molecules/ClassReminderPrefsSection";
 import { TutorFinancialAccessSection } from "@/components/molecules/TutorFinancialAccessSection";
+import { StudentFichaPanel } from "@/components/dashboard/StudentFichaPanel";
 import { PwaGroupedSection } from "@/components/pwa/molecules/PwaGroupedSection";
 import type { MyProfileScreenProps } from "@/components/organisms/MyProfileScreen";
 import { ADMIN_TOUR_ANCHORS } from "@/lib/admin-tutorials/selectors";
@@ -33,6 +34,7 @@ export function MyProfilePwaScreen({
   fileUploadProgress,
   classReminder = null,
   tutorFinancialAccess = null,
+  studentFicha = null,
 }: MyProfilePwaScreenProps) {
   const router = useRouter();
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
@@ -120,6 +122,16 @@ export function MyProfilePwaScreen({
             layout="pwa"
           />
         </div>
+
+        {studentFicha ? (
+          <PwaGroupedSection
+            title={studentFicha.labels.title}
+            footer={studentFicha.labels.lead}
+            className="pt-1"
+          >
+            <StudentFichaPanel {...studentFicha} omitTitle className="p-4" />
+          </PwaGroupedSection>
+        ) : null}
 
         {classReminder ? (
           <PwaGroupedSection

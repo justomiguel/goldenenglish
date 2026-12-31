@@ -2,7 +2,7 @@ import { logServerWarn } from "@/lib/logging/serverActionLog";
 import { chooseFleetLogo } from "@/lib/pulsar/fleetSiteReview";
 import { localInstituteLogo, publicLogoFileExists } from "@/lib/pulsar/localInstituteLogo";
 import type { PulsarTenantRecord } from "@/lib/pulsar/pulsarTenantMapper";
-import { createAdminClientFromCredentials } from "@/lib/supabase/admin";
+import { createBoundInstituteAdminClient } from "@/lib/supabase/createBoundInstituteAdminClient";
 
 export type TenantTelemetrySnapshot = {
   slug: string;
@@ -36,10 +36,16 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
 export async function probeSingleTenantConnection(
   supabaseUrl: string,
   serviceRoleKey: string,
+  tenant?: { dataMode?: string | null; postgresSchema?: string | null },
 ): Promise<{ ok: boolean; latencyMs: number; errorCode: string | null }> {
   const start = Date.now();
   try {
-    const client = createAdminClientFromCredentials(supabaseUrl, serviceRoleKey);
+    const client = createBoundInstituteAdminClient({
+      supabaseUrl,
+      supabaseServiceRoleKey: serviceRoleKey,
+      dataMode: tenant?.dataMode,
+      postgresSchema: tenant?.postgresSchema,
+    });
     const res = await withTimeout(
       Promise.resolve(
         client.from("site_themes").select("id", { count: "exact", head: true }),
@@ -69,7 +75,7 @@ function logoPathFromProperties(properties: unknown): string {
 }
 
 async function readLogoUrl(
-  client: ReturnType<typeof createAdminClientFromCredentials>,
+  client: ReturnType<typeof createBoundInstituteAdminClient>,
   tenant: PulsarTenantRecord,
 ): Promise<string | null> {
   const brandSlug = tenant.brandThemeSlug?.trim() ?? "";
@@ -96,10 +102,7 @@ async function probeTenantTelemetry(tenant: PulsarTenantRecord): Promise<TenantT
   const since7dIso = new Date(now - 7 * 24 * 60 * 60 * 1000).toISOString();
   const since30dIso = new Date(now - 30 * 24 * 60 * 60 * 1000).toISOString();
 
-  const client = createAdminClientFromCredentials(
-    tenant.supabaseUrl,
-    tenant.supabaseServiceRoleKey,
-  );
+  const client = createBoundInstituteAdminClient(tenant);
 
   const work = async (): Promise<TenantTelemetrySnapshot> => {
     const pingRes = await client

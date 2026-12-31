@@ -51,4 +51,21 @@ describe("EventRegisterDualTransferSection", () => {
     await user.click(screen.getByRole("radio", { name: "Institute B" }));
     expect(screen.getByText("Account B 222")).toBeTruthy();
   });
+
+  it("shows the ask-institute legend when transfer instructions are empty", () => {
+    render(
+      <EventRegisterDualTransferSection
+        config={null}
+        bankTransferInstructions={null}
+        selectedOptionId={null}
+        selectedSourceKey={null}
+        onOptionChange={() => undefined}
+        onSourceChange={() => undefined}
+        labels={en.events.register.transferSource}
+        instructionsTitle={en.events.register.transferInstructions.title}
+        emptyLegend={en.common.bankTransferAskInstitute}
+      />,
+    );
+    expect(screen.getByText(en.common.bankTransferAskInstitute)).toBeTruthy();
+  });
 });

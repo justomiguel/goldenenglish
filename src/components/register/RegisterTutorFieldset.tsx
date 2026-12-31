@@ -1,26 +1,21 @@
 import { Input } from "@/components/atoms/Input";
 import { Label } from "@/components/atoms/Label";
+import type { RegisterPersonField, RegisterPersonValues } from "@/lib/register/registerDocumentPrefill";
 import type { Dictionary } from "@/types/i18n";
-
-export interface RegisterTutorPrefillValues {
-  name: string;
-  dni: string;
-  email: string;
-  phone: string;
-  relationship: string;
-}
 
 interface RegisterTutorFieldsetProps {
   dict: Dictionary["register"];
   required: boolean;
-  defaultValues?: RegisterTutorPrefillValues | null;
+  person: RegisterPersonValues;
+  onPersonChange: (field: RegisterPersonField, value: string) => void;
 }
 
 /** Tutor block for a minor student on the public registration form. */
 export function RegisterTutorFieldset({
   dict,
   required,
-  defaultValues,
+  person,
+  onPersonChange,
 }: RegisterTutorFieldsetProps) {
   return (
     <fieldset className="space-y-3 rounded-[var(--layout-border-radius)] border border-[var(--color-border)] bg-[var(--color-muted)]/40 p-4">
@@ -34,7 +29,8 @@ export function RegisterTutorFieldset({
           id="rg-tn"
           name="tutor_name"
           required={required}
-          defaultValue={defaultValues?.name ?? ""}
+          value={person.tutorName}
+          onChange={(e) => onPersonChange("tutorName", e.target.value)}
           className="mt-1 w-full"
         />
       </div>
@@ -44,7 +40,8 @@ export function RegisterTutorFieldset({
           id="rg-td"
           name="tutor_dni"
           required={required}
-          defaultValue={defaultValues?.dni ?? ""}
+          value={person.tutorDni}
+          onChange={(e) => onPersonChange("tutorDni", e.target.value)}
           className="mt-1 w-full"
         />
         <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">{dict.documentIdFormatHint}</p>
@@ -56,7 +53,8 @@ export function RegisterTutorFieldset({
           name="tutor_email"
           type="email"
           required={required}
-          defaultValue={defaultValues?.email ?? ""}
+          value={person.tutorEmail}
+          onChange={(e) => onPersonChange("tutorEmail", e.target.value)}
           className="mt-1 w-full"
         />
       </div>
@@ -66,7 +64,8 @@ export function RegisterTutorFieldset({
           id="rg-tp"
           name="tutor_phone"
           required={required}
-          defaultValue={defaultValues?.phone ?? ""}
+          value={person.tutorPhone}
+          onChange={(e) => onPersonChange("tutorPhone", e.target.value)}
           className="mt-1 w-full"
         />
       </div>
@@ -76,7 +75,8 @@ export function RegisterTutorFieldset({
           id="rg-tr"
           name="tutor_relationship"
           required={required}
-          defaultValue={defaultValues?.relationship ?? ""}
+          value={person.tutorRelationship}
+          onChange={(e) => onPersonChange("tutorRelationship", e.target.value)}
           className="mt-1 w-full"
         />
       </div>

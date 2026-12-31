@@ -13,7 +13,8 @@ import type {
 import type { PaymentGatewayProvider } from "@/types/paymentGateway";
 import type { SubmitEnrollmentFeeReceiptAction } from "@/components/molecules/StudentEnrollmentFeeUpload";
 import { StudentPaymentsYearSummary } from "@/components/student/StudentPaymentsYearSummary";
-import { StudentPaymentsPwaHero } from "@/components/pwa/molecules/StudentPaymentsPwaHero";
+import { StudentPaymentsPwaBody } from "@/components/student/StudentPaymentsPwaBody";
+import { StudentPaymentsSkeleton } from "@/components/student/StudentPaymentsSkeleton";
 import {
   StudentPaymentsHistory,
   type StudentPaymentRow,
@@ -26,15 +27,6 @@ import type { StudentMonthlyPaymentsView } from "@/types/studentMonthlyPayments"
 import { buildStudentPaymentsYearSummary } from "@/lib/billing/buildStudentPaymentsYearSummary";
 
 type StudentLabels = Dictionary["dashboard"]["student"];
-
-function StudentPaymentsSkeleton() {
-  return (
-    <div className="animate-pulse space-y-4" aria-hidden>
-      <div className="h-10 max-w-md rounded bg-[var(--color-muted)]" />
-      <div className="h-40 rounded-[var(--layout-border-radius)] border border-[var(--color-border)] bg-[var(--color-muted)]" />
-    </div>
-  );
-}
 
 export interface StudentPaymentsEntryProps {
   locale: Locale;
@@ -63,6 +55,7 @@ export interface StudentPaymentsEntryProps {
   enabledOnlineGateways?: PaymentGatewayProvider[];
   fileUploadProgress: FileUploadProgressLabels;
   bankTransferInstructions?: string | null;
+  bankTransferAskInstitute?: string;
 }
 
 export function StudentPaymentsEntry({
@@ -79,6 +72,7 @@ export function StudentPaymentsEntry({
   startMercadoPagoMonthlyPaymentAction,
   enabledOnlineGateways = [],
   bankTransferInstructions = null,
+  bankTransferAskInstitute,
   ...rest
 }: StudentPaymentsEntryProps) {
   if (paymentsBlockedMessage) {
@@ -154,6 +148,7 @@ export function StudentPaymentsEntry({
                 startMercadoPagoMonthlyPaymentAction={startMercadoPagoMonthlyPaymentAction}
                 enabledOnlineGateways={enabledOnlineGateways}
                 bankTransferInstructions={bankTransferInstructions}
+                bankTransferAskInstitute={bankTransferAskInstitute}
               />
             </>
           }
@@ -174,73 +169,31 @@ export function StudentPaymentsEntry({
     <SurfaceMountGate
       skeleton={<StudentPaymentsSkeleton />}
       desktop={<div>{body}</div>}
-      narrow={(surface: Extract<AppSurface, "web-mobile" | "pwa-mobile">) => {
-        const summary = monthlyView ? buildStudentPaymentsYearSummary(monthlyView) : null;
-        const pwaBody = (
-          <>
-            <h1 className="font-display text-2xl font-bold text-[var(--color-secondary)]">{title}</h1>
-            <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">{lead}</p>
-            {hasPromotionApplied ? <PromotionAppliedBadge label={labels.promoBadge} /> : null}
-            <PromotionApplyForm
-              locale={locale}
-              studentId={studentId}
-              labels={{
-                promoTitle: labels.promoTitle,
-                promoLead: labels.promoLead,
-                promoPlaceholder: labels.promoPlaceholder,
-                promoApply: labels.promoApply,
-                promoSuccess: labels.promoSuccess,
-                promoError: labels.promoError,
-              }}
-            />
-            {monthlyView && summary ? (
-              <>
-                <StudentPaymentsPwaHero
-                  locale={locale}
-                  labels={labels.paymentsPwa}
-                  year={summary.year}
-                  totalDebt={summary.totalDebt}
-                  isSettled={summary.totalDebt <= 0}
-                  rows={monthlyView.rows}
-                />
-                <StudentMonthlyPaymentsStrip
-                  locale={locale}
-                  studentId={studentId}
-                  view={monthlyView}
-                  labels={labels.monthly}
-                  paymentLabels={labels}
-                  submitAction={submitReceiptAction}
-                  submitEnrollmentFeeReceiptAction={submitEnrollmentFeeReceiptAction}
-                  receiptExpectedUsesFullMonth
-                  fileUploadProgress={fileUploadProgress}
-                  startFlowMonthlyPaymentAction={startFlowMonthlyPaymentAction}
-                  startMercadoPagoMonthlyPaymentAction={startMercadoPagoMonthlyPaymentAction}
-                  enabledOnlineGateways={enabledOnlineGateways}
-                  bankTransferInstructions={bankTransferInstructions}
-                  hideNonBillableMonths
-                  pwaSectionAccordion
-                  gridLegendLabels={labels.paymentsPwa.legend}
-                  pwaSectionLabels={{
-                    expandSection: labels.paymentsPwa.expandSection,
-                    collapseSection: labels.paymentsPwa.collapseSection,
-                    monthsToPayTitle: labels.paymentsPwa.monthsToPayTitle,
-                    monthDetailHint: labels.paymentsPwa.monthDetailHint,
-                    enrollmentFeeChipLabel: labels.paymentsPwa.enrollmentFeeChipLabel,
-                    detailPanelTitle: labels.paymentsPwa.detailPanelTitle,
-                  }}
-                />
-              </>
-            ) : null}
-          </>
-        );
-        return (
-          <PwaPageShell surface={surface}>
-            <div className="min-h-dvh bg-[var(--color-muted)] px-3 pb-[max(2.5rem,env(safe-area-inset-bottom,0px))] pt-[max(0.75rem,env(safe-area-inset-top,0px))]">
-              <div className="mx-auto max-w-[var(--layout-max-width)] space-y-4 py-2">{pwaBody}</div>
+      narrow={(surface: Extract<AppSurface, "web-mobile" | "pwa-mobile">) => (
+        <PwaPageShell surface={surface}>
+          <div className="min-h-dvh bg-[var(--color-muted)] px-3 pb-[max(2.5rem,env(safe-area-inset-bottom,0px))] pt-[max(0.75rem,env(safe-area-inset-top,0px))]">
+            <div className="mx-auto max-w-[var(--layout-max-width)] space-y-4 py-2">
+              <StudentPaymentsPwaBody
+                locale={locale}
+                studentId={studentId}
+                hasPromotionApplied={hasPromotionApplied}
+                title={title}
+                lead={lead}
+                monthlyView={monthlyView}
+                labels={labels}
+                submitReceiptAction={submitReceiptAction}
+                submitEnrollmentFeeReceiptAction={submitEnrollmentFeeReceiptAction}
+                startFlowMonthlyPaymentAction={startFlowMonthlyPaymentAction}
+                startMercadoPagoMonthlyPaymentAction={startMercadoPagoMonthlyPaymentAction}
+                enabledOnlineGateways={enabledOnlineGateways}
+                fileUploadProgress={fileUploadProgress}
+                bankTransferInstructions={bankTransferInstructions}
+                bankTransferAskInstitute={bankTransferAskInstitute}
+              />
             </div>
-          </PwaPageShell>
-        );
-      }}
+          </div>
+        </PwaPageShell>
+      )}
     />
   );
 }

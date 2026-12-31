@@ -138,6 +138,7 @@ export default async function EventRegisterPage({ params }: PageProps) {
           transferInstructions: {
             title: dict.events.register.transferInstructions.title,
           },
+          bankTransferAskInstitute: dict.common.bankTransferAskInstitute,
           transferSource: dict.events.register.transferSource,
           seatMap: dict.events.register.seatMap,
           companions: dict.events.register.companions,

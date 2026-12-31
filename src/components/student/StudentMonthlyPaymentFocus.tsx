@@ -49,6 +49,7 @@ export interface StudentMonthlyPaymentFocusProps {
   embeddedInSectionCard?: boolean;
   pwaNestedHierarchy?: boolean;
   bankTransferInstructions?: string | null;
+  bankTransferAskInstitute?: string;
   hidePayMethods?: boolean;
 }
 
@@ -71,6 +72,7 @@ export function StudentMonthlyPaymentFocus({
   embeddedInSectionCard = false,
   pwaNestedHierarchy = false,
   bankTransferInstructions = null,
+  bankTransferAskInstitute,
   hidePayMethods = false,
 }: StudentMonthlyPaymentFocusProps) {
   const router = useRouter();
@@ -232,6 +234,7 @@ export function StudentMonthlyPaymentFocus({
           paymentMethodTabLayout={paymentMethodTabLayout}
           embeddedInSectionCard={embeddedInSectionCard}
           bankTransferInstructions={bankTransferInstructions}
+          bankTransferAskInstitute={bankTransferAskInstitute}
           onSubmitReceipt={onSubmit}
           onOnlinePay={onOnlinePay}
         />

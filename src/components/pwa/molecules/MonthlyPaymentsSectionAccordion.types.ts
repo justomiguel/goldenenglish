@@ -47,6 +47,7 @@ export interface MonthlyPaymentsSectionAccordionProps {
   tutorPaymentMethodTabs: boolean;
   onSubmitted: () => void;
   bankTransferInstructions?: string | null;
+  bankTransferAskInstitute?: string;
   parentReviewHref?: (sectionId: string, month: number, year: number) => string;
   parentReviewCtaLabel?: string;
 }

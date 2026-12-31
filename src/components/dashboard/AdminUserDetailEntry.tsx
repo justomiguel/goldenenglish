@@ -25,6 +25,8 @@ export interface AdminUserDetailEntryProps {
   care?: StudentCareNotes | null;
   academicFields?: AcademicProfileCardField[];
   agreement?: ReactNode;
+  /** Optional student ficha, shown under the care notes. */
+  ficha?: ReactNode;
 }
 
 export function AdminUserDetailEntry({
@@ -37,6 +39,7 @@ export function AdminUserDetailEntry({
   care = null,
   academicFields = [],
   agreement = null,
+  ficha = null,
 }: AdminUserDetailEntryProps) {
   const surface = useAppSurface();
 
@@ -52,6 +55,7 @@ export function AdminUserDetailEntry({
         care={care}
         academicFields={academicFields}
         agreement={agreement}
+        ficha={ficha}
       />
     );
   }
@@ -68,6 +72,7 @@ export function AdminUserDetailEntry({
       care={care}
       academicFields={academicFields}
       agreement={agreement}
+      ficha={ficha}
     />
   );
 }

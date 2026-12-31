@@ -6,9 +6,5 @@ export function resolveRegistrationPublicPayMethods(input: {
   enabledGateways: PaymentGatewayProvider[];
   transferInstructions: string | null | undefined;
 }): RegistrationPublicPayMethod[] {
-  const methods: RegistrationPublicPayMethod[] = [...input.enabledGateways];
-  if ((input.transferInstructions ?? "").trim().length > 0) {
-    methods.push("transfer");
-  }
-  return methods;
+  return [...input.enabledGateways, "transfer"];
 }

@@ -76,6 +76,7 @@ export default async function ParentPaymentsPage({ params, searchParams }: PageP
         feesPanel={feesPanel}
         initialFocus={payload.initialFocus}
         bankTransferInstructions={payload.bankTransferInstructions}
+        bankTransferAskInstitute={dict.common.bankTransferAskInstitute}
         shellOwnsFocus
         enableParentReview
       />

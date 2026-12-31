@@ -38,6 +38,7 @@ export interface StudentMonthlyTutorPaymentMethodTabsProps {
   onOnlinePay: (provider: PaymentGatewayProvider) => void | Promise<void>;
   compactTopSpacing?: boolean;
   bankTransferInstructions?: string | null;
+  bankTransferAskInstitute?: string;
 }
 
 export function StudentMonthlyTutorPaymentMethodTabs({
@@ -58,6 +59,7 @@ export function StudentMonthlyTutorPaymentMethodTabs({
   onOnlinePay,
   compactTopSpacing = false,
   bankTransferInstructions = null,
+  bankTransferAskInstitute,
 }: StudentMonthlyTutorPaymentMethodTabsProps) {
   const reactId = useId().replace(/:/g, "");
   const [tab, setTab] = useState<string>(TAB_RECEIPT);
@@ -110,6 +112,7 @@ export function StudentMonthlyTutorPaymentMethodTabs({
           enabledOnlineGateways={[]}
           feedbackMessage={feedbackMessage}
           bankTransferInstructions={bankTransferInstructions}
+          bankTransferAskInstitute={bankTransferAskInstitute}
           onSubmit={onSubmitReceipt}
           onOnlinePay={onOnlinePay}
         />

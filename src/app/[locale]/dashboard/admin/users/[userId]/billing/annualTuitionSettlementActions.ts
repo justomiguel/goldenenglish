@@ -106,9 +106,7 @@ export async function applyAnnualTuitionSettlementAction(
 
     if (!r.ok) {
       const msg =
-        r.code === "bundle_annual_blocked"
-          ? bundleFailureMessage("bundle_annual_blocked", dict.bundlePricing.errors)
-          : r.code === "overlap"
+        r.code === "overlap"
           ? L.errorOverlap
           : r.code === "enrollment_not_found"
             ? L.errorEnrollmentNotFound

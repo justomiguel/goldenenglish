@@ -9,6 +9,8 @@ import { AdminUserDetailEntry } from "@/components/dashboard/AdminUserDetailEntr
 import { StudentBundleAgreementBlock } from "@/components/dashboard/StudentBundleAgreementBlock";
 import { BundleMonthLabelsProvider } from "@/components/billing/BundleMonthLabels";
 import { bundleMonthLabelsFromDict } from "@/lib/billing/bundleMonthLabelsFromDict";
+import { loadStudentFichaPanelProps } from "@/lib/students/ficha/loadStudentFichaPanelProps";
+import { StudentFichaPanel } from "@/components/dashboard/StudentFichaPanel";
 import { loadStudentCareNotes } from "@/lib/students/care/loadStudentCareNotes";
 import type { Locale } from "@/types/i18n";
 import { formatProfileNameSurnameFirst } from "@/lib/profile/formatProfileDisplayName";
@@ -68,6 +70,16 @@ export default async function AdminUserDetailPage({ params }: PageProps) {
     care = result.ok ? result.notes : null;
   }
 
+  const studentFicha =
+    detail.role === "student" && sessionUser?.id
+      ? await loadStudentFichaPanelProps({
+          viewerId: sessionUser.id,
+          studentId: userId,
+          locale,
+          dict,
+        })
+      : null;
+
   const academicFields = detail.role === "student"
     ? await loadAcademicProfileForStudent(supabase, userId)
     : [];
@@ -83,6 +95,7 @@ export default async function AdminUserDetailPage({ params }: PageProps) {
       fileUploadProgress={dict.common.fileUpload}
       care={care}
       academicFields={academicFields}
+      ficha={studentFicha ? <StudentFichaPanel {...studentFicha} /> : null}
       agreement={
         detail.role === "student" ? (
           <StudentBundleAgreementBlock locale={locale} studentId={userId} />

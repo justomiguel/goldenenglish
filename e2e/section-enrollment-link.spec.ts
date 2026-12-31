@@ -8,8 +8,7 @@ import {
 } from "./env";
 import { gotoIsolated } from "./helpers/gotoIsolated";
 import {
-  completeRegisterDniStep,
-  continueRegisterAfterStudent,
+  fillRegisterDocument,
   pickRegisterBirthIso,
   submitRegisterAfterDetails,
 } from "./helpers/registerForm";
@@ -81,12 +80,10 @@ test.describe("@critical-section-enrollment-link", () => {
 
     const suffix = Date.now().toString(36);
     const familyDni = `E2EL${suffix}`.slice(0, 12);
-    await completeRegisterDniStep(familyPage, familyDni);
+    await fillRegisterDocument(familyPage, familyDni);
     await familyPage.locator("#rg-fn").fill("E2E");
     await familyPage.locator("#rg-ln").fill(`Link${suffix}`);
     await pickRegisterBirthIso(familyPage, "1990-06-15");
-    await familyPage.locator("#rg-dni").fill(familyDni);
-    await continueRegisterAfterStudent(familyPage);
     await expect(familyPage.locator("#rg-em")).toBeVisible({ timeout: 20_000 });
     await familyPage.locator("#rg-em").fill(`e2e-link-${suffix}@example.test`);
     await familyPage.locator("#rg-ph").fill("+5491112345678");

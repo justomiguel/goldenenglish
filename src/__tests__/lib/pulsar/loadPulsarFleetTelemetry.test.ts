@@ -124,6 +124,81 @@ describe("loadPulsarFleetTelemetry", () => {
     expect(map.broken?.visits7d).toBeNull();
   });
 
+  it("pings fleet telemetry for a shared-schema tenant on the institute schema", async () => {
+    const seen: string[] = [];
+    createAdminClientFromCredentialsMock.mockReturnValue({
+      schema(name: string) {
+        return {
+          from(table: string) {
+            seen.push(`${name}.${table}`);
+            return {
+              select: () => {
+                const result = Promise.resolve({ count: 1, error: null });
+                return Object.assign(result, {
+                  eq: () => ({
+                    limit: () => ({
+                      maybeSingle: () => Promise.resolve({ data: null, error: null }),
+                    }),
+                  }),
+                  gte: () => Promise.resolve({ count: 0, error: null }),
+                  order: () => ({
+                    limit: () => ({
+                      maybeSingle: () => Promise.resolve({ data: null, error: null }),
+                    }),
+                  }),
+                });
+              },
+            };
+          },
+          rpc: () => Promise.resolve({ data: null, error: null }),
+        };
+      },
+      from(table: string) {
+        seen.push(`public.${table}`);
+        return {
+          select: () => Promise.resolve({ count: 1, error: null }),
+        };
+      },
+    });
+
+    const map = await loadPulsarFleetTelemetry([
+      { ...makeTenant("matiss"), dataMode: "shared_schema", postgresSchema: "tenant_matiss" },
+    ]);
+    expect(map.matiss?.status).toBe("online");
+    expect(seen.some((entry) => entry.startsWith("tenant_matiss."))).toBe(true);
+    expect(seen.some((entry) => entry.startsWith("public."))).toBe(false);
+  });
+
+  it("pings a shared-schema tenant on the institute schema", async () => {
+    const seen: string[] = [];
+    createAdminClientFromCredentialsMock.mockReturnValue({
+      schema(name: string) {
+        return {
+          from(table: string) {
+            seen.push(`${name}.${table}`);
+            return {
+              select: () => Promise.resolve({ count: 1, error: null }),
+            };
+          },
+          rpc: () => Promise.resolve({ data: null, error: null }),
+        };
+      },
+      from(table: string) {
+        seen.push(`public.${table}`);
+        return {
+          select: () => Promise.resolve({ count: 1, error: null }),
+        };
+      },
+    });
+
+    const res = await probeSingleTenantConnection("https://shared.supabase.co", "srv", {
+      dataMode: "shared_schema",
+      postgresSchema: "tenant_matiss",
+    });
+    expect(res.ok).toBe(true);
+    expect(seen).toEqual(["tenant_matiss.site_themes"]);
+  });
+
   it("probes a single tenant connection for the test button", async () => {
     createAdminClientFromCredentialsMock.mockReturnValue({
       from: () => ({

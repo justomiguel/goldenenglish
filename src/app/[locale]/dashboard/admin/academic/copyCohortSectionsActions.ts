@@ -178,7 +178,6 @@ export async function copyCohortSectionStructureAction(input: {
       },
     });
 
-    await syncBundleChargesAfterEnrollment(copiedStudentIds);
     revalidateAcademicSurfaces(input.locale);
     revalidatePath(`/${input.locale}/dashboard/admin/academic/${tgt.data}`, "page");
     revalidatePath(`/${input.locale}/dashboard/admin/academic/${src.data}`, "page");

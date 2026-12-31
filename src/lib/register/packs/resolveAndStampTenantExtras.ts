@@ -36,6 +36,8 @@ export async function resolveAndStampTenantExtras(input: {
     return { ok: true, extras: {} };
   }
 
+  // The ficha is optional at registration. A ficha that is sent must be complete.
+  if (isEmptyExtras(input.raw)) return { ok: true, extras: {} };
   const parsed = buildNagoExtrasSchema({ isMinor: input.isMinor }).safeParse(input.raw);
   if (!parsed.success) return { ok: false };
 

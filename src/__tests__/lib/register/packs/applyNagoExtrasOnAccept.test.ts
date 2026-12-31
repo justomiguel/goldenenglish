@@ -12,7 +12,7 @@ const labels = {
 };
 
 function adminMock(opts: {
-  selectData?: Record<string, string | null>;
+  selectData?: Record<string, unknown>;
   selectError?: { message: string };
   updateError?: { message: string };
 }) {
@@ -62,18 +62,42 @@ describe("applyNagoExtrasOnAccept", () => {
       expect.objectContaining({
         home_address_text: "Av. Principal 100, Santiago",
         care_diet_note: "Alergias: No",
+        student_ficha: validNagoExtras(),
+        student_ficha_updated_at: expect.any(String),
       }),
     );
     expect(admin.update.mock.calls[0][0]).not.toHaveProperty("has_care_notes");
     expect(admin.update.mock.calls[0][0]).not.toHaveProperty("care_support_note");
   });
 
-  it("does not overwrite non-blank notes", async () => {
+  it("copies the ficha and keeps the notes that already exist", async () => {
     const admin = adminMock({
       selectData: {
         home_address_text: "Ya hay",
         care_health_note: "Asma",
         care_diet_note: "Maní",
+        student_ficha: null,
+      },
+    });
+    await applyNagoExtrasOnAccept({
+      admin: admin as never,
+      studentId: "s1",
+      tenantExtras: validNagoExtras(),
+      labels,
+    });
+    expect(Object.keys(admin.update.mock.calls[0][0]).sort()).toEqual([
+      "student_ficha",
+      "student_ficha_updated_at",
+    ]);
+  });
+
+  it("does not overwrite an existing ficha or non-blank notes", async () => {
+    const admin = adminMock({
+      selectData: {
+        home_address_text: "Ya hay",
+        care_health_note: "Asma",
+        care_diet_note: "Maní",
+        student_ficha: validNagoExtras({ commune: "Ñuñoa" }),
       },
     });
     await applyNagoExtrasOnAccept({

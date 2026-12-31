@@ -25,6 +25,7 @@ export interface AdminUserDetailDesktopProps {
   care?: StudentCareNotes | null;
   academicFields?: AcademicProfileCardField[];
   agreement?: ReactNode;
+  ficha?: ReactNode;
 }
 
 export function AdminUserDetailDesktop({
@@ -37,6 +38,7 @@ export function AdminUserDetailDesktop({
   care = null,
   academicFields = [],
   agreement = null,
+  ficha = null,
 }: AdminUserDetailDesktopProps) {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -57,6 +59,7 @@ export function AdminUserDetailDesktop({
         care={care}
         academicFields={academicFields}
         agreement={agreement}
+        ficha={ficha}
       />
     </div>
   );

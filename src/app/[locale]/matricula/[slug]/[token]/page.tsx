@@ -117,6 +117,12 @@ export default async function MatriculaPayPage({
           uploadChoice: r.enrollmentPayUploadChoice,
           onlineEmpty: r.enrollmentPayOnlineEmpty,
           cashOk: r.enrollmentPayCashOk,
+          chooseLead: r.enrollmentPayChooseLead,
+          onlineHint: r.enrollmentPayOnlineHint,
+          cashHint: r.enrollmentPayCashHint,
+          cashTitle: r.enrollmentPayCashTitle,
+          transferWhere: r.enrollmentPayTransferWhere,
+          transferAskInstitute: dict.common.bankTransferAskInstitute,
         },
       }}
     />

@@ -11,6 +11,7 @@ import { ProfileMissingScreen } from "@/components/organisms/ProfileMissingScree
 import type { TutorFinancialAccessRow } from "@/components/molecules/TutorFinancialAccessSection";
 import { formatProfileNameSurnameFirst } from "@/lib/profile/formatProfileDisplayName";
 import { resolveIsAdminSession } from "@/lib/auth/resolveIsAdminSession";
+import { loadStudentFichaPanelProps } from "@/lib/students/ficha/loadStudentFichaPanelProps";
 import { AdminHelpOnProfile } from "@/components/dashboard/AdminHelpOnProfile";
 
 export async function generateMetadata({
@@ -113,6 +114,16 @@ export default async function DashboardProfilePage({ params }: PageProps) {
     }));
   }
 
+  const studentFicha =
+    profileSafe.role === "student"
+      ? await loadStudentFichaPanelProps({
+          viewerId: user.id,
+          studentId: user.id,
+          locale,
+          dict,
+        })
+      : null;
+
   const isAdmin = await resolveIsAdminSession(supabase, user.id);
 
   return (
@@ -139,6 +150,7 @@ export default async function DashboardProfilePage({ params }: PageProps) {
         fileUploadProgress={dict.common.fileUpload}
         classReminder={classReminder}
         tutorFinancialAccess={tutorFinancialAccess}
+        studentFicha={studentFicha}
       />
     </>
   );

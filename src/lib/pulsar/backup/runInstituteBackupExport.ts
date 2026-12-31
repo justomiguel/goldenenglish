@@ -13,7 +13,7 @@ import {
 import { tenantBackupDocument } from "@/lib/pulsar/backup/tenantBackupDocument";
 import { logServerActionException } from "@/lib/logging/serverActionLog";
 import { loadPulsarTenantBySlugForAdmin } from "@/lib/pulsar/pulsarTenantStore";
-import { createAdminClientFromCredentials } from "@/lib/supabase/admin";
+import { createBoundInstituteAdminClient } from "@/lib/supabase/createBoundInstituteAdminClient";
 import { createPulsarAdminClient } from "@/lib/supabase/pulsar";
 
 async function mark(job: BackupJobState, code: string, patch: Partial<BackupJobState> = {}): Promise<void> {
@@ -48,7 +48,7 @@ export async function runInstituteBackupExport(args: {
       const result = await client.query(sql, params);
       return { rows: result.rows as Record<string, unknown>[] };
     };
-    const storage = createAdminClientFromCredentials(tenant.supabaseUrl, tenant.supabaseServiceRoleKey);
+    const storage = createBoundInstituteAdminClient(tenant);
     const buckets = await storage.storage.listBuckets();
     const names = (buckets.data ?? []).map((bucket) => bucket.id || bucket.name).filter(Boolean);
     try {
